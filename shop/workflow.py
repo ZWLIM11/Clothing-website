@@ -3,12 +3,15 @@
 from collections import Counter
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
+from functools import partial
 from io import BytesIO
 from PIL import Image, UnidentifiedImageError
+from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from .models import *
+from .notifications import deliver_notice
 
 
 def require(ok, message="This action is unavailable at the current stage."):
@@ -91,7 +94,9 @@ def event(o, u, r, a, detail="", public=False, brand=None):
         public=public,
     )
     if public and o:
-        Notice.objects.create(event=e)
+        notice = Notice.objects.create(event=e)
+        if settings.SEND_NOTICES_ON_COMMIT:
+            transaction.on_commit(partial(deliver_notice, notice.pk), robust=True)
 
 
 def split(s):

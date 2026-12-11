@@ -3,6 +3,12 @@ from django.contrib.auth.models import User
 from django.utils import timezone
 import uuid
 
+
+class StoredUpload(m.Model):
+    name = m.CharField(primary_key=True, max_length=100)
+    content = m.BinaryField()
+
+
 BRANDS = [("cy", "CY Uniform"), ("mg", "Memoire Gift")]
 ROLES = dict(
     sales="Sales & CRM",

@@ -13,7 +13,9 @@ if not SECRET_KEY:
     if not p.exists():
         p.write_text(secrets.token_urlsafe(60))
     SECRET_KEY = p.read_text()
-ALLOWED_HOSTS = env("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+ALLOWED_HOSTS = env(
+    "ALLOWED_HOSTS", env("RENDER_EXTERNAL_HOSTNAME") or "localhost,127.0.0.1"
+).split(",")
 INSTALLED_APPS = [
     "django.contrib." + n
     for n in ["admin", "auth", "contenttypes", "sessions", "messages", "staticfiles"]
@@ -53,7 +55,27 @@ DATABASES = {
         OPTIONS={"transaction_mode": "IMMEDIATE", "timeout": 15},
     )
 }
-if env("POSTGRES_HOST"):
+if env("DATABASE_URL"):
+    from psycopg import ProgrammingError
+    from psycopg.conninfo import conninfo_to_dict
+
+    try:
+        params = conninfo_to_dict(env("DATABASE_URL"))
+    except ProgrammingError:
+        raise ImproperlyConfigured(
+            "DATABASE_URL is not a valid PostgreSQL URL"
+        ) from None
+    if not params.get("dbname") or not params.get("host"):
+        raise ImproperlyConfigured(
+            "DATABASE_URL must identify a PostgreSQL host and database"
+        )
+    params.setdefault("sslmode", "require")
+    DATABASES["default"] = dict(
+        ENGINE="django.db.backends.postgresql",
+        NAME=params.pop("dbname"),
+        OPTIONS=params,
+    )
+elif env("POSTGRES_HOST"):
     DATABASES["default"] = dict(
         ENGINE="django.db.backends.postgresql",
         HOST=env("POSTGRES_HOST"),
@@ -81,6 +103,13 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "collected"
 MEDIA_ROOT = Path(env("PRIVATE_ROOT", str(BASE_DIR / "private")))
+if env("DATABASE_FILE_STORAGE") == "1":
+    STORAGES = {
+        "default": {"BACKEND": "shop.storage.DatabaseFileStorage"},
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        },
+    }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "/login/"
 LOGIN_REDIRECT_URL = "/projects/"
@@ -96,8 +125,11 @@ EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env("EMAIL_TLS", "1") == "1"
 EMAIL_TIMEOUT = 12
+SEND_NOTICES_ON_COMMIT = env("SEND_NOTICES_ON_COMMIT") == "1"
 DEFAULT_FROM_EMAIL = env("FROM_EMAIL", "studio@example.invalid")
-SITE_URL = env("SITE_URL", "http://127.0.0.1:8000").rstrip("/")
+SITE_URL = env(
+    "SITE_URL", env("RENDER_EXTERNAL_URL") or "http://127.0.0.1:8000"
+).rstrip("/")
 if not DEBUG and (
     not SITE_URL.startswith("https://")
     or not env("FROM_EMAIL")

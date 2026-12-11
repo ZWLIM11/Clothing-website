@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: cy-memoire-pilot
+    branch: render-free
+    runtime: docker
+    plan: free
+    dockerCommand: sh bin/start-render.sh
+    envVars:
+      - key: PRODUCTION
+        value: "1"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_FILE_STORAGE
+        value: "1"
+      - key: SEND_NOTICES_ON_COMMIT
+        value: "1"
+      - key: DATABASE_URL
+        sync: false
+      - key: EMAIL_HOST
+        value: mail.smtp2go.com
+      - key: EMAIL_PORT
+        value: "2525"
+      - key: FROM_EMAIL
+        sync: false
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: BOOTSTRAP_ADMIN_EMAIL
+        sync: false
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false

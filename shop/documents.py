@@ -1,6 +1,6 @@
 from io import BytesIO
 from reportlab.pdfgen.canvas import Canvas
-from reportlab.lib.utils import simpleSplit
+from reportlab.lib.utils import ImageReader, simpleSplit
 from django.http import FileResponse
 from .models import money
 
@@ -57,15 +57,16 @@ def pdf(o, kind, obj):
                 if y < 230:
                     c.showPage()
                     y = 780
-                c.drawImage(
-                    l.proof.image.path,
-                    48,
-                    y - 190,
-                    220,
-                    185,
-                    preserveAspectRatio=True,
-                    mask="auto",
-                )
+                with l.proof.image.open() as proof_file:
+                    c.drawImage(
+                        ImageReader(proof_file),
+                        48,
+                        y - 190,
+                        220,
+                        185,
+                        preserveAspectRatio=True,
+                        mask="auto",
+                    )
                 y -= 205
     else:
         write(f"Delivery order DO-{obj.pk}")
