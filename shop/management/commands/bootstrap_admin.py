@@ -1,4 +1,5 @@
 import os
+import secrets
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
@@ -8,7 +9,7 @@ from django.core.validators import validate_email
 
 
 class Command(BaseCommand):
-    help = "Create the first operator using deployment secrets"
+    help = "Create the first operator so they can set their password by email"
 
     def handle(self, **options):
         email = os.environ.get("BOOTSTRAP_ADMIN_EMAIL", "").strip().lower()
@@ -23,16 +24,18 @@ class Command(BaseCommand):
             validate_email(email)
             if len(email) > user_model._meta.get_field("username").max_length:
                 raise ValidationError("Operator email is too long")
-            validate_password(password, user=user)
+            if password:
+                validate_password(password, user=user)
         except ValidationError as exc:
             raise CommandError(
-                "Use a valid operator email and a strong bootstrap password."
+                "Use a valid operator email and a strong password if one is supplied."
             ) from exc
         if user_model.objects.filter(username__iexact=email).exists():
             raise CommandError(
                 "The bootstrap email already belongs to another account."
             )
-        user_model.objects.create_superuser(email, email=email, password=password)
-        self.stdout.write(
-            "Initial operator created. Remove the bootstrap settings before the next deploy."
+        # Django's password reset excludes accounts with unusable passwords.
+        user_model.objects.create_superuser(
+            email, email=email, password=password or secrets.token_urlsafe(48)
         )
+        self.stdout.write("Initial operator created.")
