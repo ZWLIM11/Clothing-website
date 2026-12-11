@@ -110,7 +110,7 @@ class SystemTests(TestCase):
             pk = self.o.quote.pk if kind != "delivery" else self.l.shipments.first().pk
             res = self.client.get(f"/document/{self.o.pk}/{kind}/{pk}/")
             self.assertEqual(res["Content-Type"], "application/pdf")
-            res.close()
+            self.assertTrue(b"".join(res.streaming_content).startswith(b"%PDF-"))
         call_command("notify_buyers")
         n = len(mail.outbox)
         self.assertGreater(n, 0)
@@ -176,7 +176,7 @@ class SystemTests(TestCase):
             self.assertEqual(self.client.get(self.url + "?role=" + r).status_code, 200)
         res = self.client.get(f"/document/{self.o.pk}/job/0/")
         self.assertEqual(res.status_code, 200)
-        res.close()
+        self.assertTrue(b"".join(res.streaming_content).startswith(b"%PDF-"))
         self.client.force_login(self.u)
         self.assertContains(self.client.get(self.url), "Proof v1")
 
