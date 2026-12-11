@@ -1,0 +1,10 @@
+{% load ui %}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}{{ brand_name }}{% endblock %} · Orders</title><link rel="stylesheet" href="/static/style.css"><script defer src="/static/app.js"></script></head>
+<body class="{{ code }} {% if nav %}internal{% endif %}">
+{% if local %}<div class="demo">Local workspace · Use test details only · Sample catalogue and terms</div>{% endif %}
+<div class="shell">{% if nav %}<aside><a class="logo" href="/staff/"><b>CM</b> Operations</a><p class="ey">Seller</p>{% for store in stores %}<a href="/staff/{{ store.pk }}/{{ role }}/" class="{% if store == b %}sel{% endif %}">{{ store }}</a>{% endfor %}<p class="ey">Departments</p><nav>{% for key,label in nav %}<a href="/staff/{{ code }}/{{ key }}/" class="{% if key == role %}sel{% endif %}">{{ label }}</a>{% endfor %}</nav>{% if user.is_superuser %}<a href="/admin/">System administration ↗</a>{% endif %}</aside>{% endif %}
+<div><header><a class="logo" href="/shop/{{ code }}/"><b>{% if code == 'cy' %}CY{% else %}M{% endif %}</b>{{ brand_name }}</a>
+<nav>{% if not nav %}<a href="/shop/{% if code == 'cy' %}mg/">Memoire Gift{% else %}cy/">CY Uniform{% endif %} ↗</a><a href="/projects/">My projects</a>{% endif %}{% if staff and not nav %}<a href="/staff/">Staff desk</a>{% endif %}
+{% if user.is_authenticated %}<form method="post" action="/logout/">{% csrf_token %}<button class="link">Sign out</button></form>{% else %}<a href="/login/">Sign in</a>{% endif %}{% if not nav %}<a class="btn primary" href="/list/{{ code }}/">Quote list · {{ cart_count }}</a>{% endif %}</nav></header>
+{% for m in messages %}<div class="notice {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+{% block content %}{% endblock %}
+<footer>{{ brand_name }} &nbsp; / &nbsp; Malaysia &nbsp; · &nbsp; MYR {% if user.is_authenticated %} &nbsp; / &nbsp; {{ user.username }}{% endif %}</footer></div></div></body></html>

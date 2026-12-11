@@ -1,0 +1,424 @@
+from django.db import models as m
+from django.contrib.auth.models import User
+from django.utils import timezone
+import uuid
+
+BRANDS = [("cy", "CY Uniform"), ("mg", "Memoire Gift")]
+ROLES = dict(
+    sales="Sales & CRM",
+    art="Artwork",
+    finance="Finance",
+    buy="Purchasing",
+    stock="Warehouse",
+    plan="Planning",
+    make="Production",
+    qc="Quality control",
+    ship="Dispatch",
+    care="Customer care",
+    manager="Management",
+    catalog="Catalogue",
+    audit="Access & audit",
+)
+
+
+def private_path(obj, name):
+    return "files/" + uuid.uuid4().hex + ".png"
+
+
+def money(n):
+    return f"RM {n//100:,}.{n%100:02d}" if n >= 0 else "-" + money(-n)
+
+
+class Brand(m.Model):
+    margin_floor = m.PositiveSmallIntegerField(
+        default=0,
+        help_text="Minimum estimated margin percentage before manager review; 0 disables",
+    )
+    code = m.CharField(primary_key=True, max_length=2, choices=BRANDS)
+    seller = m.CharField(max_length=160)
+    contact = m.CharField(max_length=300, blank=True)
+    terms = m.TextField(
+        default="Delivery is confirmed after approval and material allocation."
+    )
+    deposit = m.PositiveSmallIntegerField(default=50)
+    whatsapp = m.CharField(max_length=20, blank=True)
+
+    def __str__(self):
+        return self.get_code_display()
+
+
+class Grant(m.Model):
+    user = m.ForeignKey(User, on_delete=m.CASCADE)
+    brand = m.ForeignKey(Brand, on_delete=m.CASCADE)
+    role = m.CharField(max_length=16, choices=list(ROLES.items()))
+
+    class Meta:
+        unique_together = ("user", "brand", "role")
+
+    def __str__(self):
+        return f"{self.user} / {self.brand} / {self.role}"
+
+
+class Device(m.Model):
+    user = m.OneToOneField(User, on_delete=m.CASCADE)
+    secret = m.CharField(max_length=64)
+    counter = m.BigIntegerField(default=-1)
+
+
+class Product(m.Model):
+    size_guide = m.TextField(
+        blank=True, help_text="Measurements in centimetres or gift dimensions"
+    )
+    lead_time = m.CharField(max_length=160, blank=True)
+    tiers = m.JSONField(
+        default=dict,
+        blank=True,
+        help_text='Minimum quantity mapped to unit price in sen, e.g. {"100": 3000}',
+    )
+    brand = m.ForeignKey(Brand, on_delete=m.PROTECT)
+    sku = m.SlugField(unique=True)
+    name = m.CharField(max_length=100)
+    category = m.CharField(max_length=60)
+    description = m.TextField()
+    image = m.CharField(max_length=64, default="placeholder")
+    photo = m.ImageField(upload_to=private_path, blank=True)
+    colours = m.CharField(max_length=200)
+    finishes = m.CharField(max_length=200)
+    sizes = m.CharField(max_length=160, blank=True)
+    components = m.CharField(
+        max_length=240,
+        blank=True,
+        help_text="Comma separated kit components, one of each",
+    )
+    minimum = m.PositiveIntegerField(default=1)
+    price = m.PositiveIntegerField(help_text="Starting price in sen")
+    active = m.BooleanField(default=True)
+    instant = m.BooleanField(
+        default=False, help_text="Fixed-price plain items only, no artwork"
+    )
+
+    def __str__(self):
+        return self.sku + " " + self.name
+
+    @property
+    def picture(self):
+        return (
+            "/photo/" + str(self.pk) + "/"
+            if self.photo
+            else "/static/"
+            + (
+                self.image + ".jpg"
+                if self.image != "placeholder"
+                else "placeholder.svg"
+            )
+        )
+
+
+class OrderQuerySet(m.QuerySet):
+    def with_workflow(self):
+        return self.select_related("brand", "owner").prefetch_related(
+            "quotes", "payments", "lines__proofs", "lines__shipments"
+        )
+
+
+class Order(m.Model):
+    objects = OrderQuerySet.as_manager()
+    project = m.UUIDField(default=uuid.uuid4, db_index=True)
+    next_followup = m.DateField(null=True)
+    sales_note = m.TextField(blank=True)
+    submission = m.UUIDField(default=uuid.uuid4, unique=True)
+    id = m.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    brand = m.ForeignKey(Brand, on_delete=m.PROTECT)
+    buyer = m.ForeignKey(User, on_delete=m.PROTECT)
+    company = m.CharField(max_length=120)
+    address = m.TextField()
+    deadline = m.DateField()
+    brief = m.TextField(blank=True)
+    source = m.CharField(max_length=60, default="Website")
+    owner = m.ForeignKey(
+        User, null=True, blank=True, on_delete=m.SET_NULL, related_name="assigned"
+    )
+    logo = m.ImageField(upload_to=private_path, blank=True)
+    created = m.DateTimeField(auto_now_add=True)
+    version = m.PositiveIntegerField(default=0)
+    accepted = m.BooleanField(default=False)
+    plain = m.BooleanField(default=False)
+    cancelled = m.BooleanField(default=False)
+    closed = m.BooleanField(default=False)
+    credit = m.BooleanField(default=False)
+    reserved = m.BooleanField(default=False)
+    slot = m.CharField(max_length=160, blank=True)
+    promised = m.DateField(null=True)
+    sample = m.CharField(max_length=180, blank=True)
+    released = m.BooleanField(default=False)
+    hold = m.BooleanField(default=False)
+    issue = m.TextField(blank=True)
+
+    @property
+    def ref(self):
+        return self.brand_id.upper() + "-" + self.id.hex[:10].upper()
+
+    def __str__(self):
+        return self.ref
+
+    @property
+    def quote(self):
+        return max(self.quotes.all(), key=lambda q: q.revision, default=None)
+
+    @property
+    def total(self):
+        return self.quote.amount if self.quote else 0
+
+    @property
+    def paid(self):
+        return sum(p.amount for p in self.payments.all())
+
+    @property
+    def balance(self):
+        return self.total - self.paid
+
+    @property
+    def cleared(self):
+        return self.accepted and (self.credit or self.paid >= self.quote.deposit)
+
+    @property
+    def approved(self):
+        return self.plain or all(
+            l.proof and l.proof.status == "approved" for l in self.lines.all()
+        )
+
+    @property
+    def checks(self):
+        return [
+            ("Accepted quote", self.accepted, "sales"),
+            ("Current proofs", self.approved, "art"),
+            ("Payment terms", self.cleared, "finance"),
+            ("Stock allocated", self.reserved, "stock"),
+            (
+                "Slot and sample decision",
+                bool(self.slot and self.promised and self.sample),
+                "plan",
+            ),
+        ]
+
+    @property
+    def ready(self):
+        return all(v for _, v, _ in self.checks)
+
+    @property
+    def delivered(self):
+        return all(l.delivered == l.qty for l in self.lines.all())
+
+    @property
+    def tasks(self):
+        if self.closed or self.cancelled:
+            return []
+        if not self.accepted:
+            return (
+                ["manager", "sales"]
+                if self.quote and not self.quote.reviewed
+                else ["sales"]
+            )
+        a = []
+        if self.issue:
+            a += ["care", "qc", "sales"]
+        if not self.released or self.hold:
+            a += [r for _, v, r in self.checks if not v]
+            if not self.reserved:
+                a += ["buy"]
+            a += ["plan"]
+        else:
+            for l in self.lines.all():
+                if l.remaining or l.failed:
+                    a += ["make"]
+                if l.pending:
+                    a += ["qc"]
+                if l.packable:
+                    a += ["ship"]
+                if l.shipped > l.delivered:
+                    a += ["care"]
+            if self.balance:
+                a += ["finance"]
+            if self.delivered:
+                a += ["care"]
+        return list(dict.fromkeys(a))
+
+    @property
+    def status(self):
+        if self.cancelled:
+            return "Cancelled"
+        if self.closed:
+            return "Closed"
+        if self.hold:
+            return "On hold"
+        if not self.accepted:
+            return (
+                ("Quote issued" if self.quote.reviewed else "Under review")
+                if self.quote
+                else "New enquiry"
+            )
+        if not self.released:
+            return "Preparing order"
+        if self.delivered:
+            return "Delivered"
+        ls = list(self.lines.all())
+        if all(l.shipped == l.qty for l in ls):
+            return "Dispatched"
+        if any(l.shipped for l in ls):
+            return "Part dispatched"
+        if any(l.failed for l in ls):
+            return "Rework"
+        if any(l.pending for l in ls):
+            return "Inspection"
+        if any(l.packable for l in ls):
+            return "Packing"
+        return "In production"
+
+
+class Line(m.Model):
+    order = m.ForeignKey(Order, related_name="lines", on_delete=m.CASCADE)
+    product = m.ForeignKey(Product, on_delete=m.PROTECT)
+    name = m.CharField(max_length=140)
+    spec = m.TextField()
+    qty = m.PositiveIntegerField()
+    needs = m.JSONField()
+    options = m.JSONField(default=dict)
+    estimate = m.PositiveIntegerField()
+    made = m.PositiveIntegerField(default=0)
+    pending = m.PositiveIntegerField(default=0)
+    failed = m.PositiveIntegerField(default=0)
+    passed = m.PositiveIntegerField(default=0)
+    defect = m.TextField(blank=True)
+
+    @property
+    def remaining(self):
+        return self.qty - self.made
+
+    @property
+    def proof(self):
+        return max(self.proofs.all(), key=lambda p: p.revision, default=None)
+
+    @property
+    def shipped(self):
+        return sum(s.qty for s in self.shipments.all())
+
+    @property
+    def delivered(self):
+        return sum(s.qty for s in self.shipments.all() if s.received)
+
+    @property
+    def packable(self):
+        return self.passed - self.shipped
+
+
+class Quote(m.Model):
+    cost = m.BigIntegerField(default=0)
+    reviewed = m.BooleanField(default=True)
+    proposed_by = m.ForeignKey(
+        User, null=True, on_delete=m.PROTECT, related_name="proposals"
+    )
+    order = m.ForeignKey(Order, related_name="quotes", on_delete=m.CASCADE)
+    revision = m.PositiveIntegerField()
+    snapshot = m.JSONField()
+    amount = m.BigIntegerField()
+    deposit = m.BigIntegerField()
+    expiry = m.DateField()
+    created = m.DateTimeField(auto_now_add=True)
+    accepted_at = m.DateTimeField(null=True)
+
+    class Meta:
+        unique_together = ("order", "revision")
+
+
+class Proof(m.Model):
+    line = m.ForeignKey(Line, related_name="proofs", on_delete=m.CASCADE)
+    revision = m.PositiveIntegerField()
+    image = m.ImageField(upload_to=private_path)
+    spec = m.TextField()
+    status = m.CharField(max_length=24, default="review")
+    feedback = m.TextField(blank=True)
+    decided_by = m.ForeignKey(User, null=True, on_delete=m.PROTECT)
+    decided_at = m.DateTimeField(null=True)
+
+    class Meta:
+        unique_together = ("line", "revision")
+
+
+class Payment(m.Model):
+    order = m.ForeignKey(Order, related_name="payments", on_delete=m.PROTECT)
+    reference = m.CharField(max_length=120)
+    amount = m.BigIntegerField()
+    created = m.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("order", "reference")
+
+
+class Stock(m.Model):
+    brand = m.ForeignKey(Brand, on_delete=m.PROTECT)
+    sku = m.CharField(max_length=250)
+    location = m.CharField(max_length=80, default="Main store")
+    on_hand = m.PositiveIntegerField(default=0)
+    reserved = m.PositiveIntegerField(default=0)
+
+    class Meta:
+        unique_together = ("brand", "sku")
+
+    @property
+    def available(self):
+        return self.on_hand - self.reserved
+
+
+class Purchase(m.Model):
+    cancelled_qty = m.PositiveIntegerField(default=0)
+    order = m.ForeignKey(Order, related_name="purchases", on_delete=m.PROTECT)
+    stock = m.ForeignKey(Stock, on_delete=m.PROTECT)
+    supplier = m.CharField(max_length=120)
+    eta = m.DateField()
+    qty = m.PositiveIntegerField()
+    received = m.PositiveIntegerField(default=0)
+    cost = m.BigIntegerField()
+
+    @property
+    def outstanding(self):
+        return self.qty - self.received - self.cancelled_qty
+
+
+class Movement(m.Model):
+    stock = m.ForeignKey(Stock, on_delete=m.PROTECT)
+    order = m.ForeignKey(Order, null=True, on_delete=m.PROTECT)
+    delta = m.IntegerField()
+    allocated = m.IntegerField()
+    reason = m.CharField(max_length=250)
+    actor = m.ForeignKey(User, on_delete=m.PROTECT)
+    created = m.DateTimeField(auto_now_add=True)
+
+
+class Shipment(m.Model):
+    line = m.ForeignKey(Line, related_name="shipments", on_delete=m.PROTECT)
+    qty = m.PositiveIntegerField()
+    tracking = m.CharField(max_length=160)
+    received = m.BooleanField(default=False)
+    evidence = m.CharField(max_length=160, blank=True)
+    created = m.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("line", "tracking")
+
+
+class Event(m.Model):
+    order = m.ForeignKey(Order, related_name="events", null=True, on_delete=m.PROTECT)
+    brand = m.ForeignKey(Brand, on_delete=m.PROTECT)
+    actor = m.ForeignKey(User, on_delete=m.PROTECT)
+    role = m.CharField(max_length=20)
+    action = m.CharField(max_length=240)
+    detail = m.TextField(blank=True)
+    public = m.BooleanField(default=False)
+    created = m.DateTimeField(auto_now_add=True)
+
+
+class Notice(m.Model):
+    event = m.OneToOneField(Event, on_delete=m.CASCADE)
+    sent = m.BooleanField(default=False)
+    attempts = m.PositiveIntegerField(default=0)
+    created = m.DateTimeField(auto_now_add=True)

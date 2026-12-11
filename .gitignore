@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.sqlite3*
+.env*
+!.env.example
+.venv/
+private/
+collected/
+.local-key
+.local-accounts*
+*.log
+.coverage
+.pytest_cache/
+.DS_Store

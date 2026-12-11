@@ -1,0 +1,577 @@
+import csv, uuid
+from datetime import timedelta
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import SetPasswordForm
+from django.core import signing
+from django.core.mail import send_mail
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError
+from django.db.models import Q
+from django.core.paginator import Paginator
+from django.http import FileResponse, Http404, HttpResponse
+from django.shortcuts import get_object_or_404, render, redirect
+from django.views.decorators.http import require_POST
+from .workflow import *
+from .forms import ProductForm
+from .documents import pdf
+
+
+def context(request):
+    code = getattr(request, "brand_code", request.session.get("brand", "cy"))
+    staff = request.user.is_authenticated and (
+        request.user.is_superuser or Grant.objects.filter(user=request.user).exists()
+    )
+    return dict(
+        code=code,
+        brands=BRANDS,
+        brand_name=dict(BRANDS).get(code),
+        staff=staff,
+        cart_count=len(request.session.get("cart_" + code, [])),
+        local=settings.DEBUG,
+        today=timezone.localdate().isoformat(),
+    )
+
+
+def brand_for(req, code):
+    b = get_object_or_404(Brand, pk=code)
+    req.brand_code = code
+    req.session["brand"] = code
+    return b
+
+
+def sent(req):
+    return render(
+        req,
+        "account.html",
+        dict(
+            title="Check your email",
+            info="If eligible, you will receive a link. In local development the link is printed in the server console.",
+        ),
+    )
+
+
+def register(req):
+    if req.method == "POST":
+        email = req.POST.get("email", "").strip().lower()
+        try:
+            validate_email(email)
+            require(len(email) <= 150)
+        except (ValidationError, ValueError):
+            messages.error(req, "Enter a valid email address.")
+        else:
+            if not User.objects.filter(
+                Q(username__iexact=email) | Q(email__iexact=email)
+            ).exists():
+                token = signing.dumps(email, salt="buyer")
+                send_mail(
+                    "Create your buyer account",
+                    "Open this link within one hour to set your password. "
+                    + settings.SITE_URL
+                    + "/activate/"
+                    + token
+                    + "/",
+                    None,
+                    [email],
+                )
+            return sent(req)
+    return render(
+        req, "account.html", dict(title="Create a buyer account", register=True)
+    )
+
+
+def activate(req, token):
+    try:
+        email = signing.loads(token, salt="buyer", max_age=3600)
+    except signing.BadSignature:
+        raise Http404
+    if User.objects.filter(Q(username__iexact=email) | Q(email__iexact=email)).exists():
+        return redirect("/login/")
+    user = User(username=email, email=email)
+    form = SetPasswordForm(user, req.POST or None)
+    if req.method == "POST" and form.is_valid():
+        try:
+            form.save()
+        except IntegrityError:
+            return redirect("/login/")
+        login(req, user)
+        return redirect("/projects/")
+    return render(req, "account.html", dict(title="Choose your password", form=form))
+
+
+def home(req, code="cy"):
+    b = brand_for(req, code)
+    products = Product.objects.filter(brand=b, active=True).order_by("pk")
+    cats = list(
+        products.values_list("category", flat=True).order_by("category").distinct()
+    )
+    q = req.GET.get("q", "").strip()
+    cat = req.GET.get("category", "")
+    if q:
+        products = products.filter(
+            Q(name__icontains=q) | Q(sku__icontains=q) | Q(description__icontains=q)
+        )
+    if cat:
+        products = products.filter(category=cat)
+    if req.GET.get("budget", "").isdigit() and len(req.GET["budget"]) < 9:
+        products = products.filter(price__lte=int(req.GET["budget"]) * 100)
+    return render(req, "home.html", locals())
+
+
+def photo(req, pk):
+    p = get_object_or_404(Product, pk=pk)
+    if not p.photo or (not p.active and "catalog" not in roles(req.user, p.brand)):
+        raise Http404
+    return FileResponse(p.photo.open(), content_type="image/png")
+
+
+def product(req, pk):
+    p = get_object_or_404(Product, pk=pk, active=True)
+    b = brand_for(req, p.brand_id)
+    key = "cart_" + b.pk
+    items = req.session.get(key, [])
+    idx = req.GET.get("edit", "")
+    editing = (
+        idx.isdigit()
+        and int(idx) < len(items)
+        and items[int(idx)]["product_id"] == p.pk
+    )
+    opts = items[int(idx)]["options"] if editing else {}
+    if req.method == "POST":
+        try:
+            item = configure(p, req.POST)
+            if editing:
+                items[int(idx)] = item
+            else:
+                require(len(items) < 30, "Quote list is full.")
+                items.append(item)
+            req.session[key] = items
+            return redirect("/list/" + b.pk + "/")
+        except ValueError as e:
+            messages.error(req, str(e))
+            opts = req.POST
+    sizes = [(s, opts.get("size_" + s, 0)) for s in split(p.sizes)]
+    colours = split(p.colours)
+    finishes = split(p.finishes)
+    return render(req, "product.html", locals())
+
+
+def cart(req, code):
+    b = brand_for(req, code)
+    key = "cart_" + code
+    items = req.session.get(key, [])
+    if req.method == "POST":
+        idx = req.POST.get("remove", "")
+        if idx.isdigit() and int(idx) < len(items):
+            items.pop(int(idx))
+            req.session[key] = items
+        return redirect(req.path)
+    estimate = sum(x["qty"] * x["estimate"] for x in items)
+    instant = bool(items) and all(
+        x["options"]["finish"] == "Plain"
+        and Product.objects.filter(
+            pk=x["product_id"], instant=True, active=True
+        ).exists()
+        for x in items
+    )
+    linked = (
+        Order.objects.filter(buyer=req.user).order_by("-created")[:50]
+        if req.user.is_authenticated
+        else []
+    )
+    sales = "sales" in roles(req.user, b)
+    token = req.session.setdefault("submit_" + code, str(uuid.uuid4()))
+    return render(req, "cart.html", locals())
+
+
+@login_required
+@require_POST
+def submit(req, code):
+    b = brand_for(req, code)
+    key = "cart_" + code
+    token = req.session.get("submit_" + code)
+    try:
+        require(
+            token and token == req.POST.get("submission"),
+            "Refresh the quote list before submitting.",
+        )
+        buyer = None
+        if req.POST.get("buyer"):
+            if "sales" not in roles(req.user, b):
+                raise PermissionDenied
+            buyer = User.objects.filter(
+                username__iexact=req.POST["buyer"].strip(), is_active=True
+            ).first()
+            require(buyer, "Ask the buyer to register first.")
+        with transaction.atomic():
+            o = checkout(
+                req.user, b, req.session.get(key, []), req.POST, req.FILES, buyer
+            )
+            o.submission = token
+            o.save(update_fields=["submission"])
+        req.session.pop(key, None)
+        req.session.pop("submit_" + code, None)
+        return redirect("/order/" + str(o.pk) + "/")
+    except (ValueError, IntegrityError) as e:
+        messages.error(
+            req,
+            (
+                str(e)
+                if isinstance(e, ValueError)
+                else "Already submitted. Check your projects."
+            ),
+        )
+        return redirect("/list/" + code + "/")
+
+
+@login_required
+@require_POST
+def reorder(req, pk):
+    o = get_object_or_404(Order, pk=pk, buyer=req.user)
+    key = "cart_" + o.brand_id
+    items = req.session.get(key, [])[:]
+    for l in o.lines.select_related("product"):
+        try:
+            require(l.product.active and len(items) < 30, "Unavailable or list full.")
+            items.append(configure(l.product, l.options))
+        except ValueError:
+            messages.warning(
+                req,
+                "Review "
+                + l.name
+                + " manually. Its options changed or the list is full.",
+            )
+    req.session[key] = items
+    return redirect("/list/" + o.brand_id + "/")
+
+
+@login_required
+def projects(req):
+    orders = Order.objects.filter(buyer=req.user).order_by("-created")
+    return render(req, "projects.html", dict(orders=orders))
+
+
+def scope(req, pk):
+    o = get_object_or_404(
+        Order.objects.select_related("brand", "buyer", "owner"), pk=pk
+    )
+    rs = roles(req.user, o.brand)
+    buyer = o.buyer_id == req.user.pk
+    if not rs and not buyer:
+        raise Http404
+    req.brand_code = o.brand_id
+    return o, rs, buyer
+
+
+def navigation(req, b, role):
+    rs = roles(req.user, b)
+    return dict(
+        b=b,
+        role=role,
+        nav=[(k, v) for k, v in ROLES.items() if k in rs],
+        stores=[x for x in Brand.objects.all() if role in roles(req.user, x)],
+        title=ROLES.get(role, "Order desk"),
+    )
+
+
+@login_required
+def order(req, pk):
+    o, rs, buyer = scope(req, pk)
+    role = req.GET.get(
+        "role", "buyer" if buyer else next((k for k in ROLES if k in rs), "")
+    )
+    if role not in rs and not (role == "buyer" and buyer):
+        raise PermissionDenied
+    ctx = (
+        navigation(req, o.brand, role)
+        if role != "buyer"
+        else {"role": "buyer", "b": o.brand}
+    )
+    lines = list(o.lines.select_related("product").order_by("pk"))
+    events = o.events.order_by("-pk")
+    if role not in ["manager", "audit"]:
+        events = (
+            events.filter(public=True) if role == "buyer" else events.filter(role=role)
+        )
+    reps = (
+        [
+            u
+            for u in User.objects.filter(is_active=True)
+            .filter(Q(is_superuser=True) | Q(grant__brand=o.brand, grant__role="sales"))
+            .distinct()
+        ]
+        if role == "sales"
+        else []
+    )
+    return render(
+        req,
+        "order.html",
+        dict(
+            ctx,
+            o=o,
+            lines=lines,
+            events=events[:80],
+            reps=reps,
+            quote=(
+                None
+                if role == "buyer" and o.quote and not o.quote.reviewed
+                else o.quote
+            ),
+            history_quotes=(
+                o.quotes.filter(reviewed=True) if role == "buyer" else o.quotes.all()
+            ),
+            expiry=(timezone.localdate() + timedelta(days=14)).isoformat(),
+            materials=requirements(o) if role in ["buy", "stock", "plan"] else [],
+            commercial=role in ["buyer", "sales", "finance", "manager"],
+            artwork=role in ["buyer", "art", "plan", "make", "qc"],
+            active=not (o.closed or o.cancelled),
+        ),
+    )
+
+
+@login_required
+@require_POST
+def update(req, pk):
+    o, rs, buyer = scope(req, pk)
+    role = req.POST.get("role", "buyer")
+    if role != ACTIONS.get(req.POST.get("action")):
+        raise PermissionDenied
+    try:
+        transition(pk, req.user, req.POST, req.FILES)
+        messages.success(req, "Saved. Related department queues are updated.")
+    except (ValueError, IntegrityError) as e:
+        messages.error(
+            req,
+            (
+                str(e)
+                if isinstance(e, ValueError)
+                else "This entry conflicts with an existing record."
+            ),
+        )
+    return redirect("/order/" + str(pk) + "/?role=" + role)
+
+
+@login_required
+def asset(req, pk, kind, item):
+    o, rs, buyer = scope(req, pk)
+    if kind == "logo" and (buyer or rs & {"art", "sales"}):
+        f = o.logo
+    elif kind == "proof":
+        p = get_object_or_404(Proof, pk=item, line__order=o)
+        if not (
+            buyer
+            or rs & {"art", "plan"}
+            or (
+                rs & {"make", "qc"}
+                and o.released
+                and not o.hold
+                and p == p.line.proof
+                and p.status == "approved"
+            )
+        ):
+            raise Http404
+        f = p.image
+    else:
+        raise Http404
+    if not f:
+        raise Http404
+    return FileResponse(f.open(), content_type="image/png")
+
+
+@login_required
+def document(req, pk, kind, item):
+    o, rs, buyer = scope(req, pk)
+    if kind in ["quote", "invoice"] and (buyer or rs & {"sales", "finance", "manager"}):
+        q = get_object_or_404(Quote, pk=item, order=o)
+        if not q.reviewed and not rs & {"sales", "finance", "manager"}:
+            raise Http404
+        if kind == "invoice" and not q.accepted_at:
+            raise Http404
+        return pdf(o, kind, q)
+    if kind == "job" and rs & {"plan", "make", "qc"} and o.released and not o.hold:
+        return pdf(o, kind, None)
+    if kind == "delivery" and (buyer or rs & {"ship", "care", "sales"}):
+        return pdf(o, kind, get_object_or_404(Shipment, pk=item, line__order=o))
+    raise Http404
+
+
+@login_required
+def desk(req, code=None, role=None):
+    if not code:
+        b = next((x for x in Brand.objects.all() if roles(req.user, x)), None)
+        if not b:
+            raise PermissionDenied
+        role = next(k for k in ROLES if k in roles(req.user, b))
+        return redirect(f"/staff/{b.pk}/{role}/")
+    b = brand_for(req, code)
+    if role not in roles(req.user, b):
+        raise PermissionDenied
+    ctx = navigation(req, b, role)
+    qs = Order.objects.filter(brand=b).with_workflow().order_by("deadline", "-created")
+    query = req.GET.get("q", "").strip().lower()
+    rows = []
+    for o in qs:
+        if (
+            query
+            and query
+            not in (o.ref + " " + o.company + " " + str(o.owner or "")).lower()
+        ):
+            continue
+        tasks = o.tasks
+        status = o.status
+        rows.append(
+            dict(
+                o=o,
+                tasks=tasks,
+                status=status,
+                mine=role in tasks,
+                late=not (o.closed or o.cancelled)
+                and (o.promised or o.deadline) < timezone.localdate(),
+            )
+        )
+    mode = req.GET.get("show", "all")
+    shown = [
+        x
+        for x in rows
+        if mode == "all"
+        or (mode == "mine" and x["mine"])
+        or (mode == "late" and x["late"])
+        or (mode == "open" and not (x["o"].closed or x["o"].cancelled))
+    ]
+    shown.sort(key=lambda x: not x["mine"])
+    ctx.update(
+        rows=Paginator(shown, 25).get_page(req.GET.get("page")),
+        query=query,
+        mode=mode,
+        count=len(rows),
+        mine=sum(x["mine"] for x in rows),
+        late=sum(x["late"] for x in rows),
+        opened=sum(not (x["o"].closed or x["o"].cancelled) for x in rows),
+    )
+    if role in ["manager", "finance"]:
+        confirmed = [x["o"] for x in rows if x["o"].accepted and not x["o"].cancelled]
+        ctx.update(
+            value=sum(o.total for o in confirmed),
+            balance=sum(o.balance for o in confirmed),
+            confirmed=len(confirmed),
+        )
+    if role == "manager":
+        ctx["portfolio"] = []
+        for seller in Brand.objects.all():
+            if "manager" not in roles(req.user, seller):
+                continue
+            orders = list(
+                Order.objects.filter(
+                    brand=seller, accepted=True, cancelled=False
+                ).with_workflow()
+            )
+            costed = [x.quote for x in orders if x.quote.cost]
+            ctx["portfolio"].append(
+                dict(
+                    brand=seller,
+                    count=len(orders),
+                    revenue=sum(x.total for x in orders),
+                    balance=sum(x.balance for x in orders),
+                    costed=len(costed),
+                    margin=sum(
+                        x.amount - x.snapshot["extras"]["tax"] - x.cost for x in costed
+                    ),
+                    rework=sum(l.failed for x in orders for l in x.lines.all()),
+                )
+            )
+    if role == "catalog":
+        ctx["products"] = Product.objects.filter(brand=b)
+    if role == "stock":
+        ctx["stocks"] = Stock.objects.filter(brand=b).order_by("sku")
+    if role == "audit":
+        ctx.update(
+            grants=Grant.objects.filter(brand=b).select_related("user"),
+            audit=Event.objects.filter(brand=b)
+            .select_related("actor", "order")
+            .order_by("-pk")[:100],
+        )
+    if role == "sales":
+        ctx["accounts"] = (
+            qs.values("company", "buyer__email")
+            .annotate(projects=m.Count("pk"))
+            .order_by("company")
+        )
+    return render(req, "desk.html", ctx)
+
+
+@login_required
+def catalog(req, code, pk):
+    b = brand_for(req, code)
+    if "catalog" not in roles(req.user, b):
+        raise PermissionDenied
+    p = (
+        get_object_or_404(Product, pk=pk, brand=b)
+        if pk
+        else Product(brand=b, sku=code + "-" + uuid.uuid4().hex[:8])
+    )
+    form = ProductForm(req.POST or None, req.FILES or None, instance=p)
+    if req.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            if form.cleaned_data["picture"]:
+                p.photo = form.cleaned_data["picture"]
+            form.save()
+            event(
+                None,
+                req.user,
+                "catalog",
+                "Product saved",
+                f"{p.sku} · {p.name} · {money(p.price)} · published {p.active}",
+                brand=b,
+            )
+        return redirect(f"/staff/{code}/catalog/")
+    return render(
+        req, "catalog.html", dict(form=form, p=p, **navigation(req, b, "catalog"))
+    )
+
+
+@login_required
+@require_POST
+def inventory(req, code):
+    b = brand_for(req, code)
+    if "stock" not in roles(req.user, b):
+        raise PermissionDenied
+    try:
+        with transaction.atomic():
+            s, _ = Stock.objects.get_or_create(brand=b, sku=text(req.POST, "sku", 250))
+            s = Stock.objects.select_for_update().get(pk=s.pk)
+            delta = number(req.POST.get("delta"), -100000, 100000)
+            require(delta)
+            why = text(req.POST, "reason")
+            move(s, req.user, None, delta, 0, why)
+            event(
+                None,
+                req.user,
+                "stock",
+                "Inventory adjustment",
+                f"{s.sku} · {delta} · {why}",
+                brand=b,
+            )
+            messages.success(req, "Stock updated.")
+    except ValueError as e:
+        messages.error(req, str(e))
+    return redirect(f"/staff/{code}/stock/")
+
+
+@login_required
+def export(req, code):
+    b = brand_for(req, code)
+    if not roles(req.user, b) & {"finance", "manager"}:
+        raise PermissionDenied
+    res = HttpResponse(content_type="text/csv")
+    res["Content-Disposition"] = 'attachment; filename="orders.csv"'
+    writer = csv.writer(res)
+    writer.writerow(
+        ["Order", "Company", "Total sen", "Received sen", "Balance sen", "Status"]
+    )
+    for o in Order.objects.filter(brand=b, accepted=True):
+        writer.writerow([o.ref, "'" + o.company, o.total, o.paid, o.balance, o.status])
+    event(None, req.user, "finance", "Order export", brand=b)
+    return res
