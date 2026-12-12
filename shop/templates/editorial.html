@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}<main class="studio-main editorial">
+<a href="/staff/{{ code }}/catalog/">← Catalogue</a>
+<h1>Customer work &amp; reviews</h1>
+<p>Only completed, delivered projects qualify. Publish only with permission. Check images and text for identifying information and never publish a training order.</p>
+{% for o in completed %}<section class="box"><h2>{{ o.ref }} · {{ o.company }}</h2>
+{% if o.review %}<form method="post">{% csrf_token %}<input type="hidden" name="order" value="{{ o.pk }}"><input type="hidden" name="review" value="{{ o.review.pk }}">
+<input type="hidden" name="rating" value="{{ o.review.rating }}"><textarea name="original" hidden>{{ o.review.body }}</textarea>
+<blockquote>{{ o.review.rating }}/5 · {{ o.review.body }}</blockquote>
+{% if o.review.published %}<button name="action" value="remove">Unpublish review</button>{% else %}<button name="action" value="approve">Publish anonymous review</button>{% endif %}
+</form>{% endif %}
+{% if o.story.published %}<form method="post">{% csrf_token %}<input type="hidden" name="order" value="{{ o.pk }}"><p>{{ o.story.headline }}</p><button name="action" value="hide">Remove project from gallery</button></form>{% endif %}
+<details><summary>Publish or replace a project</summary><form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="order" value="{{ o.pk }}">
+<label>Public headline<input required maxlength="100" name="headline"></label>
+<label>Industry<input required maxlength="60" name="industry"></label>
+<label>Public summary<textarea name="summary" maxlength="480" required></textarea></label>
+<label>Approved photo<input type="file" name="picture" accept="image/jpeg,image/png" required></label>
+<label><input type="checkbox" required name="consent" value="yes"> The customer authorised this photo and text for public use.</label>
+<button name="action" value="publish">Publish project</button></form></details></section>
+{% empty %}<p>No closed projects yet.</p>{% endfor %}
+</main>{% endblock %}

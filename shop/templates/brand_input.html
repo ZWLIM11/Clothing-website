@@ -1,0 +1,7 @@
+{% load ui %}
+<div class="brand-input">
+<label for="imprint">{% tr "Try your company name" %}</label>
+<div><input id="imprint" {% if p %}name="lettering"{% endif %} value="{{ opts.lettering }}" maxlength="24" placeholder="LUMERA" autocomplete="off" spellcheck="false">
+<input type="file" hidden id="try-logo" accept="image/jpeg,image/png"><button type="button" class="upload-logo">↑ {% tr "Use my logo" %}</button></div>
+<small id="logo-status" role="status">{% tr "Private preview. Attach the original logo when requesting a quote." %}</small>
+</div>

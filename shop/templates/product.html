@@ -1,63 +1,66 @@
 {% extends 'base.html' %}
 {% load ui %}
-{% block title %}{{ p.name }} · {{ brand_name }}{% endblock %}
+{% block title %}{% tr p.name %} · {{ brand_name }}{% endblock %}
 {% block content %}
 <main class="studio-main product-page">
   <nav class="crumbs" aria-label="Breadcrumb">
-    <a href="/shop/{{ code }}/#collection">Catalogue</a><span aria-hidden="true">/</span>
-    <a href="/shop/{{ code }}/?category={{ p.category|urlencode }}#collection">{{ p.category }}</a>
+    <a href="/shop/{{ code }}/#collection">{% tr "Catalogue" %}</a><span aria-hidden="true">/</span>
+    <a href="/shop/{{ code }}/?category={{ p.category|urlencode }}#collection">{% tr p.category %}</a>
   </nav>
   <div class="two product-layout">
     <div>
-      <figure class="product-stage" data-depth><img class="product" src="{{ p.picture }}" alt="{{ p.name }}" fetchpriority="high"></figure>
-      {% if collections %}<div class="collection-links" aria-label="Use cases">{% for c in collections %}<a class="chip" href="/shop/{{ code }}/?collection={{ c|urlencode }}#collection">{{ c }}</a>{% endfor %}</div>{% endif %}
+      {% include "try_stage.html" with single=True %}
+      {% if collections %}<div class="collection-links" aria-label="Use cases">{% for c in collections %}<a class="chip" href="/shop/{{ code }}/?collection={{ c|urlencode }}#collection">{% tr c %}</a>{% endfor %}</div>{% endif %}
     </div>
     <div class="configuration">
       <div class="product-intro">
-        <p class="ey">{{ p.category }} · {{ p.sku }}</p>
-        <h1>{{ p.name }}</h1>
-        <p>{{ p.description }}</p>
-        <p class="detail-price"><strong>{{ p.price|rm }}</strong> <span>starting price per unit</span></p>
-        {% if p.components %}<p>Includes {{ p.components }}</p>{% endif %}
+        <p class="ey">{% tr p.category %} · {{ p.sku }}</p>
+        <h1>{% tr p.name %}</h1>
+        <p>{% tr p.description %}</p>
+        <p class="detail-price"><strong>{{ p.price|rm }}</strong> <span>{% tr "starting price per unit" %}</span></p>
+        {% if p.components %}<p>{% tr "Includes" %} {{ p.components }}</p>{% endif %}
       </div>
       <form method="post" id="configure" data-price="{{ p.price }}">
         {% csrf_token %}
         {% if p.size_guide or p.lead_time or p.tiers %}
         <details class="specs">
-          <summary>Specifications and volume pricing</summary>
+          <summary>{% tr "Specifications and volume pricing" %}</summary>
           {% if p.size_guide %}<p>{{ p.size_guide|linebreaksbr }}</p>{% endif %}
           {% if p.lead_time %}<p>{{ p.lead_time }}</p>{% endif %}
-          {% for threshold,price in p.tiers.items %}<p data-tier="{{ threshold }}" data-unit="{{ price }}">{{ threshold }}+ units · {{ price|rm }} each</p>{% endfor %}
+          {% for threshold,price in p.tiers.items %}<p data-tier="{{ threshold }}" data-unit="{{ price }}">{{ threshold }}+ {% tr "units" %} · {{ price|rm }} {% tr "each" %}</p>{% endfor %}
         </details>
         {% endif %}
         <div class="options-grid">
-          <label>Colour<select name="colour">{% for c in colours %}<option {% if c == opts.colour %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
-          <label>Branding finish<select name="finish">{% for c in finishes %}<option {% if c == opts.finish %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+          <label>{% tr "Colour" %}<select name="colour">{% for c in colours %}<option value="{{ c }}" {% if c == opts.colour %}selected{% endif %}>{% tr c %}</option>{% endfor %}</select></label>
+          <label>{% tr "Branding finish" %}<select name="finish">{% for c in finishes %}<option value="{{ c }}" {% if c == opts.finish %}selected{% endif %}>{% tr c %}</option>{% endfor %}</select></label>
         </div>
-        <label>Quantity · Minimum {{ p.minimum }}<input name="qty" type="number" min="{{ p.minimum }}" max="100000" value="{{ opts.qty|default:p.minimum }}" required></label>
+        {% include "brand_input.html" %}
+        <label>{% tr "Quantity · Minimum" %} {{ p.minimum }}<input name="qty" type="number" min="{{ p.minimum }}" max="100000" value="{{ opts.qty|default:p.minimum }}" required></label>
+        <div class="quantity-choices" role="group" aria-label="{% tr 'Starting estimate' %}"></div>
         {% if sizes %}
         <fieldset class="size-panel">
-          <legend>Size breakdown</legend>
+          <legend>{% tr "Size breakdown" %}</legend>
           <div class="sizes">{% for s,n in sizes %}<label>{{ s }}<input class="size" type="number" min="0" name="size_{{ s }}" value="{{ n }}" required></label>{% endfor %}</div>
-          <small id="count" aria-live="polite">Size counts must match quantity.</small>
+          <small id="count" aria-live="polite">{% tr "Size counts must match quantity." %}</small>
         </fieldset>
         {% endif %}
         <div class="product-estimate">
           <strong id="estimate"></strong>
-          <p>Branding, delivery and taxes are confirmed in your quotation.</p>
+          <p>{% tr "Branding, delivery and taxes are confirmed in your quotation." %}</p>
         </div>
-        <button class="primary product-action">{% if editing %}Save changes{% else %}Add to quote list{% endif %} <span aria-hidden="true">→</span></button>
+        <button class="primary product-action">{% if editing %}{% tr "Save changes" %}{% else %}{% tr "Add to quote list" %}{% endif %} <span aria-hidden="true">→</span></button>
+        <a class="quick-chat" data-chat target="_blank" rel="noopener noreferrer" href="https://wa.me/{{ wa_number }}">WhatsApp ↗</a>
       </form>
       <form method="post" action="/shortlist/{{ code }}/" class="save-product">
         {% csrf_token %}<input type="hidden" name="product" value="{{ p.pk }}"><input type="hidden" name="return" value="product">
-        <button name="action" value="{% if saved %}remove{% else %}save{% endif %}">{% if saved %}Remove from shortlist{% else %}Save to shortlist{% endif %}</button>
-        {% if saved %}<a href="/shortlist/{{ code }}/">View shortlist →</a>{% endif %}
+        <button name="action" value="{% if saved %}remove{% else %}save{% endif %}">{% if saved %}{% tr "Remove from shortlist" %}{% else %}{% tr "Save to shortlist" %}{% endif %}</button>
+        {% if saved %}<a href="/shortlist/{{ code }}/">{% tr "View shortlist" %} →</a>{% endif %}
       </form>
     </div>
   </div>
   {% if related and not editing %}
-  <section class="related-products"><h2>Related products</h2>
-    <div class="product-grid">{% for item in related %}{% include 'product_tile.html' with tile=item only %}{% endfor %}</div>
+  <section class="related-products"><h2>{% tr "Related products" %}</h2>
+    <div class="product-grid">{% for item in related %}{% include 'product_tile.html' with tile=item lang=lang only %}{% endfor %}</div>
   </section>
   {% endif %}
 </main>

@@ -2,10 +2,11 @@ const product=document.querySelector('#configure'),quote=document.querySelector(
 const rm=n=>new Intl.NumberFormat('en-MY',{style:'currency',currency:'MYR'}).format(n);
 function refresh(){
  if(product){
+  const tr=window.shopTranslate || (v=>v);
   const qty=Number(product.elements.qty.value),sizes=[...product.querySelectorAll('.size')];
   const tiers=[...product.querySelectorAll('[data-tier]')].filter(x=>Number(x.dataset.tier)<=qty).sort((a,b)=>Number(b.dataset.tier)-Number(a.dataset.tier));
-  document.querySelector('#estimate').textContent='Starting estimate · '+rm(qty*Number(tiers[0]?.dataset.unit||product.dataset.price)/100);
-  if(sizes.length){const diff=qty-sizes.reduce((a,i)=>a+Number(i.value),0);document.querySelector('#count').textContent=diff===0?'All sizes allocated':diff>0?'Allocate '+diff+' more units':'Remove '+(-diff)+' units'}
+  document.querySelector('#estimate').textContent=tr('Starting estimate')+' · '+rm(qty*Number(tiers[0]?.dataset.unit||product.dataset.price)/100);
+  if(sizes.length){const diff=qty-sizes.reduce((a,i)=>a+Number(i.value),0);document.querySelector('#count').textContent=diff===0?tr('All sizes allocated'):diff>0?tr('Allocate')+' '+diff+' '+tr('more units'):tr('Remove')+' '+(-diff)+' '+tr('units')}
  }
  if(quote){
   let total=0;
@@ -31,7 +32,7 @@ if (catalogueFilters) {
 const menuTrigger = document.querySelector('.menu-trigger');
 if (menuTrigger) {
   const panel = document.getElementById(menuTrigger.getAttribute('aria-controls'));
-  const compact = matchMedia(panel.id === 'team-links' ? '(max-width: 740px)' : '(max-width: 1080px)');
+  const compact = matchMedia(panel.id === 'team-links' ? '(max-width: 740px)' : '(max-width: 1320px)');
   function setMenu(open) {
     menuTrigger.setAttribute('aria-expanded', String(open));
     panel.inert = compact.matches && !open;

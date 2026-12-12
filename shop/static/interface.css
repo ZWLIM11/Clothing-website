@@ -408,7 +408,7 @@ details > summary:hover { color: var(--press-focus); }
 details.box { padding-block: .6rem; }
 details.box > summary, .department-switcher > summary, .catalogue-filters > summary { margin-block: 0; }
 .catalogue-filters { padding-block: .65rem; }
-@media (max-width: 1080px) {
+@media (max-width: 1320px) {
   .site-header { gap: 0 .55rem; }
   .site-header .menu-trigger { margin-left: auto; }
   #shop-links { flex-basis: 100%; order: 1; }

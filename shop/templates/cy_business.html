@@ -1,13 +1,14 @@
+{% load ui %}
 <section class="detail-section uniform-paths" aria-labelledby="range-title">
   <div class="uniform-paths-heading">
-    <h2 id="range-title">Find your team’s uniform.</h2>
-    <p>Explore a ready-made range or plan a custom fit, fabric and finish.</p>
+    <h2 id="range-title">{% tr "Find your team’s uniform." %}</h2>
+    <p>{% tr "Explore a ready-made range or plan a custom fit, fabric and finish." %}</p>
   </div>
   <div class="uniform-paths-grid">
     <section class="range-browser" aria-labelledby="range-browser-title">
       <div class="range-browser-heading">
-        <h3 id="range-browser-title">Ready-made ranges</h3>
-        <span>Sizes and styles from CY Uniform</span>
+        <h3 id="range-browser-title">{% tr "Ready-made ranges" %}</h3>
+        <span>{% tr "Sizes and styles from CY Uniform" %}</span>
       </div>
       <fieldset class="range-picker">
         <legend class="sr-only">Choose a range to preview</legend>
@@ -17,7 +18,7 @@
             <input class="sr-only" type="radio" name="range-preview" id="range-{{ range.key }}"{% if forloop.first %} checked{% endif %}>
             <label for="range-{{ range.key }}">
               <img src="/static/{{ range.image }}" alt="" width="52" height="52" loading="lazy">
-              <span><strong>{{ range.name }}</strong><small>{{ range.use }}</small></span>
+              <span><strong>{% tr range.name %}</strong><small>{% tr range.use %}</small></span>
               <span class="range-indicator" aria-hidden="true">→</span>
             </label>
           </div>
@@ -28,8 +29,8 @@
           <article class="range-panel" data-range-panel="{{ range.key }}">
             <div class="range-photo" data-depth><img src="/static/{{ range.image }}" alt="{{ range.alt }}" width="480" height="350" loading="lazy"></div>
             <div class="range-panel-copy">
-              <div><h4>{{ range.name }}</h4><p>{{ range.description }}</p></div>
-              <a class="range-go" href="{{ range.url }}" aria-label="View styles and sizes for {{ range.name }}">View styles and sizes <span aria-hidden="true">↗</span></a>
+              <div><h4>{% tr range.name %}</h4><p>{% tr range.description %}</p></div>
+              <a class="range-go" href="{{ range.url }}" aria-label="View styles and sizes for {{ range.name }}">{% tr "View styles and sizes" %} <span aria-hidden="true">↗</span></a>
             </div>
           </article>
           {% endfor %}
@@ -39,13 +40,13 @@
     <article class="uniform-bespoke" data-depth aria-labelledby="bespoke-title">
       <img class="uniform-bespoke-image" src="/static/tailoring-bench.webp" alt="" width="1024" height="1536" loading="lazy">
       <div class="uniform-bespoke-copy">
-        <h3 id="bespoke-title">Custom uniforms</h3>
-        <p>Tell us what your team wears, when you need it, and where the logo goes.</p>
-        <ul aria-label="Details to plan"><li>Fabric</li><li>Size mix</li><li>Branding</li></ul>
-        <a class="btn gold" href="/brief/cy/">Build your brief <span aria-hidden="true">→</span></a>
-        <a class="bespoke-source" href="https://cyuniform.com.my/custom-made/">See custom services <span aria-hidden="true">↗</span></a>
+        <h3 id="bespoke-title">{% tr "Custom uniforms" %}</h3>
+        <p>{% tr "Tell us what your team wears, when you need it, and where the logo goes." %}</p>
+        <ul aria-label="Details to plan"><li>{% tr "Fabric" %}</li><li>{% tr "Size mix" %}</li><li>{% tr "Branding" %}</li></ul>
+        <a class="btn gold" href="/brief/cy/">{% tr "Build your brief" %} <span aria-hidden="true">→</span></a>
+        <a class="bespoke-source" href="https://cyuniform.com.my/custom-made/">{% tr "See custom services" %} <span aria-hidden="true">↗</span></a>
       </div>
     </article>
   </div>
-  <p class="range-disclosure">Preview images illustrate each category. Exact styles and size charts are in the published ranges.</p>
+  <p class="range-disclosure">{% tr "Preview images illustrate each category. Exact styles and size charts are in the published ranges." %}</p>
 </section>

@@ -35,10 +35,10 @@ if (brief) {
     if (selected) sample.className = selected.className;
     const src = defaults[item.value] ? '/static/' + defaults[item.value] : original;
     if (photo.getAttribute('src') !== src) photo.src = src;
-    caption.textContent = [item.value, finish.value === 'Discuss options' ? '' : finish.value]
+    caption.textContent = [window.shopTranslate(item.value), finish.value === 'Discuss options' ? '' : window.shopTranslate(finish.value)]
       .filter(Boolean).join(' · ') || name;
     document.querySelector('#brief-quantity').textContent = quantity.value && quantity.validity.valid
-      ? Number(quantity.value).toLocaleString('en-MY') + (quantity.value === '1' ? ' unit' : ' units') : '';
+      ? Number(quantity.value).toLocaleString('en-MY') + ' ' + window.shopTranslate(quantity.value === '1' ? 'unit' : 'units') : '';
   }
   brief.addEventListener('input', reflect);
   window.addEventListener('pageshow', reflect);

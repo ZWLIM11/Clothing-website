@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% load ui %}{% block content %}
+<main class="studio-main gallery">
+<a href="/shop/{{ code }}/">← {{ brand_name }}</a><h1>{% tr "Project gallery" %}</h1>
+{% if industries %}<nav class="collection-links"><a class="chip" href="?">{% tr "All projects" %}</a>{% for name in industries %}<a href="?industry={{ name|urlencode }}" class="chip{% if name == industry %} selected{% endif %}">{{ name }}</a>{% endfor %}</nav>{% endif %}
+<div class="story-grid">{% for story in stories %}
+<article><img src="/story/{{ story.pk }}/photo/" alt="{{ story.headline }}" loading="lazy"><p class="ey">{{ story.industry }}</p><h2>{{ story.headline }}</h2><p>{{ story.summary }}</p></article>
+{% empty %}
+<article><img src="/static/{{ code }}.jpg" alt=""><p class="ey">{% tr "Illustrative sample" %}</p>
+<h2>{% if code == 'cy' %}{% tr "Hotel reception" %}{% else %}{% tr "A new hire’s first day" %}{% endif %}</h2>
+<p>{% if code == 'cy' %}{% tr "Contrast piping and matching chest details for a front desk team." %}{% else %}{% tr "A notebook, pen and tumbler in a presentation box." %}{% endif %}</p>
+<a href="/shop/{{ code }}/">{% tr "Try your company name" %} ↗</a></article>
+<article><img src="/static/{% if code == 'cy' %}tailoring-bench.webp{% else %}item5.jpg{% endif %}" alt=""><p class="ey">{% tr "Illustrative sample" %}</p>
+<h2>{% if code == 'cy' %}{% tr "Custom workwear" %}{% else %}{% tr "Event giveaways" %}{% endif %}</h2>
+<p>{% tr "Plan the details with your team and share a brief with Sales." %}</p>
+<a href="/brief/{{ code }}/">{% tr "Plan a project" %} →</a></article>
+{% endfor %}</div>
+<section class="curated"><h2>{% tr "Verified order reviews" %}</h2>{% for review in reviews %}{% include 'review.html' %}{% empty %}<p>{% tr "Reviews will appear here after a completed order and customer consent." %}</p>{% endfor %}</section>
+</main>{% endblock %}

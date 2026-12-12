@@ -1,0 +1,21 @@
+{% load ui %}
+<section class="try-home">
+{% include "try_stage.html" %}
+<div class="try-config">
+<p class="ey">{{ brand_name }} · {% tr "Malaysia" %}</p>
+{% if code == 'cy' %}<h1>{% tr "Your team," %} <em>{% tr "in uniform." %}</em></h1>
+<p class="try-copy">{% tr "See your name on the uniform, then estimate the cost of outfitting your team." %}</p>
+{% else %}<h1>{% tr "A gift" %} <em>{% tr "with your mark." %}</em></h1>
+<p class="try-copy">{% tr "Preview your branding on a welcome kit or build a box around your budget." %}</p>
+{% endif %}
+<div class="try-models">{% for item in studio %}<button type="button" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" title="{% tr item.name %}"><img src="{{ item.photo }}" alt="{% tr item.name %}"></button>{% endfor %}</div>
+{% include "brand_input.html" %}
+<div class="try-costs"><label>{% tr "Quantity" %}<input type="number" min="{{ studio.0.minimum }}" max="100000" value="50" required inputmode="numeric" id="preview-units"></label><div aria-live="polite"><small id="try-unit"></small><strong id="try-total"></strong></div></div>
+<div class="try-actions"><a class="btn primary" id="configure-item" href="/product/{{ studio.0.id }}/">{% if code == 'cy' %}{% tr "Choose sizes & finish" %}{% else %}{% tr "Customise this gift" %}{% endif %} →</a>
+<a class="quick-chat" href="https://wa.me/{{ wa_number }}" target="_blank" rel="noopener noreferrer" data-chat>WhatsApp ↗</a></div>
+<p class="try-fine">{% tr "Sample prices exclude branding, delivery and tax." %}</p>
+<div class="try-more"><a href="#collection">{% tr "Browse products" %} ↓</a>
+{% if code == "mg" %}<a href="/build-a-gift/">{% tr "Build a gift box" %} →</a>
+{% else %}<a href="/brief/cy/">{% tr "Custom brief" %} →</a>{% endif %}
+<button type="button" id="brief-export" class="link">{% tr "Download brief" %} ↓</button></div>
+</div></section>

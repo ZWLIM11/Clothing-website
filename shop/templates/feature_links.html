@@ -1,0 +1,6 @@
+{% load ui %}
+<section class="curated">
+<div class="section-lead"><h2>{% if code == 'cy' %}{% tr "Shop by industry" %}{% else %}{% tr "Shop by occasion" %}{% endif %}</h2>
+<a href="/portfolio/{{ code }}/">{% tr "Project gallery" %} ↗</a></div>
+<div class="use-grid">{% for key,title,copy,use,photo in features %}
+<a href="/shop/{{ code }}/collections/{{ key }}/"><img src="/static/{{ photo }}" loading="lazy" alt=""><span>{% tr title %} <b>↗</b></span></a>{% endfor %}</div></section>

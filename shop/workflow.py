@@ -94,7 +94,7 @@ def event(o, u, r, a, detail="", public=False, brand=None):
         detail=detail,
         public=public,
     )
-    if public and o:
+    if public and o and o.buyer.email:
         notice = Notice.objects.create(event=e)
         if settings.EMAIL_DELIVERY_ENABLED and settings.SEND_NOTICES_ON_COMMIT:
             transaction.on_commit(partial(deliver_notice, notice.pk), robust=True)
@@ -146,6 +146,10 @@ def configure(p, d):
         [colour, finish] + [f"{s} × {n}" for s, n in sizes.items() if n] + parts
     )
     tier = max((int(k) for k in p.tiers if int(k) <= q), default=0)
+    lettering = text(d, "lettering", 30, True)
+    if lettering:
+        require(finish != "Plain", "Select a branding finish for your lettering.")
+        spec += " · " + lettering
     return dict(
         product_id=p.pk,
         name=p.name,
@@ -157,6 +161,7 @@ def configure(p, d):
             colour=colour,
             finish=finish,
             qty=q,
+            **({"lettering": lettering} if lettering else {}),
             **{"size_" + s: n for s, n in sizes.items()},
         ),
     )

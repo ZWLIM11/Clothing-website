@@ -1,0 +1,17 @@
+{% load ui %}
+<div class="try-visual" data-studio {% if single %}data-single{% endif %}>
+{{ studio|json_script:"studio-items" }}
+<figure class="try-photo">
+<svg class="artboard" viewBox="0 0 623 623" role="img" aria-label="{{ studio.0.name }}">
+<image href="{% if studio.0.model == 'item0' %}/static/cy.jpg{% elif studio.0.model == 'item7' %}/static/mg.jpg{% else %}{{ studio.0.photo }}{% endif %}" width="623" height="623" preserveAspectRatio="xMidYMid meet"/>
+<g class="brand-overlay"></g></svg>
+<div class="rotate-stage" hidden></div>
+<div class="try-tools"><button type="button" class="try-3d" aria-pressed="false">↻ 360°</button>
+<button type="button" class="try-zoom" aria-pressed="false" aria-label="{% tr 'Zoom' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8m-4-4v8"/></svg></button></div>
+<figcaption><span class="shot-number"></span><strong>{% tr studio.0.name %}</strong></figcaption>
+{% if not single %}<div class="try-turn"><button type="button" aria-label="{% tr 'Previous' %}">←</button><button type="button" aria-label="{% tr 'Next' %}">→</button></div>{% endif %}
+</figure>
+<div class="try-compare"><span>{% tr "Original" %}</span><input type="range" min="0" max="100" value="100" aria-label="{% tr 'Compare branding' %}"><span>{% tr "Branded" %}</span></div>
+<div class="model-tools" hidden><button type="button" class="turn-model">↻ {% tr "Rotate" %}</button><button type="button" class="open-lid">{% tr "Open box" %}</button><input type="range" aria-label="{% tr 'Rotate' %}" min="-180" max="180" value="0"></div>
+<small class="art-note" aria-live="polite">{% tr "Illustrative preview. Final placement follows artwork approval." %}</small>
+</div>

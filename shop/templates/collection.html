@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load ui %}
+{% block content %}<main class="studio-main">
+<header class="look"><div><a href="/shop/{{ code }}/">← {{ brand_name }}</a><h1>{% tr heading %}</h1><p>{% tr copy %}</p>
+<a class="btn primary" href="{% if code == 'mg' %}/build-a-gift/{% else %}/brief/cy/{% endif %}">{% if code == 'mg' %}{% tr "Build a box" %}{% else %}{% tr "Plan a project" %}{% endif %} →</a></div>
+<img src="/static/{{ photo }}" alt="{% tr heading %}"></header>
+<p>{% tr "Sample prices exclude branding, delivery and tax." %}</p>
+<div class="product-grid">{% for item in products %}{% include "product_tile.html" with tile=item lang=lang only %}{% empty %}<a href="/shop/{{ code }}/#collection">{% tr "Browse products" %} →</a>{% endfor %}</div>
+{% include "feature_links.html" %}</main>{% endblock %}

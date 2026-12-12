@@ -1,6 +1,22 @@
 {% extends 'base.html' %}{% load ui %}{% block title %}{{ o.ref }} · {{ brand_name }}{% endblock %}{% block content %}<main class="order-workspace">
 {% if role == 'buyer' %}<a href="/projects/">← My projects</a>{% else %}<a href="/staff/{{ code }}/{{ role }}/">← {{ role|role }} queue</a>{% endif %}
 {% include "order_header.html" %}
+{% if role == "sales" and o.guest %}
+<section class="box"><h2>Guest enquiry</h2><p>{{ o.guest.name }} · <a href="tel:{{ o.guest.phone }}">{{ o.guest.phone }}</a> · {{ o.guest.email|default:"Phone only" }}</p>
+{% if not o.buyer.is_active %}<p>Confirm the buyer’s identity and send the reviewed quotation directly. No automated email is sent to a guest.</p>
+{% if o.guest.email and active %}<details><summary>Link a registered buyer</summary><form method="post" action="/guest/link/{{ o.pk }}/">{% csrf_token %}
+<label><input type="checkbox" name="confirmed" value="yes" required> I verified the buyer and their approval to share this order with the matching account.</label>
+<button>Link verified account</button></form></details>{% endif %}{% else %}<p>Linked to the buyer account.</p>{% endif %}</section>
+{% endif %}
+{% if role == "buyer" and o.closed and not o.cancelled and o.source != "Demo training" %}
+<section class="box"><h2>Review this order</h2>
+<form method="post" action="/review/{{ o.pk }}/">{% csrf_token %}
+{% if o.review %}<p>{% if o.review.published %}Published anonymously{% else %}Awaiting review{% endif %}</p>
+<button formnovalidate name="withdraw" value="yes">Withdraw review</button>{% endif %}
+<label>Rating<select name="rating" required><option value="">Choose a score</option>{% for n in "54321" %}<option value="{{ n }}">{{ n }} / 5</option>{% endfor %}</select></label>
+<label>Your experience<textarea name="review" rows="3" maxlength="450" required>{{ o.review.body }}</textarea></label>
+<label><input type="checkbox" name="consent" required value="yes"> Publish my review anonymously. I have left out personal details.</label><button>Submit review</button></form></section>
+{% endif %}
 {% if nav %}<details class="department-switcher"><summary>Open this order in another authorised department</summary><div class="row">{% for key,label in nav %}<a href="?role={{ key }}">{{ label }}</a>{% endfor %}</div></details>{% endif %}
 {% if o.hold %}<div class="notice error">Work is paused. Planning must review and release this order again.</div>{% endif %}
 {% if o.issue and role in 'buyer sales care qc manager' %}<div class="note">Open service case · {{ o.issue }}</div>{% endif %}

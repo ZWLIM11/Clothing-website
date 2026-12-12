@@ -2,10 +2,22 @@ from django.urls import path
 from django.contrib import admin
 from django.contrib.auth import views as auth
 from shop import views as v, security, live, push_views
+from shop import discovery as d, marketing
 
 urlpatterns = [
     path("", v.home),
     path("shop/<str:code>/", v.home),
+    path("shop/<str:code>/collections/<slug:slug>/", marketing.collection),
+    path("portfolio/<str:code>/", d.portfolio),
+    path("story/<int:pk>/photo/", d.story_photo),
+    path("build-a-gift/", d.kit),
+    path("guest/<str:code>/", d.guest),
+    path("guest/link/<uuid:pk>/", d.link_buyer),
+    path("received/<str:code>/", d.receipt),
+    path("review/<uuid:pk>/", d.review),
+    path("language/", marketing.language),
+    path("sitemap.xml", marketing.sitemap),
+    path("robots.txt", marketing.robots),
     path("product/<int:pk>/", v.product),
     path("photo/<int:pk>/", v.photo),
     path("list/<str:code>/", v.cart),
@@ -49,6 +61,7 @@ urlpatterns = [
     path("file/<uuid:pk>/<str:kind>/<int:item>/", v.asset),
     path("document/<uuid:pk>/<str:kind>/<int:item>/", v.document),
     path("staff/", v.desk),
+    path("staff/<str:code>/editorial/", d.editorial),
     path("staff-push.js", push_views.worker),
     path("staff/alert/<int:pk>/", push_views.incoming),
     path("staff/<str:code>/notifications/", push_views.preferences),

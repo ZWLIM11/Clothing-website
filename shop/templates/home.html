@@ -1,48 +1,20 @@
 {% extends 'base.html' %}
 {% load ui %}
 {% block content %}
-{% if not filtered %}
-<section class="hero studio-hero trade-hero">
-  <div class="hero-copy">
-    <p class="ey">{% if code == 'cy' %}CY Uniform · Malaysia{% else %}Memoire Gift · Malaysia{% endif %}</p>
-    {% if code == 'cy' %}
-    <h1>Workwear<br class="wide-only"> for your team.</h1>
-    <p>Plan uniforms for the office, the front counter or the workshop. Choose a ready-made range or specify a custom garment, then plan the fit and branding.</p>
-    {% else %}
-    <h1>A gift worth<br class="wide-only"> keeping.</h1>
-    <p>Bring together drinkware, stationery and welcome kits for clients, new hires and events.</p>
-    {% endif %}
-    <div class="hero-actions">
-      <a class="btn gold" href="#collection">Browse {% if code == 'cy' %}sample uniforms{% else %}sample gifts{% endif %} <span aria-hidden="true">↘</span></a>
-      <a class="hero-secondary" href="/brief/{{ code }}/">{% if code == 'cy' %}Plan a uniform order{% else %}Plan a gift order{% endif %} <span aria-hidden="true">→</span></a>
-    </div>
-    {% if code == 'cy' %}<a class="hero-location" href="#locations">Cheras and Kuantan branches <span aria-hidden="true">↗</span></a>{% endif %}
-  </div>
-  <div class="trade-visual" data-depth>
-    <figure class="trade-art">
-      {% if code == 'cy' %}
-      <img src="/static/workwear-studio.webp" alt="Illustration of navy tailored workwear and fabric swatches" fetchpriority="high" width="1536" height="1024">
-      {% else %}
-      <img src="/static/mg.jpg" alt="A gift set with a travel tumbler and notebook" fetchpriority="high">
-      {% endif %}
-    </figure>
-    <div class="trade-label">
-      {% if code == 'cy' %}<a href="#branding">Finishes and logo placement <span aria-hidden="true">↗</span></a>
-      {% else %}<a href="/shop/mg/?collection=Onboarding#collection">Onboarding gifts <span aria-hidden="true">↗</span></a>{% endif %}
-    </div>
-  </div>
-</section>
-{% endif %}
+{% if not filtered and studio %}{% include "try_home.html" %}{% endif %}
 <main id="main-content" class="studio-main">
-  {% if code == "cy" and not filtered %}{% include "cy_business.html" %}{% endif %}
+  {% if not filtered %}
+    {% include "feature_links.html" %}
+    {% if recommended %}<section class="curated"><h2>{% tr "Based on your recent picks" %}</h2><div class="product-grid">{% for product in recommended %}{% include 'product_tile.html' with tile=product lang=lang only %}{% endfor %}</div></section>{% endif %}
+  {% endif %}
   {% if not filtered and category_tiles %}
   <section class="category-section" aria-labelledby="shop-category">
-    <h2 id="shop-category">Shop by category</h2>
+    <h2 id="shop-category">{% tr "Shop by category" %}</h2>
     <div class="category-grid">
       {% for category,p in category_tiles %}
       <a class="category-card" href="?category={{ category|urlencode }}#collection">
         <img src="{{ p.picture }}" alt="" loading="lazy">
-        <span>{{ category }} <span aria-hidden="true">↗</span></span>
+        <span>{% tr category %} <span aria-hidden="true">↗</span></span>
       </a>
       {% endfor %}
     </div>
@@ -52,37 +24,37 @@
   <section id="collection" class="catalogue-section{% if filtered %} catalogue-filtered{% endif %}" aria-labelledby="collection-title">
     <div class="catalogue-heading">
       <div>
-        <p class="ey">{{ brand_name }} pilot catalogue</p>
-        {% if filtered %}<h1 id="collection-title">{{ cat|default:collection|default:'Catalogue' }}</h1>
-        {% else %}<h2 id="collection-title">{% if code == 'cy' %}Find your team’s fit{% else %}Gifts for work and events{% endif %}</h2>{% endif %}
+        <p class="ey">{{ brand_name }} {% tr "pilot catalogue" %}</p>
+        {% if filtered %}<h1 id="collection-title">{% tr cat|default:collection|default:'Catalogue' %}</h1>
+        {% else %}<h2 id="collection-title">{% if code == 'cy' %}{% tr "Find your team’s fit" %}{% else %}{% tr "Gifts for work and events" %}{% endif %}</h2>{% endif %}
       </div>
-      <span class="result-count">{{ page.paginator.count }} product{{ page.paginator.count|pluralize }}</span>
+      <span class="result-count">{{ page.paginator.count }} {% if lang == "en" %}product{{ page.paginator.count|pluralize }}{% else %}{% tr "Products" %}{% endif %}</span>
     </div>
-    <p class="sample-disclosure">The pilot listings use example specifications and starting prices. Confirm exact stock, costs and lead time before ordering.</p>
+    <p class="sample-disclosure">{% tr "The pilot listings use example specifications and starting prices. Confirm exact stock, costs and lead time before ordering." %}</p>
     {% if collections %}
     <nav class="collection-links" aria-label="Shop by use case">
-      <a class="chip {% if not collection %}selected{% endif %}" {% if not collection %}aria-current="true"{% endif %} href="/shop/{{ code }}/{% querystring collection=None page=None %}#collection">All uses</a>
+      <a class="chip {% if not collection %}selected{% endif %}" {% if not collection %}aria-current="true"{% endif %} href="/shop/{{ code }}/{% querystring collection=None page=None %}#collection">{% tr "All uses" %}</a>
       {% for value in collections %}
-      <a class="chip {% if value == collection %}selected{% endif %}" {% if value == collection %}aria-current="true"{% endif %} href="{% querystring collection=value page=None %}#collection">{{ value }}</a>
+      <a class="chip {% if value == collection %}selected{% endif %}" {% if value == collection %}aria-current="true"{% endif %} href="{% querystring collection=value page=None %}#collection">{% tr value %}</a>
       {% endfor %}
     </nav>
     {% endif %}
     <div class="catalogue-layout">
       <details class="catalogue-filters" data-mobile-filters open>
-        <summary>Filter and sort</summary>
+        <summary>{% tr "Filter and sort" %}</summary>
         <form method="get" action="/shop/{{ code }}/#collection">
-          <label>Search<input name="q" type="search" value="{{ q }}" maxlength="120" placeholder="Name, use or SKU"></label>
-          <label>Category<select name="category"><option value="">All categories</option>{% for c in cats %}<option {% if c == cat %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
-          <label>Use case<select name="collection"><option value="">All uses</option>{% for c in collections %}<option {% if c == collection %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
-          <label>Branding finish<select name="finish"><option value="">All finishes</option>{% for f in finishes %}<option {% if f == finish %}selected{% endif %}>{{ f }}</option>{% endfor %}</select></label>
+          <label>{% tr "Search" %}<input name="q" type="search" value="{{ q }}" maxlength="120" placeholder="{% tr 'Name, use or SKU' %}"></label>
+          <label>{% tr "Category" %}<select name="category"><option value="">{% tr "All categories" %}</option>{% for c in cats %}<option value="{{ c }}" {% if c == cat %}selected{% endif %}>{% tr c %}</option>{% endfor %}</select></label>
+          <label>{% tr "Use case" %}<select name="collection"><option value="">{% tr "All uses" %}</option>{% for c in collections %}<option value="{{ c }}" {% if c == collection %}selected{% endif %}>{% tr c %}</option>{% endfor %}</select></label>
+          <label>{% tr "Branding finish" %}<select name="finish"><option value="">{% tr "All finishes" %}</option>{% for f in finishes %}<option value="{{ f }}" {% if f == finish %}selected{% endif %}>{% tr f %}</option>{% endfor %}</select></label>
           <div class="filter-numbers">
-            <label>Max RM each<input name="budget" type="number" min="0" max="9999999" value="{{ budget|default_if_none:'' }}" placeholder="Any"></label>
-            <label>Units needed<input name="quantity" type="number" min="1" max="100000" value="{{ quantity|default_if_none:'' }}" placeholder="Any"></label>
+            <label>{% tr "Max RM each" %}<input name="budget" type="number" min="0" max="9999999" value="{{ budget|default_if_none:'' }}" placeholder="{% tr 'Any' %}"></label>
+            <label>{% tr "Units needed" %}<input name="quantity" type="number" min="1" max="100000" value="{{ quantity|default_if_none:'' }}" placeholder="{% tr 'Any' %}"></label>
           </div>
-          <label>Sort<select name="sort">{% for value,label in sorts %}<option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+          <label>{% tr "Sort" %}<select name="sort">{% for value,label in sorts %}<option value="{{ value }}" {% if value == sort %}selected{% endif %}>{% tr label %}</option>{% endfor %}</select></label>
           <div class="filter-actions">
-            <button class="primary">Apply filters</button>
-            {% if filtered %}<a href="/shop/{{ code }}/#collection">Clear</a>{% endif %}
+            <button class="primary">{% tr "Apply filters" %}</button>
+            {% if filtered %}<a href="/shop/{{ code }}/#collection">{% tr "Clear" %}</a>{% endif %}
           </div>
         </form>
       </details>
@@ -90,17 +62,17 @@
         {% if page.object_list %}
         <div class="product-grid">
           {% for p in page %}
-          {% include 'product_tile.html' with tile=p only %}
+          {% include 'product_tile.html' with tile=p lang=lang only %}
           {% endfor %}
         </div>
         {% else %}
-        <div class="empty-state"><h3>No products match</h3><p>Try a different finish, use case or budget.</p><a class="btn" href="/shop/{{ code }}/#collection">Clear filters</a></div>
+        <div class="empty-state"><h3>{% tr "No products match" %}</h3><p>{% tr "Try a different finish, use case or budget." %}</p><a class="btn" href="/shop/{{ code }}/#collection">{% tr "Clear filters" %}</a></div>
         {% endif %}
         {% if page.has_other_pages %}
         <nav class="pagination" aria-label="Catalogue pages">
-          {% if page.has_previous %}<a class="btn" href="{% querystring page=page.previous_page_number %}#collection">← Previous</a>{% endif %}
+          {% if page.has_previous %}<a class="btn" href="{% querystring page=page.previous_page_number %}#collection">← {% tr "Previous" %}</a>{% endif %}
           <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
-          {% if page.has_next %}<a class="btn" href="{% querystring page=page.next_page_number %}#collection">Next →</a>{% endif %}
+          {% if page.has_next %}<a class="btn" href="{% querystring page=page.next_page_number %}#collection">{% tr "Next" %} →</a>{% endif %}
         </nav>
         {% endif %}
       </div>
@@ -108,14 +80,15 @@
   </section>
   {% if not filtered %}
   <section class="steps">
-    <div><h3>Build a quote list</h3><p>Choose quantities and finishes. Share artwork or a custom brief.</p></div>
-    <div><h3>Approve the details</h3><p>Review pricing and sign off on your artwork in My projects.</p></div>
-    <div><h3>Follow your order</h3><p>Track production and delivery in one place.</p></div>
+    <div><h3>{% tr "Build a quote list" %}</h3><p>{% tr "Choose quantities and finishes. Share artwork or a custom brief." %}</p></div>
+    <div><h3>{% tr "Approve the details" %}</h3><p>{% tr "Review pricing and sign off on your artwork in My projects." %}</p></div>
+    <div><h3>{% tr "Follow your order" %}</h3><p>{% tr "Track production and delivery in one place." %}</p></div>
   </section>
   {% if b.contact or b.whatsapp %}
-  <div class="box"><h3>Planning custom work?</h3><p>{{ b.contact }}</p>{% if b.whatsapp %}<a href="https://wa.me/{{ b.whatsapp }}">Ask on WhatsApp ↗</a>{% endif %}</div>
+  <div class="box"><h3>{% tr "Planning custom work?" %}</h3><p>{{ b.contact }}</p>{% if b.whatsapp %}<a href="https://wa.me/{{ b.whatsapp }}">{% tr "Ask on WhatsApp" %} ↗</a>{% endif %}</div>
   {% endif %}
-  {% if code == "cy" %}{% include "cy_services.html" %}{% endif %}
+  {% include "craft.html" %}
+  {% if code == "cy" %}{% include "cy_business.html" %}{% include "cy_services.html" %}{% endif %}
   {% endif %}
 </main>
 {% endblock %}

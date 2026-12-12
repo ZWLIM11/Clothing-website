@@ -3,11 +3,11 @@
   <div class="card-face">
     <div class="product-image"><img src="{{ tile.picture }}" alt="" loading="lazy" width="500" height="500"></div>
     <div class="product-card-body">
-      <small>{{ tile.category }}</small>
-      <h3>{{ tile.name }}</h3>
+      <small>{% tr tile.category %}</small>
+      <h3>{% tr tile.name %}</h3>
       <div class="card-price">
-        <div>From <strong>{{ tile.price|rm }}</strong>
-          {% if tile.minimum > 1 %}<small>Minimum {{ tile.minimum }} units</small>{% endif %}
+        <div>{% tr "From" %} <strong>{{ tile.price|rm }}</strong>
+          {% if tile.minimum > 1 %}<small>{% tr "Minimum" %} {{ tile.minimum }} {% tr "units" %}</small>{% endif %}
         </div>
         <span class="card-arrow" aria-hidden="true">↗</span>
       </div>

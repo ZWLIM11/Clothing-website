@@ -1,16 +1,17 @@
+{% load ui %}
 <div class="branch-section">
   <div class="section-lead">
-    <div><p class="ey">Cheras &amp; Kuantan</p><h2 id="branch-heading">Talk to <em>CY Uniform.</em></h2></div>
-    <a class="contact-source" href="https://cyuniform.com.my/contact-us/">Official contact information <span aria-hidden="true">↗</span></a>
+    <div><p class="ey">Cheras &amp; Kuantan</p><h2 id="branch-heading">{% tr "Talk to" %} <em>CY Uniform.</em></h2></div>
+    <a class="contact-source" href="https://cyuniform.com.my/contact-us/">{% tr "Official contact information" %} <span aria-hidden="true">↗</span></a>
   </div>
   <div class="branch-grid">
     {% for name,address,phone,telephone,whatsapp in cy_branches %}
     <article class="branch-card">
-      <h3><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg>{{ name }}</h3>
+      <h3><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg>{% tr name %}</h3>
       <address>{{ address }}</address>
-      <p>Mon – Fri &nbsp;·&nbsp; 9 am – 6 pm</p>
+      <p>{% tr "Mon – Fri · 9 am – 6 pm" %}</p>
       <div class="branch-links">
-        <a class="btn" href="tel:{{ telephone }}"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M6 3H4a2 2 0 0 0-2 2c1 10 7 16 17 17a2 2 0 0 0 2-2v-3l-5-2-2 2a15 15 0 0 1-7-7l2-2-2-5Z"/></svg>Call {{ phone }}</a>
+        <a class="btn" href="tel:{{ telephone }}"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M6 3H4a2 2 0 0 0-2 2c1 10 7 16 17 17a2 2 0 0 0 2-2v-3l-5-2-2 2a15 15 0 0 1-7-7l2-2-2-5Z"/></svg>{% tr "Call" %} {{ phone }}</a>
         <a class="btn chat" href="https://wa.me/{{ whatsapp }}"><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M4 17a10 10 0 1 1 4 4l-6 1Z M8 10h8m-8 4h5"/></svg>WhatsApp <span aria-hidden="true">↗</span></a>
       </div>
     </article>

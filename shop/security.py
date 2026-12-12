@@ -60,6 +60,12 @@ class Guard:
             response["Content-Security-Policy"] = (
                 "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'"
             )
+        if getattr(request, "store_public", False):
+            policy = response["Content-Security-Policy"].replace("img-src 'self' data:", "img-src 'self' data: blob:")
+            if getattr(request,"store_analytics",False):
+                policy = policy.replace("script-src 'self'", "script-src 'self' https://www.googletagmanager.com")
+                policy += "; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com"
+            response["Content-Security-Policy"] = policy
         if u.is_authenticated or p.startswith(("/activate/", "/reset/")):
             response["Cache-Control"] = "private, no-store"
         return response

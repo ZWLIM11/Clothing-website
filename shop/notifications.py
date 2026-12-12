@@ -17,6 +17,8 @@ def deliver_notice(pk):
     if notice.sent or notice.attempts >= 8:
         return
     order = notice.event.order
+    if not order.buyer.email:
+        return
     notice.attempts += 1
     try:
         notice.sent = bool(

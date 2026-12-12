@@ -114,6 +114,9 @@ if env("DATABASE_FILE_STORAGE") == "1":
     }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "/login/"
+STOREFRONT_URL = env("STOREFRONT_URL", "https://clothing-website.limziwei2004.workers.dev").rstrip("/")
+GA_MEASUREMENT_ID = env("GA_MEASUREMENT_ID","")
+SEARCH_CONSOLE_TOKEN = env("SEARCH_CONSOLE_TOKEN","")
 LOGIN_REDIRECT_URL = "/projects/"
 LOGOUT_REDIRECT_URL = "/"
 EMAIL_BACKEND = (

@@ -1,18 +1,31 @@
 {% load ui %}
 <!doctype html>
-<html lang="en">
+<html lang="{{ lang|default:'en' }}">
 <head>
   <meta charset="utf-8">
   <style>{{ request.transition_css }}</style>
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>{% block title %}{{ brand_name }}{% endblock %} · Orders</title>
+  <title>{% if seo_title %}{{ seo_title }} · {{ brand_name }}{% else %}{% block title %}{{ brand_name }}{% endblock %} · Orders{% endif %}</title>
+  {% if shop_page %}
+  <link rel="canonical" href="{{ canonical }}">
+  <meta name="description" content="{{ meta_description|truncatechars:158 }}">
+  <meta property="og:title" content="{{ seo_title }} · {{ brand_name }}">
+  <meta property="og:description" content="{{ meta_description|truncatechars:158 }}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:image" content="{{ social_image }}">
+  <meta property="og:type" content="website">
+  {% if verification %}<meta name="google-site-verification" content="{{ verification }}">{% endif %}
+  {% if request.GET %}<meta name="robots" content="noindex,follow">{% endif %}
+  {% else %}<meta name="robots" content="noindex,nofollow">{% endif %}
   <link rel="icon" type="image/svg+xml" href="/static/operations.svg">
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/static/studio.css">
   <link rel="stylesheet" href="/static/workspace.css">
-  <link rel="stylesheet" href="/static/interface.css">
+  <link rel="stylesheet" href="/static/interface.css?v=studio">
   <link rel="stylesheet" href="/static/finish.css">
-  <script defer src="/static/app.js?v=live"></script>
+  <link rel="stylesheet" href="/static/showroom.css">
+  {% if not nav %}<script defer src="/static/showroom.js"></script>{% endif %}
+  <script defer src="/static/app.js?v=studio"></script>
   {% if nav %}
   <link rel="stylesheet" href="/static/departments.css?v=push">
   <link rel="manifest" href="/static/staff.webmanifest">
@@ -25,9 +38,10 @@
   {% endif %}
   {% if board %}<script defer src="/static/departments.js?v=live"></script>{% endif %}
   {% if nav %}<script defer src="/static/live.js"></script>{% endif %}
-  {% if not nav %}<script defer src="/static/brief.js"></script>{% endif %}
+  {% if not nav %}<script defer src="/static/brief.js?v=studio"></script>{% endif %}
 </head>
-<body class="{{ code }} {% if nav %}internal{% endif %}">
+<body class="{{ code }} {% if nav %}internal{% endif %}" {% if shop_page %}data-shop="{{ code }}" data-whatsapp="{{ wa_number }}" data-greeting="{{ wa_greeting }}"{% endif %}>
+{% if not nav and lang != "en" %}{{ strings|json_script:"store-language" }}{% endif %}
 {% if local %}<div class="demo">Local workspace · Use test details only · Sample catalogue and terms</div>{% endif %}
 <div class="shell">
   {% if nav %}
@@ -44,7 +58,7 @@
     {% endif %}
     <p class="ey">Departments</p>
     <nav aria-label="Departments">
-      {% for key,label in nav %}<a href="/staff/{{ code }}/{{ key }}/" class="{% if key == role and not push_settings %}sel{% endif %}" {% if key == role and not push_settings %}aria-current="page"{% endif %}>{% include 'department_icon.html' with department=key only %}{{ label }}</a>{% endfor %}
+      {% for key,label in nav %}<a href="/staff/{{ code }}/{{ key }}/" class="{% if key == role and not push_settings %}sel{% endif %}" {% if key == role and not push_settings %}aria-current="page"{% endif %}>{% include 'department_icon.html' with department=key lang=lang only %}{% tr label %}</a>{% endfor %}
     </nav>
     <a class="push-link{% if push_settings %} sel{% endif %}" href="/staff/{{ code }}/notifications/" {% if push_settings %}aria-current="page"{% endif %}>Notification settings</a>
     {% if user.is_superuser %}<a href="/admin/">System administration ↗</a>{% endif %}
@@ -56,7 +70,7 @@
     <header class="site-header">
       <a class="logo" href="/shop/{{ code }}/"><b>{% if code == 'cy' %}CY{% else %}M{% endif %}</b>{{ brand_name }}</a>
       {% if not nav %}
-      <button hidden type="button" class="menu-trigger" aria-controls="shop-links" aria-expanded="false"><span aria-hidden="true"></span>Menu</button>
+      <button hidden type="button" class="menu-trigger" aria-controls="shop-links" aria-expanded="false"><span aria-hidden="true"></span>{% tr "Menu" %}</button>
       <div class="menu-panel" id="shop-links">
       {% endif %}
       <nav class="site-nav" aria-label="Main navigation">
@@ -74,27 +88,39 @@
         {% endif %}
         {% if not nav %}
         <a class="brand-switch" href="/shop/{% if code == 'cy' %}mg/">Memoire Gift{% else %}cy/">CY Uniform{% endif %} <span aria-hidden="true">↗</span></a>
-        <a href="/brief/{{ code }}/">Plan a project</a>
-        <a href="/projects/">My projects</a>
-        <a href="/shortlist/{{ code }}/">Saved{% if saved_count %} <span class="nav-count">{{ saved_count }}</span>{% endif %}</a>
+        {% if code == "mg" %}<a href="/build-a-gift/">{% tr "Build a box" %}</a>{% endif %}
+        <a href="/portfolio/{{ code }}/">{% tr "Gallery" %}</a>
+        <a href="/brief/{{ code }}/">{% tr "Plan a project" %}</a>
+        <a href="/projects/">{% tr "My projects" %}</a>
+        <a href="/shortlist/{{ code }}/">{% tr "Saved" %}{% if saved_count %} <span class="nav-count">{{ saved_count }}</span>{% endif %}</a>
         {% endif %}
-        {% if staff and not nav %}<a href="/staff/">Staff desk</a>{% endif %}
+        {% if staff and not nav %}<a href="/staff/">{% tr "Staff desk" %}</a>{% endif %}
         {% if user.is_authenticated %}
-        <form method="post" action="/logout/">{% csrf_token %}<button class="link">Sign out</button></form>
-        {% else %}<a href="/login/">Sign in</a>{% endif %}
+        <form method="post" action="/logout/">{% csrf_token %}<button class="link">{% tr "Sign out" %}</button></form>
+        {% else %}<a href="/login/">{% tr "Sign in" %}</a>{% endif %}
       </nav>
       {% if not nav %}
       </div>
+      <form method="post" class="shop-language" action="/language/">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <select name="language" aria-label="Language · Bahasa · 语言">
+          <option value="en" {% if lang == "en" %}selected{% endif %}>EN</option>
+          <option value="ms" {% if lang == "ms" %}selected{% endif %}>BM</option>
+          <option value="zh" {% if lang == "zh" %}selected{% endif %}>中文</option>
+        </select><noscript><button>OK</button></noscript>
+      </form>
       <a class="btn primary quote-link" href="/list/{{ code }}/">
         <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 6h16l1 15H3zM8 10V6a4 4 0 0 1 8 0v4"/></svg>
-        <span class="quote-caption">Quote list</span> <span class="nav-count">{{ cart_count }}</span>
+        <span class="quote-caption">{% tr "Quote list" %}</span> <span class="nav-count">{{ cart_count }}</span>
       </a>
       {% endif %}
     </header>
     {% if nav %}<div class="live-toast" role="status" hidden></div>{% endif %}
     {% for m in messages %}<div class="notice {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
     {% block content %}{% endblock %}
-    <footer class="site-footer"><strong>{{ brand_name }}</strong><span>Malaysia · MYR{% if user.is_authenticated %} · {{ user.username }}{% endif %}</span></footer>
+    {% if ga %}<section class="measure" data-ga="{{ ga }}" hidden><p>{% tr "Allow anonymous shopping statistics to help improve this catalogue?" %}</p><button id="ga-yes">{% tr "Allow" %}</button><button id="ga-no">{% tr "Decline" %}</button></section>
+    <button id="ga-edit" class="link" hidden>{% tr "Analytics preferences" %}</button>{% endif %}
+    <footer class="site-footer"><strong>{{ brand_name }}</strong><span>{% tr "Malaysia" %} · MYR{% if user.is_authenticated %} · {{ user.username }}{% endif %}</span></footer>
   </div>
 </div>
 </body>

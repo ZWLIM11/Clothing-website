@@ -1,0 +1,10 @@
+{% load ui %}
+<section class="craft">
+<div><p class="ey">{{ brand_name }} · {% tr "Illustrative animation" %}</p>
+<h2>{% if code == "cy" %}{% tr "From fabric to finish" %}{% else %}{% tr "Inside the welcome box" %}{% endif %}</h2>
+<p>{% if code == "cy" %}{% tr "Watch a sample garment take shape, from the first stitch to the final monogram." %}{% else %}{% tr "See how a notebook and tumbler come together in a presentation box." %}{% endif %}</p>
+<a href="/portfolio/{{ code }}/">{% tr "Project gallery" %} →</a></div>
+<video controls playsinline muted preload="none" poster="/static/{{ code }}-film.jpg" aria-label="{% tr 'Illustrative animation' %}" src="/static/{{ code }}-film.mp4"></video>
+</section>
+{% if gallery.reviews %}<section class="curated"><h2>{% tr "Verified order reviews" %}</h2>
+{% for review in gallery.reviews|slice:":3" %}{% include 'review.html' %}{% endfor %}</section>{% endif %}

@@ -1,0 +1,10 @@
+{% load ui %}
+<form class="box guest-request" method="post" enctype="multipart/form-data" action="/guest/{{ code }}/">
+{% csrf_token %}<input type="hidden" name="submission" value="{{ token }}"><input type="text" name="website" tabindex="-1" autocomplete="off" hidden>
+<p class="ey">{% tr "No account needed" %}</p><h2>{% tr "Request a guest quote" %}</h2>
+<p>{% tr "Pilot store. Use sample contact details only." %}</p>
+{{ guest_form.non_field_errors }}
+{% for field in guest_form %}<div>{{ field.errors }}
+<label for="{{ field.id_for_label }}">{% if field.name == "consent" %}{{ field }} {% tr field.label %}{% else %}{% tr field.label %}{{ field }}{% endif %}</label></div>{% endfor %}
+<button class="primary">{% tr "Request quotation" %} →</button>
+</form>

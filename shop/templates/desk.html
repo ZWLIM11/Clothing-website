@@ -9,6 +9,7 @@
 </div>
 {% endif %}
 {% if role == 'catalog' %}
+<p><a class="btn" href="/staff/{{ code }}/editorial/">Project gallery &amp; review approvals →</a></p>
 <section id="worklist" class="listing-list">
   <div class="priority-heading"><h2>Product listings</h2><span>{{ products|length }} products</span></div>
   <div class="grid">{% for p in products %}

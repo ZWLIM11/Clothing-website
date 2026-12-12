@@ -286,6 +286,36 @@ class Order(m.Model):
         return "In production"
 
 
+class GuestContact(m.Model):
+    """Private contact details. An enquiry never authenticates an email address."""
+
+    order = m.OneToOneField(Order, on_delete=m.CASCADE, related_name="guest")
+    name = m.CharField(max_length=90)
+    phone = m.CharField(max_length=25)
+    email = m.EmailField(blank=True)
+
+
+class ProjectStory(m.Model):
+    """Only explicitly approved public fields leave the staff workspace."""
+
+    order = m.OneToOneField(Order, on_delete=m.PROTECT, related_name="story")
+    headline = m.CharField(max_length=100)
+    industry = m.CharField(max_length=60)
+    summary = m.CharField(max_length=480)
+    picture = m.ImageField(upload_to=private_path)
+    published = m.BooleanField(default=False)
+    approved_by = m.ForeignKey(User, on_delete=m.PROTECT)
+    updated = m.DateTimeField(auto_now=True)
+
+
+class CustomerReview(m.Model):
+    order = m.OneToOneField(Order, on_delete=m.PROTECT, related_name="review")
+    rating = m.PositiveSmallIntegerField()
+    body = m.CharField(max_length=450)
+    published = m.BooleanField(default=False)
+    created = m.DateTimeField(auto_now_add=True)
+
+
 class Line(m.Model):
     order = m.ForeignKey(Order, related_name="lines", on_delete=m.CASCADE)
     product = m.ForeignKey(Product, on_delete=m.PROTECT)

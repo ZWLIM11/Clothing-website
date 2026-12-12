@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load ui %}
+{% block content %}<main class="studio-main kit">
+<a href="/shop/mg/">← Memoire Gift</a>
+<h1>{% tr "Build a gift box" %}</h1><p>{% tr "Choose one of each item per recipient. Box, packing, branding and delivery are quoted separately." %}</p>
+<form method="post" class="kit-build">{% csrf_token %}
+<div class="kit-picks">
+{% for p,colours,finishes in options %}<section class="kit-card" data-price="{{ p.price }}" data-min="{{ p.minimum }}">
+<img src="{{ p.picture }}" alt="{% tr p.name %}"><div>
+<label><input type="checkbox" name="product" value="{{ p.pk }}"> {% tr p.name %}</label>
+<small>{{ p.price|rm }} · {% tr "Minimum" %} {{ p.minimum }}</small>
+{% for level,price in p.tiers.items %}<span hidden data-level="{{ level }}" data-tier-price="{{ price }}"></span>{% endfor %}
+<div class="kit-select"><select name="colour_{{ p.pk }}" aria-label="{% tr 'Colour' %}">{% for value in colours %}<option value="{{ value }}">{% tr value %}</option>{% endfor %}</select>
+<select name="finish_{{ p.pk }}" aria-label="{% tr 'Branding finish' %}">{% for value in finishes %}<option value="{{ value }}">{% tr value %}</option>{% endfor %}</select></div>
+</div></section>{% empty %}<p>{% tr "Ask Sales about available items." %}</p>{% endfor %}
+</div>
+<div class="kit-check">
+<div class="kit-box" aria-live="polite"></div>
+<div class="kit-select"><label>{% tr "Recipients" %}<input name="qty" type="number" min="1" max="100000" required value="{{ request.POST.qty|default:50 }}"></label>
+<label>{% tr "RM per gift" %}<input name="budget" type="number" min="1" max="999999" required value="{{ request.POST.budget|default:60 }}"></label></div>
+<label>{% tr "Gift card message" %}<input name="message" maxlength="240" value="{{ request.POST.message }}"></label>
+<div class="kit-amount" role="status"></div><progress max="100" value="0"></progress>
+<small>{% tr "Sample prices exclude branding, delivery and tax." %}</small>
+<button class="primary">{% tr "Add set to quote list" %} →</button>
+</div></form></main>{% endblock %}

@@ -5,6 +5,20 @@ register = template.Library()
 register.filter("rm", money)
 
 
+@register.simple_tag(takes_context=True)
+def tr(context, value):
+    from shop.marketing import translate
+
+    return translate(value, context.get("lang", "en"))
+
+
+@register.simple_tag(takes_context=True)
+def tr_list(context, value):
+    from shop.workflow import split
+
+    return ", ".join(tr(context, part) for part in split(value)) or "—"
+
+
 @register.filter
 def decimal(n):
     return f"{n//100}.{n%100:02d}"

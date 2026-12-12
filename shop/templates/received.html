@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load ui %}
+{% block content %}<main class="studio-main"><section class="box receipt">
+<p class="ey">{{ brand_name }} · {{ reference }}</p>
+<h1>{% tr "Request received" %}</h1>
+<p>{% tr "Sales has your brief. Keep this reference for follow-up." %}</p>
+<p>{{ reference }} · {{ status }}</p>
+<a class="btn primary" href="/shop/{{ code }}/">{% tr "Return to shop" %} →</a>
+</section></main>{% endblock %}

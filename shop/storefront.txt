@@ -1,0 +1,345 @@
+Shop by category|Beli mengikut kategori|按类别选购
+Malaysia|Malaysia|马来西亚
+Your team,|Pasukan anda,|为你的团队，
+in uniform.|satu identiti.|定制专属制服。
+A gift|Hadiah|一份礼物，
+with your mark.|beridentiti anda.|印上你的心意。
+See your name on the uniform, then estimate the cost of outfitting your team.|Lihat nama anda pada uniform dan anggarkan kos untuk seluruh pasukan.|在制服上预览公司名称，估算全队的制服费用。
+Preview your branding on a welcome kit or build a box around your budget.|Cuba jenama anda pada set alu-aluan atau susun kotak hadiah mengikut bajet.|预览带有品牌标志的入职礼包，或按预算自由搭配礼盒。
+Choose sizes & finish|Pilih saiz dan kemasan|选择尺码和工艺
+Customise this gift|Sesuaikan hadiah|定制这份礼物
+Sample prices exclude branding, delivery and tax.|Harga contoh tidak termasuk penjenamaan, penghantaran dan cukai.|示例价格不含定制、运费和税费。
+Browse products|Lihat produk|浏览产品
+Build a gift box|Bina kotak hadiah|搭配礼盒
+Build a box|Bina kotak|搭配礼盒
+Custom brief|Butiran tempahan|定制需求
+Download brief|Muat turun butiran|下载需求单
+Try your company name|Cuba nama syarikat anda|预览公司名称
+Use my logo|Guna logo saya|试用我的标志
+Remove logo|Buang logo|移除标志
+Private preview. Attach the original logo when requesting a quote.|Pratonton peribadi. Lampirkan logo asal semasa meminta sebut harga.|仅在本机预览。询价时请另附原始标志文件。
+Preview only. Attach your logo with your quote.|Pratonton sahaja. Lampirkan logo semasa meminta sebut harga.|仅供预览。询价时请另附标志。
+Attach your logo with your quote.|Lampirkan logo semasa meminta sebut harga.|询价时请附标志。
+Choose a PNG or JPEG up to 6 MB.|Pilih PNG atau JPEG sehingga 6 MB.|请选择不超过 6 MB 的 PNG 或 JPEG 文件。
+Choose a smaller PNG or JPEG.|Pilih PNG atau JPEG yang lebih kecil.|请选择较小的 PNG 或 JPEG 文件。
+Select a branding finish to preview your design.|Pilih kemasan untuk melihat reka bentuk.|选择定制工艺后即可预览设计。
+Quantity|Kuantiti|数量
+Minimum|Minimum|最低数量
+Zoom|Zum|放大
+Next|Seterusnya|下一个
+Previous|Sebelum|上一个
+Original|Asal|原图
+Branded|Berjenama|定制效果
+Compare branding|Bandingkan penjenamaan|对比定制效果
+Rotate|Putar|旋转
+Open box|Buka kotak|打开礼盒
+Close box|Tutup kotak|合上礼盒
+Illustrative 3D model. Drag to rotate.|Model 3D contoh. Seret untuk memutar.|3D 示意模型。拖动可旋转。
+3D unavailable on this device. Use the photo preview.|3D tidak disokong. Gunakan pratonton foto.|此设备暂不支持 3D，请使用图片预览。
+Illustrative preview. Final placement follows artwork approval.|Pratonton contoh. Kedudukan akhir mengikut reka bentuk yang diluluskan.|效果仅供参考，最终位置以确认的设计稿为准。
+each|seunit|每件
+total|jumlah|合计
+Please quote for|Sila beri sebut harga untuk|请为以下产品报价
+Menu|Menu|菜单
+Gallery|Galeri|作品集
+Plan a project|Rancang projek|规划项目
+My projects|Projek saya|我的项目
+Saved|Disimpan|收藏
+Staff desk|Ruang staf|员工工作台
+Sign out|Log keluar|退出
+Sign in|Log masuk|登录
+Quote list|Senarai sebut harga|询价单
+Allow anonymous shopping statistics to help improve this catalogue?|Benarkan statistik beli-belah untuk menambah baik katalog ini?|允许使用购物统计来改进产品目录吗？
+Allow|Benarkan|允许
+Decline|Tolak|拒绝
+Analytics preferences|Pilihan analitik|分析偏好
+Shop by industry|Pilih mengikut industri|按行业选购
+Shop by occasion|Pilih mengikut acara|按场合选购
+Project gallery|Galeri projek|项目展示
+Studio film|Animasi studio|工作室短片
+From fabric to finish|Dari kain hingga kemasan|从面料到成衣
+Inside the welcome box|Di dalam kotak alu-aluan|打开入职礼盒
+Watch a sample garment take shape, from the first stitch to the final monogram.|Lihat contoh pakaian terbentuk daripada jahitan pertama hingga sulaman nama.|从第一针到品牌字样，看看制服如何成形。
+See how a notebook and tumbler come together in a presentation box.|Lihat padanan buku nota dan bekas minuman dalam kotak hadiah.|看看笔记本与随行杯如何搭配成礼盒。
+Illustrative animation|Animasi contoh|示意动画
+Verified order reviews|Ulasan pesanan disahkan|已验证订单评价
+All projects|Semua projek|全部项目
+Illustrative sample|Contoh ilustrasi|示意样品
+Hotel reception|Kaunter hotel|酒店前台
+A new hire’s first day|Hari pertama staf baharu|新人入职第一天
+Contrast piping and matching chest details for a front desk team.|Jalur kontras dan perincian dada sepadan untuk pasukan kaunter.|撞色滚边与统一胸前细节，适合前台团队。
+A notebook, pen and tumbler in a presentation box.|Buku nota, pen dan bekas minuman dalam kotak hadiah.|笔记本、笔和随行杯组成的礼盒。
+Custom workwear|Pakaian kerja khas|定制工装
+Plan the details with your team and share a brief with Sales.|Rancang bersama pasukan dan kongsikan butiran dengan pasukan jualan.|和团队规划细节，再向销售人员分享需求。
+Reviews will appear here after a completed order and customer consent.|Ulasan dipaparkan selepas pesanan selesai dengan izin pelanggan.|订单完成并征得客户同意后，评价会在这里展示。
+Choose one of each item per recipient. Box, packing, branding and delivery are quoted separately.|Setiap penerima mendapat satu unit bagi setiap item pilihan. Kotak, pembungkusan, penjenamaan dan penghantaran disebut harga berasingan.|每人每款一件。礼盒、包装、定制与配送另行报价。
+Ask Sales about available items.|Semak pilihan dengan pasukan jualan.|请向销售人员了解可选商品。
+Recipients|Penerima|收礼人数
+RM per gift|RM setiap hadiah|每份预算 (RM)
+Gift card message|Ucapan pada kad|贺卡留言
+Add set to quote list|Tambah set ke senarai|将套装加入询价单
+Choose one to six items|Pilih satu hingga enam item|请选择一到六款商品
+Over budget by|Melebihi bajet sebanyak|超出预算
+Custom uniforms in Malaysia|Uniform tempahan di Malaysia|马来西亚定制制服
+Choose a uniform for your team, compare logo finishes and plan sizes for each department.|Pilih uniform pasukan, bandingkan kemasan logo dan rancang saiz setiap jabatan.|为团队选制服，比较标志工艺并规划各部门的尺码。
+Hotel & front desk uniforms|Uniform hotel dan kaunter|酒店及前台制服
+Match a tailored shirt to your front desk, concierge or restaurant team. Compare collar styles and leave room for a name badge.|Pilih kemeja untuk pasukan kaunter, tetamu atau restoran. Bandingkan kolar dan sediakan ruang untuk tanda nama.|为前台、礼宾或餐厅团队挑选衬衫。比较领型并预留胸牌位置。
+Workshop uniforms|Uniform bengkel|车间工装
+Explore work jackets and plan pockets, sleeve length and logo placement with your production team.|Pilih jaket kerja dan rancang poket, panjang lengan serta kedudukan logo bersama pasukan pengeluaran.|与生产团队一起选择工装外套，规划口袋、袖长和标志位置。
+Corporate event uniforms|Uniform acara korporat|企业活动制服
+Choose polos for your crew. Add the event date and separate sizes for each team to your brief.|Pilih polo untuk kru anda. Sertakan tarikh acara dan saiz setiap pasukan dalam butiran.|为工作人员选择 Polo 衫，并附上活动日期和各组尺码。
+Corporate gifts in Kuala Lumpur|Hadiah korporat di Kuala Lumpur|吉隆坡企业礼品
+Compare client gifts by budget, recipient count and print finish. Add your delivery postcode for a tailored quote.|Bandingkan hadiah mengikut bajet, bilangan penerima dan cetakan. Sertakan poskod untuk sebut harga.|按预算、收礼人数和印刷工艺比较礼品。填写配送邮编以获取报价。
+New hire welcome kits|Set alu-aluan staf baharu|新人入职礼包
+Build a first-day set around a notebook or tumbler. Include your welcome message and delivery date.|Padankan buku nota atau bekas minuman dengan ucapan alu-aluan. Sertakan tarikh penghantaran.|用笔记本或随行杯搭配入职礼包。请附欢迎语和送达日期。
+Chinese New Year gifts|Hadiah Tahun Baharu Cina|新春礼品
+Plan a client thank-you set with a festive sleeve and a greeting card. Ask about packing and split deliveries.|Rancang hadiah penghargaan dengan sarung perayaan dan kad ucapan. Tanya tentang pembungkusan dan penghantaran berasingan.|用节庆封套和贺卡搭配客户答谢礼。可咨询包装与分批配送。
+Hari Raya gifts|Hadiah Hari Raya|开斋节礼品
+Pair a reusable tote with useful desk essentials and include your Raya greeting in the brief.|Padankan beg guna semula dengan alat tulis dan sertakan ucapan Raya dalam butiran.|用环保袋搭配办公用品，在需求中写上开斋节祝福语。
+Christmas gift sets|Set hadiah Krismas|圣诞礼盒
+Choose a reusable gift for your year-end celebration. Share your recipient count and preferred wrapping.|Pilih hadiah guna semula untuk sambutan akhir tahun. Nyatakan bilangan penerima dan pilihan pembungkusan.|为年终庆典挑选可重复使用的礼品。告知我们收礼人数和包装偏好。
+Event giveaways|Cenderamata acara|活动赠品
+Compare practical take-home gifts for exhibitions, conferences and staff appreciation days.|Bandingkan cenderamata praktikal untuk pameran, persidangan dan hari penghargaan staf.|比较适合展会、会议和员工答谢日的实用礼品。
+Explore sample designs and approved customer work.|Lihat reka bentuk contoh dan projek yang diluluskan pelanggan.|浏览示例设计及获准公开的客户作品。
+Choose a budget per person and combine gifts for your team.|Tetapkan bajet setiap penerima dan pilih hadiah untuk pasukan.|设定每人预算，搭配团队礼物。
+Share quantities, branding preferences and delivery dates for a quotation.|Sertakan kuantiti, kemasan dan tarikh penghantaran untuk sebut harga.|提供数量、品牌工艺及配送日期以获取报价。
+Based on your recent picks|Berdasarkan pilihan terkini anda|根据最近浏览推荐
+pilot catalogue|katalog percubaan|试用目录
+Catalogue|Katalog|产品目录
+Find your team’s fit|Pilih untuk pasukan anda|为团队挑选合适款式
+Gifts for work and events|Hadiah untuk kerja dan acara|商务及活动礼品
+The pilot listings use example specifications and starting prices. Confirm exact stock, costs and lead time before ordering.|Spesifikasi dan harga permulaan ini ialah contoh. Sahkan stok, kos dan tempoh sebelum memesan.|试用目录中的规格和起价仅供参考。下单前请确认库存、费用和交期。
+All uses|Semua kegunaan|全部用途
+Filter and sort|Tapis dan susun|筛选与排序
+Search|Cari|搜索
+Category|Kategori|分类
+All categories|Semua kategori|全部分类
+Use case|Kegunaan|用途
+Branding finish|Kemasan logo|定制工艺
+All finishes|Semua kemasan|全部工艺
+Max RM each|Had RM seunit|每件最高价 (RM)
+Units needed|Unit diperlukan|需求数量
+Sort|Susun|排序
+Apply filters|Tapis|应用筛选
+Clear|Kosongkan|清空
+No products match|Tiada produk sepadan|没有匹配的产品
+Try a different finish, use case or budget.|Cuba kemasan, kegunaan atau bajet lain.|请尝试其他工艺、用途或预算。
+Clear filters|Kosongkan penapis|清除筛选
+Build a quote list|Bina senarai sebut harga|创建询价单
+Choose quantities and finishes. Share artwork or a custom brief.|Pilih kuantiti dan kemasan. Kongsi reka bentuk atau butiran tempahan.|选择数量和工艺，上传设计或填写定制需求。
+Approve the details|Sahkan butiran|确认细节
+Review pricing and sign off on your artwork in My projects.|Semak harga dan luluskan reka bentuk dalam Projek saya.|在“我的项目”中核对报价并确认设计。
+Follow your order|Jejak pesanan|跟踪订单
+Track production and delivery in one place.|Jejak pengeluaran dan penghantaran di sini.|随时查看生产和配送进度。
+Planning custom work?|Perlu tempahan khas?|需要定制？
+Ask on WhatsApp|Tanya di WhatsApp|通过 WhatsApp 咨询
+Recommended|Disyorkan|推荐
+Price: low to high|Harga menaik|价格从低到高
+Price: high to low|Harga menurun|价格从高到低
+Name: A to Z|Nama A hingga Z|名称 A 至 Z
+Recently added|Baru ditambah|最新上架
+From|Dari|起价
+units|unit|件
+Name, use or SKU|Nama, kegunaan atau SKU|名称、用途或 SKU
+Any|Semua|不限
+Team uniforms|Uniform pasukan|团队制服
+Front of house|Khidmat pelanggan|前台服务
+Office teams|Pasukan pejabat|办公室团队
+Industrial teams|Pasukan industri|工业团队
+Events|Acara|活动
+Client gifts|Hadiah pelanggan|客户礼品
+Onboarding|Staf baharu|新人入职
+Everyday essentials|Keperluan harian|日常用品
+Workwear|Pakaian kerja|工装
+Corporate|Korporat|商务
+Polos|Baju polo|Polo 衫
+Drinkware|Bekas minuman|饮具
+Bags|Beg|包袋
+Stationery|Alat tulis|文具
+Gift sets|Set hadiah|礼品套装
+Contrast work shirt|Kemeja kerja kontras|撞色工装衬衫
+Everyday polo|Polo harian|日常 Polo 衫
+Oxford shirt|Kemeja Oxford|牛津纺衬衫
+Workshop jacket|Jaket bengkel|工装外套
+Travel tumbler|Bekas minuman kembara|随行杯
+Canvas tote|Beg kanvas|帆布手提袋
+Notebook and pen|Buku nota dan pen|笔记本与笔
+Welcome gift kit|Set hadiah alu-aluan|欢迎礼盒
+Short sleeves, ivory piping and an easy-care finish.|Lengan pendek, jalur gading dan kemasan mudah dijaga.|短袖、象牙色滚边，易于打理。
+Cotton piqué with a ribbed collar and a regular fit.|Kapas piqué dengan kolar berjalur dan potongan biasa.|珠地棉、罗纹衣领与常规剪裁。
+Long sleeves and a button-down collar for front-of-house teams.|Lengan panjang dan kolar berbutang untuk pasukan kaunter.|长袖纽扣领，适合前台团队。
+Twill jacket with contrast shoulders and chest pockets.|Jaket twil dengan bahu kontras dan poket dada.|斜纹布外套，配撞色肩部和胸袋。
+Insulated steel tumbler with a travel lid. 500 ml.|Bekas minuman keluli berpenebat dengan penutup kembara. 500 ml.|500 毫升钢制保温随行杯，带旅行杯盖。
+Cotton canvas with contrasting handles.|Kanvas kapas dengan pemegang kontras.|棉帆布搭配撞色提手。
+A5 hardcover notebook with a matching pen.|Buku nota kulit keras A5 dan pen sepadan.|A5 精装笔记本与配套笔。
+A tumbler, notebook and pen packed in a presentation box.|Bekas minuman, buku nota dan pen dalam kotak hadiah.|礼盒内含随行杯、笔记本和笔。
+Navy|Biru tua|藏蓝
+Forest|Hijau tua|森林绿
+Sky|Biru langit|天蓝
+White|Putih|白色
+Black|Hitam|黑色
+Charcoal|Kelabu arang|炭灰
+Sage|Hijau sage|鼠尾草绿
+Natural|Semula jadi|原色
+Clay|Tanah liat|陶土色
+Plain|Tanpa logo|无标志
+Screen print|Cetak sutera saring|丝网印刷
+Logo print|Cetakan logo|标志印刷
+Embroidery|Sulaman|刺绣
+Colour|Warna|颜色
+starting price per unit|harga permulaan seunit|单件起价
+Includes|Termasuk|包含
+Specifications and volume pricing|Spesifikasi dan harga pukal|产品规格及批量价格
+Quantity · Minimum|Kuantiti · Minimum|数量 · 最少
+Size breakdown|Pecahan saiz|尺码分配
+Size counts must match quantity.|Jumlah saiz mesti sepadan dengan kuantiti.|各尺码数量之和须等于总数。
+All sizes allocated|Semua saiz telah diperuntukkan|已分配全部尺码
+Allocate|Peruntukkan|还需分配
+more units|unit lagi|件
+Branding, delivery and taxes are confirmed in your quotation.|Kos penjenamaan, penghantaran dan cukai disahkan dalam sebut harga.|定制、运费和税费以正式报价为准。
+Save changes|Simpan perubahan|保存修改
+Add to quote list|Tambah ke senarai|加入询价单
+Save to shortlist|Simpan pilihan|加入收藏
+Remove from shortlist|Buang daripada pilihan|取消收藏
+View shortlist|Lihat pilihan|查看收藏
+Related products|Produk berkaitan|相关商品
+Saved products|Produk disimpan|已收藏产品
+Keep a shortlist and compare the details before requesting a quote.|Simpan pilihan dan bandingkan butiran sebelum meminta sebut harga.|收藏并比较产品详情后再询价。
+Back to catalogue|Kembali ke katalog|返回产品目录
+Pick two to four products to compare their price, minimum quantity and branding options.|Pilih dua hingga empat produk untuk membandingkan harga, kuantiti minimum dan penjenamaan.|选择两至四款产品，比较价格、起订量和定制工艺。
+Select two to four saved products.|Pilih dua hingga empat produk.|请选择两至四款已收藏产品。
+Compare|Bandingkan|对比
+Compare selected|Bandingkan pilihan|对比所选产品
+Product comparison|Perbandingan produk|产品对比
+Details|Butiran|详情
+Starting price|Harga permulaan|起价
+Material and details|Bahan dan butiran|材质与详情
+Lead time|Tempoh siap|交期
+Confirm with Sales|Sahkan dengan pasukan jualan|向销售人员确认
+Volume prices|Harga pukal|批量价格
+Minimum quantity|Kuantiti minimum|起订量
+Branding finishes|Kemasan logo|定制工艺
+Colours|Warna|颜色
+Use cases|Kegunaan|用途
+Sizing or components|Saiz atau komponen|尺码或套装组成
+Your shortlist is empty|Tiada pilihan disimpan|还没有收藏
+Open a product and select Save to shortlist to keep it here.|Buka produk dan tekan Simpan pilihan untuk menyimpannya di sini.|打开产品并选择“加入收藏”即可保存。
+No account needed|Tanpa akaun|无需账号
+Request a guest quote|Minta sebut harga tanpa akaun|访客询价
+Pilot store. Use sample contact details only.|Kedai percubaan. Gunakan maklumat hubungan contoh sahaja.|试用商店，请仅使用示例联系方式。
+Request quotation|Minta sebut harga|提交询价
+Your name|Nama anda|姓名
+Phone or WhatsApp|Telefon atau WhatsApp|电话或 WhatsApp
+Email (optional)|E-mel (pilihan)|电子邮箱（选填）
+Company or team|Syarikat atau pasukan|公司或团队
+Delivery town and postcode|Bandar dan poskod penghantaran|配送城市和邮编
+Requested delivery date|Tarikh penghantaran diminta|期望送达日期
+Notes for Sales|Nota untuk pasukan jualan|销售备注
+Logo (optional)|Logo (pilihan)|标志（选填）
+Sales may contact me about this request.|Pasukan jualan boleh menghubungi saya tentang permintaan ini.|我同意销售人员就本次询价联系我。
+Request received|Permintaan diterima|已收到询价
+Sales has your brief. Keep this reference for follow-up.|Pasukan jualan telah menerima butiran anda. Simpan nombor rujukan ini.|销售团队已收到您的需求，请保留此编号以便跟进。
+Return to shop|Kembali ke kedai|返回商店
+Verified order|Pesanan disahkan|已验证订单
+Your quote list|Senarai sebut harga anda|我的询价单
+Review your items, then add delivery details and your artwork.|Semak pilihan, kemudian tambah butiran penghantaran dan reka bentuk.|确认所选产品，再填写送货详情并上传设计。
+Edit|Sunting|编辑
+Remove|Buang|移除
+Your list is empty|Senarai anda kosong|询价单为空
+Choose a product, set its quantity and add it to your quote list.|Pilih produk, tetapkan kuantiti dan tambah ke senarai anda.|选择产品，填写数量并加入询价单。
+Starting estimate|Anggaran awal|初步估价
+Saved project brief|Butiran projek disimpan|已保存的需求单
+Remove brief|Padam butiran|移除需求单
+Replace brief|Ganti butiran|替换需求单
+Add a product to submit this brief with a pilot quote.|Tambah produk untuk menghantar butiran ini dengan sebut harga percubaan.|添加产品后即可随询价单提交需求。
+Contact CY Uniform for other custom requests.|Hubungi CY Uniform untuk tempahan khas lain.|其他定制需求请联系 CY Uniform。
+Build a project brief|Sediakan butiran projek|填写项目需求
+Project details|Butiran projek|项目详情
+Delivery address and postcode|Alamat dan poskod penghantaran|配送地址及邮编
+Budget, design or packaging brief|Bajet, reka bentuk atau butiran pembungkusan|预算、设计或包装需求
+Optional logo · PNG or JPEG, up to 6 MB|Logo pilihan · PNG atau JPEG sehingga 6 MB|可选标志 · PNG 或 JPEG，最大 6 MB
+We use these details to quote, produce and deliver this project. Upload only artwork you are authorised to use.|Kami gunakan butiran ini untuk sebut harga, pengeluaran dan penghantaran. Muat naik hanya karya yang dibenarkan.|我们使用这些信息为项目报价、生产和配送。请仅上传获授权使用的设计。
+Save your project|Simpan projek anda|保存项目
+Sign in to submit and track your request.|Log masuk untuk menghantar dan menjejak permintaan anda.|登录以提交并跟踪需求。
+Create account|Cipta akaun|注册账户
+Need an account? Contact your project coordinator for access.|Perlu akaun? Hubungi penyelaras projek anda.|需要账号？请联系项目协调员。
+Contact CY Uniform without a pilot account|Hubungi CY Uniform tanpa akaun|无需登录即可联系 CY Uniform
+Project brief|Butiran projek|项目需求
+Plan your|Rancang tempahan|规划你的
+uniform order.|uniform anda.|制服订单
+gift order.|hadiah anda.|礼品订单
+Save your details to the quote list on this browser or download a copy to share with your team.|Simpan butiran dalam pelayar ini atau muat turun salinan untuk pasukan anda.|将需求保存到当前浏览器的询价单，或下载副本与团队分享。
+Project preview|Pratonton projek|项目预览
+What should I prepare?|Apa yang perlu disediakan?|需要准备什么？
+Sizes and colours for each team|Saiz dan warna setiap pasukan|各团队的尺码与颜色
+Logo dimensions and placement|Saiz dan kedudukan logo|标志尺寸与位置
+Delivery location and date|Lokasi dan tarikh penghantaran|送货地点及日期
+Talk to a branch|Hubungi cawangan|联系分店
+Recipient count and budget per gift|Bilangan penerima dan bajet setiap hadiah|收礼人数和每份预算
+Logo, gift box or message card|Logo, kotak hadiah atau kad ucapan|标志、礼盒或贺卡
+Event date and delivery locations|Tarikh acara dan tempat penghantaran|活动日期和配送地点
+Branding method|Kaedah penjenamaan|定制工艺
+Save to quote list|Simpan ke senarai|保存到询价单
+What do you need?|Apa yang anda perlukan?|需要什么产品？
+Estimated quantity|Anggaran kuantiti|预计数量
+Project notes|Nota projek|项目备注
+Choose an item|Pilih item|选择产品
+Discuss options|Bincangkan pilihan|咨询方案
+Colours, logo placement, sizes or delivery location|Warna, kedudukan logo, saiz atau lokasi penghantaran|颜色、标志位置、尺码或送货地点
+Budget per gift, packaging, message or delivery locations|Bajet, pembungkusan, ucapan atau tempat penghantaran|每份预算、包装、留言或送货地点
+Corporate shirt|Kemeja korporat|商务衬衫
+Collared T-shirt|Kemeja-T berkolar|翻领 T 恤
+Round-neck T-shirt|Kemeja-T leher bulat|圆领 T 恤
+Work trousers|Seluar kerja|工装裤
+Worker jacket|Jaket pekerja|工人外套
+Vest|Ves|马甲
+Coverall|Baju kerja sehelai|连体工装
+Apron|Apron|围裙
+Chef uniform|Uniform cef|厨师服
+Other|Lain-lain|其他
+Branding studio|Studio penjenamaan|品牌定制
+Choose your|Pilih|选择你的
+finish.|kemasan anda.|工艺
+Compare the finish up close, then add it to your brief. Tell us where the logo goes and how large it should be.|Bandingkan kemasan secara dekat. Sertakan pilihan, lokasi dan saiz logo dalam butiran.|放大比较工艺，再添加至需求单。请注明标志尺寸及位置。
+Add to brief|Tambah ke butiran|添加至需求单
+Illustrative finish sample|Contoh kemasan|工艺示意样品
+Raised thread gives a chest logo or a name on a polo a textured finish.|Sulaman memberi tekstur pada logo dada atau nama pada polo.|立体绣线让胸前标志或姓名更有质感。
+DTF printing|Cetakan DTF|DTF 热转印
+Transfer full-colour illustrations and fine details onto a garment.|Pindahkan ilustrasi berwarna dan butiran halus ke pakaian.|适合将彩色插图和精细细节转印到衣物上。
+Silkscreen printing|Cetakan sutera saring|丝网印刷
+Repeat a bold design in a few colours across a batch of shirts.|Cetak reka bentuk beberapa warna pada banyak baju.|适合批量印制少色醒目图案。
+Sublimation printing|Cetakan sublimasi|热升华印花
+Print an all-over pattern into suitable polyester sportswear.|Cetak corak menyeluruh pada pakaian sukan poliester yang sesuai.|适合在涤纶运动服上印制满版图案。
+Find your team’s uniform.|Cari uniform pasukan anda.|挑选团队制服
+Explore a ready-made range or plan a custom fit, fabric and finish.|Pilih pakaian siap atau rancang potongan, fabrik dan kemasan khas.|浏览成衣或定制版型、面料和工艺。
+Ready-made ranges|Koleksi siap pakai|成衣系列
+Sizes and styles from CY Uniform|Saiz dan gaya CY Uniform|CY Uniform 尺码与款式
+View styles and sizes|Lihat gaya dan saiz|查看款式与尺码
+Custom uniforms|Uniform tempahan|定制制服
+Tell us what your team wears, when you need it, and where the logo goes.|Nyatakan pakaian pasukan, tarikh diperlukan dan kedudukan logo.|请告知团队穿着需求、交期与标志位置。
+Fabric|Fabrik|面料
+Size mix|Pecahan saiz|尺码组合
+Branding|Penjenamaan|品牌定制
+Build your brief|Sediakan butiran|填写需求单
+See custom services|Lihat khidmat tempahan|查看定制服务
+Preview images illustrate each category. Exact styles and size charts are in the published ranges.|Gambar ialah contoh kategori. Lihat koleksi rasmi untuk gaya dan carta saiz tepat.|图片仅为分类示意，具体款式和尺码请参考官方目录。
+Collared T-shirts|Kemeja-T berkolar|翻领 T 恤
+Everyday teamwear|Pakaian harian pasukan|日常团队服
+Polos for retail, service and event teams.|Polo untuk kru runcit, perkhidmatan dan acara.|适用于零售、服务和活动团队的 Polo 衫。
+F1 uniforms|Uniform F1|F1 制服
+Corporate teams|Pasukan korporat|企业团队
+Structured work shirts for a coordinated team look.|Kemeja berstruktur untuk gaya pasukan yang seragam.|挺括工装衬衫，打造统一团队形象。
+Round-neck T-shirts|Kemeja-T leher bulat|圆领 T 恤
+Events and campaigns|Acara dan kempen|活动与宣传
+Crew-neck T-shirts for event crews and group orders.|Kemeja-T leher bulat untuk kru acara dan kumpulan.|适合活动工作人员及团体订购的圆领 T 恤。
+Thumb® workwear|Pakaian kerja Thumb®|Thumb® 工装
+Workplace uniforms|Uniform tempat kerja|工作制服
+Browse CY Uniform’s published Thumb® apparel range.|Lihat rangkaian pakaian Thumb® CY Uniform.|浏览 CY Uniform 的 Thumb® 服装系列。
+Talk to|Hubungi|联系
+Official contact information|Maklumat hubungan rasmi|官方联系方式
+KL headquarters|Ibu pejabat KL|吉隆坡总部
+Kuantan branch|Cawangan Kuantan|关丹分店
+Call|Telefon|拨打
+Products|Produk|款产品
+unit|unit|件
+Mon – Fri · 9 am – 6 pm|Isnin – Jumaat · 9 pagi – 6 petang|周一至周五 · 上午 9 点至下午 6 点

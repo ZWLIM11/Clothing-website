@@ -36,7 +36,9 @@ def context(request):
     staff = request.user.is_authenticated and (
         request.user.is_superuser or Grant.objects.filter(user=request.user).exists()
     )
+    from .marketing import public_context
     return dict(
+        **public_context(request, code, staff),
         code=code,
         brands=BRANDS,
         brand_name=dict(BRANDS).get(code),
@@ -52,6 +54,7 @@ def context(request):
 def brand_for(req, code):
     b = get_object_or_404(Brand, pk=code)
     req.brand_code = code
+    req.store_chat = b.whatsapp
     req.session["brand"] = code
     return b
 
@@ -202,6 +205,12 @@ def home(req, code="cy"):
         )
     )
     cy_ranges, cy_techniques, cy_branches = CY_RANGES, CY_TECHNIQUES, CY_BRANCHES
+    from .marketing import collections_for, studio_products, suggestions
+    from .discovery import published as public_work
+    features = collections_for(code)
+    studio = studio_products(published)
+    recommended = suggestions(req, published)
+    gallery = public_work(code)
     return render(req, "home.html", locals())
 
 
@@ -217,6 +226,14 @@ def project_brief(req, code):
             "finish": selected_finish if selected_finish in finishes else "Discuss options"
         },
     )
+    from .marketing import translate
+    language = req.COOKIES.get("store_language", "en")
+    for field in form.fields.values():
+        field.label = translate(field.label, language)
+        if "placeholder" in field.widget.attrs:
+            field.widget.attrs["placeholder"] = translate(field.widget.attrs["placeholder"], language)
+        if hasattr(field, "choices"):
+            field.choices = [(key, translate(label, language)) for key, label in field.choices]
     if req.method == "POST" and form.is_valid():
         data = form.cleaned_data
         summary = "\n".join(
@@ -264,6 +281,10 @@ def product(req, pk):
         and items[int(idx)]["product_id"] == p.pk
     )
     opts = items[int(idx)]["options"] if editing else {}
+    if not editing:
+        qty = quantity_or_none(req.GET.get("qty"), 100000)
+        if qty:
+            opts = {"qty": max(p.minimum, qty)}
     if req.method == "POST":
         try:
             item = configure(p, req.POST)
@@ -283,6 +304,11 @@ def product(req, pk):
     collections = split(p.collections)
     saved = p.pk in req.session.get("saved_" + b.pk, [])
     candidates = Product.objects.filter(brand=b, active=True).exclude(pk=p.pk)
+    from .marketing import studio_products
+    studio = studio_products([p])
+    history = req.session.get("seen_" + b.pk, [])
+    req.session["seen_" + b.pk] = ([p.pk] + [pk for pk in history if pk != p.pk])[:5]
+    req.seo_product = p
     related = sorted(
         candidates,
         key=lambda other: (
@@ -358,6 +384,8 @@ def cart(req, code):
         else []
     )
     sales = "sales" in roles(req.user, b)
+    from .discovery import GuestForm
+    guest_form = GuestForm(initial={"deadline": saved_date, "brief": saved_brief})
     token = req.session.setdefault("submit_" + code, str(uuid.uuid4()))
     return render(req, "cart.html", locals())
 

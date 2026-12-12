@@ -1,43 +1,43 @@
-{% extends 'base.html' %}
-{% block title %}Project brief · {{ brand_name }}{% endblock %}
+{% extends 'base.html' %}{% load ui %}
+{% block title %}{% tr "Project brief" %} · {{ brand_name }}{% endblock %}
 {% block content %}
 <main class="studio-main brief-page">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="/shop/{{ code }}/">← {{ brand_name }}</a><span aria-hidden="true">/</span> Project brief</nav>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/shop/{{ code }}/">← {{ brand_name }}</a><span aria-hidden="true">/</span> {% tr "Project brief" %}</nav>
   <div class="brief-layout">
     <section class="brief-intro">
-      <h1>Plan your {% if code == 'cy' %}<em>uniform order.</em>{% else %}<em>gift order.</em>{% endif %}</h1>
-      <p>Save your details to the quote list on this browser or download a copy to share with your team.</p>
+      <h1>{% tr "Plan your" %} {% if code == 'cy' %}<em>{% tr "uniform order." %}</em>{% else %}<em>{% tr "gift order." %}</em>{% endif %}</h1>
+      <p>{% tr "Save your details to the quote list on this browser or download a copy to share with your team." %}</p>
       <figure class="brief-view" data-depth>
         <img src="/static/{% if code == 'cy' %}tailoring-bench.webp{% else %}mg.jpg{% endif %}" alt="" width="700" height="470">
         <div class="sample" hidden></div>
-        <figcaption><span>Project preview</span><strong id="brief-choice">{{ brand_name }}</strong><span id="brief-quantity"></span></figcaption>
+        <figcaption><span>{% tr "Project preview" %}</span><strong id="brief-choice">{{ brand_name }}</strong><span id="brief-quantity"></span></figcaption>
       </figure>
       <details class="brief-checklist">
-        <summary>What should I prepare?</summary>
+        <summary>{% tr "What should I prepare?" %}</summary>
         {% if code == 'cy' %}
-        <ul><li>Sizes and colours for each team</li><li>Logo dimensions and placement</li><li>Delivery location and date</li></ul>
-        <a href="#brief-branches">Talk to a branch ↓</a>
+        <ul><li>{% tr "Sizes and colours for each team" %}</li><li>{% tr "Logo dimensions and placement" %}</li><li>{% tr "Delivery location and date" %}</li></ul>
+        <a href="#brief-branches">{% tr "Talk to a branch" %} ↓</a>
         {% else %}
-        <ul><li>Recipient count and budget per gift</li><li>Logo, gift box or message card</li><li>Event date and delivery locations</li></ul>
+        <ul><li>{% tr "Recipient count and budget per gift" %}</li><li>{% tr "Logo, gift box or message card" %}</li><li>{% tr "Event date and delivery locations" %}</li></ul>
         {% endif %}
       </details>
     </section>
     <form method="post" class="box brief-form">
       {% csrf_token %}
-      <h2>Project details</h2>
+      <h2>{% tr "Project details" %}</h2>
       {{ form.non_field_errors }}
       <div class="brief-fields">
         <div>{{ form.item.label_tag }}{{ form.item }}{{ form.item.errors }}</div>
         <div>{{ form.quantity.label_tag }}{{ form.quantity }}{{ form.quantity.errors }}</div>
       </div>
       <fieldset class="finish-picker">
-        <legend>Branding method</legend>
+        <legend>{% tr "Branding method" %}</legend>
         <div>
           {% for option,label in form.finish.field.choices %}
           <label><input type="radio" value="{{ option }}" name="finish" {% if option == form.finish.value %}checked{% endif %} required>
           {% if option == "Plain" %}<span class="plain-mark" aria-hidden="true">∅</span>
           {% elif option == "Discuss options" %}<span class="plain-mark" aria-hidden="true">?</span>
-          {% else %}<span class="sample sample-{{ forloop.counter }}" aria-hidden="true"></span>{% endif %}{{ label }}</label>
+          {% else %}<span class="sample sample-{{ forloop.counter }}" aria-hidden="true"></span>{% endif %}{% tr label %}</label>
           {% endfor %}
         </div>
         {{ form.finish.errors }}
@@ -45,8 +45,8 @@
       <div>{{ form.deadline.label_tag }}{{ form.deadline }}{{ form.deadline.errors }}</div>
       <div>{{ form.details.label_tag }}{{ form.details }}{{ form.details.errors }}</div>
       <div class="brief-actions">
-        <button class="primary" name="action" value="save">Save to quote list <span aria-hidden="true">→</span></button>
-        <button name="action" value="download"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download brief</button>
+        <button class="primary" name="action" value="save">{% tr "Save to quote list" %} <span aria-hidden="true">→</span></button>
+        <button name="action" value="download"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>{% tr "Download brief" %}</button>
       </div>
     </form>
   </div>

@@ -1,15 +1,16 @@
+{% load ui %}
 <section id="branding" class="detail-section finish-studio" aria-labelledby="branding-title">
   <div class="section-lead">
-    <div><p class="ey">Branding studio</p><h2 id="branding-title">Choose your <em>finish.</em></h2></div>
-    <p>Compare the finish up close, then add it to your brief. Tell us where the logo goes and how large it should be.</p>
+    <div><p class="ey">{% tr "Branding studio" %}</p><h2 id="branding-title">{% tr "Choose your" %} <em>{% tr "finish." %}</em></h2></div>
+    <p>{% tr "Compare the finish up close, then add it to your brief. Tell us where the logo goes and how large it should be." %}</p>
   </div>
   <div class="techniques-grid">
     {% for name,description in cy_techniques %}
     <article class="technique-card" data-depth>
       <a class="finish-link" href="/brief/cy/?finish={{ name|urlencode }}" aria-label="Add {{ name }} to brief">
         <div class="sample sample-{{ forloop.counter }}" aria-hidden="true"></div>
-        <h3>{{ name }}</h3><p>{{ description }}</p>
-        <span class="sample-action">Add to brief <span aria-hidden="true">→</span></span>
+        <h3>{% tr name %}</h3><p>{% tr description %}</p>
+        <span class="sample-action">{% tr "Add to brief" %} <span aria-hidden="true">→</span></span>
       </a>
       <button type="button" hidden class="link magnify" aria-label="Enlarge {{ name }} sample">
         <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
@@ -20,8 +21,8 @@
   <dialog class="sample-zoom" aria-labelledby="zoom-title">
     <div class="sample"></div>
     <div class="zoom-copy">
-      <div><h3 id="zoom-title"></h3><p></p><small>Illustrative finish sample</small></div>
-      <a class="btn primary">Add to brief →</a>
+      <div><h3 id="zoom-title"></h3><p></p><small>{% tr "Illustrative finish sample" %}</small></div>
+      <a class="btn primary">{% tr "Add to brief" %} →</a>
     </div>
     <form method="dialog"><button aria-label="Close preview" class="link magnify">×</button></form>
   </dialog>
