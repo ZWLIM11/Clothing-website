@@ -14,3 +14,12 @@ function refresh(){
  }
 }
 document.addEventListener('input',refresh);refresh();
+
+const catalogueFilters = document.querySelector('[data-mobile-filters]');
+if (catalogueFilters) {
+  const narrowScreen = window.matchMedia('(max-width: 740px)');
+  catalogueFilters.open = !narrowScreen.matches;
+  narrowScreen.addEventListener('change', (event) => {
+    catalogueFilters.open = !event.matches;
+  });
+}

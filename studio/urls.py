@@ -9,6 +9,7 @@ urlpatterns = [
     path("product/<int:pk>/", v.product),
     path("photo/<int:pk>/", v.photo),
     path("list/<str:code>/", v.cart),
+    path("shortlist/<str:code>/", v.shortlist),
     path("checkout/<str:code>/", v.submit),
     path("reorder/<uuid:pk>/", v.reorder),
     path(
@@ -23,7 +24,7 @@ urlpatterns = [
     path("activate/<str:token>/", v.activate),
     path(
         "reset/",
-        auth.PasswordResetView.as_view(
+        v.SitePasswordResetView.as_view(
             template_name="account.html",
             extra_context={"title": "Reset password"},
             success_url="/reset/sent/",

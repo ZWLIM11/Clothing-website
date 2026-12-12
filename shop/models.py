@@ -85,6 +85,11 @@ class Product(m.Model):
     sku = m.SlugField(unique=True)
     name = m.CharField(max_length=100)
     category = m.CharField(max_length=60)
+    collections = m.CharField(
+        max_length=240,
+        blank=True,
+        help_text="Comma-separated use cases, such as Team uniforms or Onboarding",
+    )
     description = m.TextField()
     image = m.CharField(max_length=64, default="placeholder")
     photo = m.ImageField(upload_to=private_path, blank=True)

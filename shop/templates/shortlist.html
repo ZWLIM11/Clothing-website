@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}Saved products · {{ brand_name }}{% endblock %}
+{% block content %}
+<main class="studio-main shortlist-page">
+  <p class="ey">{{ brand_name }}</p>
+  <div class="catalogue-heading"><h1>Saved products</h1><a class="btn" href="/shop/{{ code }}/#collection">Back to catalogue</a></div>
+  {% if products %}
+  <p>Pick two to four products to compare their price, minimum quantity and branding options.</p>
+  {% if compare_error %}<p class="notice error" role="alert">Select two to four saved products.</p>{% endif %}
+  <form id="compare-products" method="get"></form>
+  <div class="product-grid saved-grid">
+    {% for p in products %}
+    <article class="saved-card">
+      {% include 'product_tile.html' with tile=p only %}
+      <div class="saved-controls">
+        <label><input form="compare-products" type="checkbox" name="compare" value="{{ p.pk }}" {% if p in comparison %}checked{% endif %}> <span>Compare <span class="sr-only">{{ p.name }}</span></span></label>
+        <form method="post">{% csrf_token %}<input type="hidden" name="product" value="{{ p.pk }}"><button name="action" value="remove" aria-label="Remove {{ p.name }}">Remove</button></form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  <button form="compare-products" class="primary">Compare selected →</button>
+  {% if comparison and not compare_error %}
+  <section class="comparison" aria-labelledby="comparison-title">
+    <h2 id="comparison-title">Product comparison</h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="Product comparison table">
+      <table>
+        <thead><tr><th scope="col">Details</th>{% for p in comparison %}<th scope="col"><a href="/product/{{ p.pk }}/">{{ p.name }}</a></th>{% endfor %}</tr></thead>
+        <tbody>
+          <tr><th scope="row">Starting price</th>{% for p in comparison %}<td>{{ p.price|rm }}</td>{% endfor %}</tr>
+          <tr><th scope="row">Minimum quantity</th>{% for p in comparison %}<td>{{ p.minimum }}</td>{% endfor %}</tr>
+          <tr><th scope="row">Branding finishes</th>{% for p in comparison %}<td>{{ p.finishes }}</td>{% endfor %}</tr>
+          <tr><th scope="row">Colours</th>{% for p in comparison %}<td>{{ p.colours }}</td>{% endfor %}</tr>
+          <tr><th scope="row">Use cases</th>{% for p in comparison %}<td>{{ p.collections|default:'—' }}</td>{% endfor %}</tr>
+          <tr><th scope="row">Sizing or components</th>{% for p in comparison %}<td>{{ p.sizes|default:p.components|default:'—' }}</td>{% endfor %}</tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+  {% else %}
+  <div class="empty-state"><h2>Your shortlist is empty</h2><p>Open a product and select Save to shortlist to keep it here.</p><a class="btn primary" href="/shop/{{ code }}/#collection">Browse products →</a></div>
+  {% endif %}
+</main>
+{% endblock %}

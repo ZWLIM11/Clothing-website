@@ -1,6 +1,97 @@
-{% extends 'base.html' %}{% load ui %}{% block content %}
-{% if not request.GET %}<section class="hero"><div><p class="ey">{% if code == 'cy' %}Custom uniforms{% else %}Corporate gifting{% endif %} &nbsp; / &nbsp; Malaysia</p><h1>{% if code == 'cy' %}Made for<br>your team.{% else %}A gift worth<br>keeping.{% endif %}</h1><p>{% if code == 'cy' %}Choose your team’s workwear, share your sizes and review the embroidery before production.{% else %}Find a gift for your next event. Choose a finish, set your budget and approve your logo before production.{% endif %}</p><a class="btn gold" href="#collection">Explore {% if code == 'cy' %}uniforms{% else %}gifts{% endif %} &nbsp; →</a></div><img src="/static/{{ code }}.jpg" alt="{{ brand_name }} collection"></section>{% endif %}
-<main id="collection"><p class="ey">The collection</p><h2>{% if code == 'cy' %}Find your team’s fit{% else %}Gifts for work and events{% endif %}</h2><form class="filters"><label>Search<input name="q" value="{{ q }}" placeholder="Name, material or SKU"></label><label>Category<select name="category"><option value="">All categories</option>{% for c in cats %}<option {% if c == cat %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label><label>Max starting price (RM)<input name="budget" type="number" min="0" value="{{ request.GET.budget }}" placeholder="Any budget"></label><button class="primary">Find products</button><a href="/shop/{{ code }}/#collection">Clear</a></form>
-<div class="grid">{% for p in products %}<a class="tile" href="/product/{{ p.pk }}/"><img src="{{ p.picture }}" alt="{{ p.name }}"><small>{{ p.category }} · Min {{ p.minimum }}</small><h3>{{ p.name }}</h3>From {{ p.price|rm }} &nbsp; →</a>{% empty %}<p>No matching products. Try a different category or budget.</p>{% endfor %}</div>
-<section class="steps"><div><small>01 / Select</small><h3>Build a quote list</h3><p>Choose quantities and finishes. Add your logo or a custom brief.</p></div><div><small>02 / Review</small><h3>Approve the details</h3><p>Review pricing and confirm your artwork in My projects.</p></div><div><small>03 / Receive</small><h3>Follow your order</h3><p>Track production, deliveries and repeat orders in one place.</p></div></section>
-{% if b.contact or b.whatsapp %}<div class="box"><h3>Planning custom work?</h3><p>{{ b.contact }}</p>{% if b.whatsapp %}<a href="https://wa.me/{{ b.whatsapp }}">Ask on WhatsApp ↗</a>{% endif %}</div>{% endif %}</main>{% endblock %}
+{% extends 'base.html' %}
+{% load ui %}
+{% block content %}
+{% if not filtered %}
+<section class="hero studio-hero">
+  <div class="hero-copy">
+    <p class="ey">{% if code == 'cy' %}Custom uniforms{% else %}Corporate gifting{% endif %} · Malaysia</p>
+    <h1>{% if code == 'cy' %}Made for<br>your team.{% else %}A gift worth<br>keeping.{% endif %}</h1>
+    <p>{% if code == 'cy' %}Workwear that fits the job. Choose the garments, sizes and finish, then approve the proof before production.{% else %}Thoughtful gifts for clients, teams and events. Choose your budget, add your logo, and get a quote.{% endif %}</p>
+    <a class="btn gold" href="#collection">Browse {% if code == 'cy' %}uniforms{% else %}gifts{% endif %} <span aria-hidden="true">↘</span></a>
+  </div>
+  <img src="/static/{{ code }}.jpg" alt="{{ brand_name }} collection" fetchpriority="high">
+</section>
+{% endif %}
+<main id="main-content" class="studio-main">
+  {% if not filtered and category_tiles %}
+  <section class="category-section" aria-labelledby="shop-category">
+    <h2 id="shop-category">Shop by category</h2>
+    <div class="category-grid">
+      {% for category,p in category_tiles %}
+      <a class="category-card" href="?category={{ category|urlencode }}#collection">
+        <img src="{{ p.picture }}" alt="" loading="lazy">
+        <span>{{ category }} <span aria-hidden="true">↗</span></span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section id="collection" class="catalogue-section" aria-labelledby="collection-title">
+    <div class="catalogue-heading">
+      <div>
+        <p class="ey">The {{ brand_name }} catalogue</p>
+        {% if filtered %}<h1 id="collection-title">{{ cat|default:collection|default:'Catalogue' }}</h1>
+        {% else %}<h2 id="collection-title">{% if code == 'cy' %}Find your team’s fit{% else %}Gifts for work and events{% endif %}</h2>{% endif %}
+      </div>
+      <span class="result-count">{{ page.paginator.count }} product{{ page.paginator.count|pluralize }}</span>
+    </div>
+    {% if collections %}
+    <nav class="collection-links" aria-label="Shop by use case">
+      <a class="chip {% if not collection %}selected{% endif %}" {% if not collection %}aria-current="true"{% endif %} href="/shop/{{ code }}/{% querystring collection=None page=None %}#collection">All uses</a>
+      {% for value in collections %}
+      <a class="chip {% if value == collection %}selected{% endif %}" {% if value == collection %}aria-current="true"{% endif %} href="{% querystring collection=value page=None %}#collection">{{ value }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+    <div class="catalogue-layout">
+      <details class="catalogue-filters" data-mobile-filters open>
+        <summary>Filter and sort</summary>
+        <form method="get" action="/shop/{{ code }}/#collection">
+          <label>Search<input name="q" type="search" value="{{ q }}" maxlength="120" placeholder="Name, use or SKU"></label>
+          <label>Category<select name="category"><option value="">All categories</option>{% for c in cats %}<option {% if c == cat %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+          <label>Use case<select name="collection"><option value="">All uses</option>{% for c in collections %}<option {% if c == collection %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+          <label>Branding finish<select name="finish"><option value="">All finishes</option>{% for f in finishes %}<option {% if f == finish %}selected{% endif %}>{{ f }}</option>{% endfor %}</select></label>
+          <div class="filter-numbers">
+            <label>Max RM each<input name="budget" type="number" min="0" max="9999999" value="{{ budget|default_if_none:'' }}" placeholder="Any"></label>
+            <label>Units needed<input name="quantity" type="number" min="1" max="100000" value="{{ quantity|default_if_none:'' }}" placeholder="Any"></label>
+          </div>
+          <label>Sort<select name="sort">{% for value,label in sorts %}<option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+          <div class="filter-actions">
+            <button class="primary">Apply filters</button>
+            {% if filtered %}<a href="/shop/{{ code }}/#collection">Clear</a>{% endif %}
+          </div>
+        </form>
+      </details>
+      <div>
+        {% if page.object_list %}
+        <div class="product-grid">
+          {% for p in page %}
+          {% include 'product_tile.html' with tile=p only %}
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state"><h3>No products match</h3><p>Try a different finish, use case or budget.</p><a class="btn" href="/shop/{{ code }}/#collection">Clear filters</a></div>
+        {% endif %}
+        {% if page.has_other_pages %}
+        <nav class="pagination" aria-label="Catalogue pages">
+          {% if page.has_previous %}<a class="btn" href="{% querystring page=page.previous_page_number %}#collection">← Previous</a>{% endif %}
+          <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+          {% if page.has_next %}<a class="btn" href="{% querystring page=page.next_page_number %}#collection">Next →</a>{% endif %}
+        </nav>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+  {% if not filtered %}
+  <section class="steps">
+    <div><h3>Build a quote list</h3><p>Choose quantities and finishes. Share artwork or a custom brief.</p></div>
+    <div><h3>Approve the details</h3><p>Review pricing and sign off on your artwork in My projects.</p></div>
+    <div><h3>Follow your order</h3><p>Track production and delivery in one place.</p></div>
+  </section>
+  {% if b.contact or b.whatsapp %}
+  <div class="box"><h3>Planning custom work?</h3><p>{{ b.contact }}</p>{% if b.whatsapp %}<a href="https://wa.me/{{ b.whatsapp }}">Ask on WhatsApp ↗</a>{% endif %}</div>
+  {% endif %}
+  {% endif %}
+</main>
+{% endblock %}

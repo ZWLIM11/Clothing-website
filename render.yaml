@@ -14,6 +14,8 @@ services:
         value: "1"
       - key: SEND_NOTICES_ON_COMMIT
         value: "1"
+      - key: EMAIL_DELIVERY_ENABLED
+        value: "0"
       - key: DATABASE_URL
         sync: false
       - key: EMAIL_HOST

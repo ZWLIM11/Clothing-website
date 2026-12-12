@@ -125,17 +125,20 @@ EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env("EMAIL_TLS", "1") == "1"
 EMAIL_TIMEOUT = 12
+EMAIL_DELIVERY_ENABLED = env("EMAIL_DELIVERY_ENABLED", "1" if DEBUG else "0") == "1"
 SEND_NOTICES_ON_COMMIT = env("SEND_NOTICES_ON_COMMIT") == "1"
 DEFAULT_FROM_EMAIL = env("FROM_EMAIL", "studio@example.invalid")
 SITE_URL = env(
     "SITE_URL", env("RENDER_EXTERNAL_URL") or "http://127.0.0.1:8000"
 ).rstrip("/")
-if not DEBUG and (
-    not SITE_URL.startswith("https://")
-    or not env("FROM_EMAIL")
-    or not env("EMAIL_HOST")
+if not DEBUG and not SITE_URL.startswith("https://"):
+    raise ImproperlyConfigured("Configure an HTTPS SITE_URL")
+if (
+    not DEBUG
+    and EMAIL_DELIVERY_ENABLED
+    and not (env("FROM_EMAIL") and env("EMAIL_HOST"))
 ):
-    raise ImproperlyConfigured("Configure SITE_URL and SMTP")
+    raise ImproperlyConfigured("Configure SMTP before enabling email delivery")
 SECURE_SSL_REDIRECT = SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG
 SECURE_HSTS_SECONDS = 31536000 if not DEBUG else 0
 if env("TRUST_PROXY") == "1":

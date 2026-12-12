@@ -9,6 +9,7 @@ class ProductForm(forms.ModelForm):
         fields = [
             "name",
             "category",
+            "collections",
             "description",
             "colours",
             "finishes",
@@ -38,10 +39,12 @@ class ProductForm(forms.ModelForm):
         d = super().clean()
         if d.get("sizes") and d.get("components"):
             raise forms.ValidationError("Use sizes or kit components.")
-        for k in ["sizes", "components", "colours", "finishes"]:
+        for k in ["sizes", "components", "colours", "finishes", "collections"]:
             parts = split(d.get(k, ""))
             if len(parts) != len(set(parts)) or any("/" in x for x in parts):
                 raise forms.ValidationError("Use distinct options without slashes.")
+            if k == "collections":
+                d[k] = ", ".join(parts)
         if not d.get("price") or not d.get("minimum"):
             raise forms.ValidationError("Specify a positive price and minimum.")
         tiers = d.get("tiers") or {}

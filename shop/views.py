@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import SetPasswordForm
+from django.contrib.auth.views import PasswordResetView
 from django.core import signing
 from django.core.mail import send_mail
 from django.core.validators import validate_email
@@ -18,6 +19,7 @@ from django.views.decorators.http import require_POST
 from .workflow import *
 from .forms import ProductForm
 from .documents import pdf
+from .catalogue import CATALOGUE_SORTS, quantity_or_none
 
 
 def context(request):
@@ -31,6 +33,7 @@ def context(request):
         brand_name=dict(BRANDS).get(code),
         staff=staff,
         cart_count=len(request.session.get("cart_" + code, [])),
+        saved_count=len(request.session.get("saved_" + code, [])),
         local=settings.DEBUG,
         today=timezone.localdate().isoformat(),
     )
@@ -54,7 +57,30 @@ def sent(req):
     )
 
 
+def email_unavailable(req):
+    return render(
+        req,
+        "account.html",
+        {
+            "title": "Email is temporarily unavailable",
+            "info": "New account verification and password reset are paused. "
+            "Existing accounts can still sign in. Contact your project coordinator for help.",
+            "show_signin": True,
+        },
+        status=503,
+    )
+
+
+class SitePasswordResetView(PasswordResetView):
+    def dispatch(self, request, *args, **kwargs):
+        if not settings.EMAIL_DELIVERY_ENABLED:
+            return email_unavailable(request)
+        return super().dispatch(request, *args, **kwargs)
+
+
 def register(req):
+    if not settings.EMAIL_DELIVERY_ENABLED:
+        return email_unavailable(req)
     if req.method == "POST":
         email = req.POST.get("email", "").strip().lower()
         try:
@@ -105,19 +131,66 @@ def activate(req, token):
 def home(req, code="cy"):
     b = brand_for(req, code)
     products = Product.objects.filter(brand=b, active=True).order_by("pk")
-    cats = list(
-        products.values_list("category", flat=True).order_by("category").distinct()
+    published = list(products)
+    cats = sorted({p.category for p in published}, key=str.casefold)
+    collections = sorted(
+        {c for p in published for c in split(p.collections)}, key=str.casefold
     )
-    q = req.GET.get("q", "").strip()
+    finishes = sorted(
+        {f for p in published for f in split(p.finishes)}, key=str.casefold
+    )
+    category_tiles = [
+        (category, next(p for p in published if p.category == category))
+        for category in cats
+    ]
+    q = req.GET.get("q", "").strip()[:120]
     cat = req.GET.get("category", "")
+    collection = req.GET.get("collection", "")
+    finish = req.GET.get("finish", "")
+    budget = quantity_or_none(req.GET.get("budget"), 9999999)
+    quantity = quantity_or_none(req.GET.get("quantity"), 100000)
+    sort = req.GET.get("sort", "recommended")
     if q:
         products = products.filter(
-            Q(name__icontains=q) | Q(sku__icontains=q) | Q(description__icontains=q)
+            Q(name__icontains=q)
+            | Q(sku__icontains=q)
+            | Q(description__icontains=q)
+            | Q(category__icontains=q)
+            | Q(collections__icontains=q)
         )
     if cat:
         products = products.filter(category=cat)
-    if req.GET.get("budget", "").isdigit() and len(req.GET["budget"]) < 9:
-        products = products.filter(price__lte=int(req.GET["budget"]) * 100)
+    if budget is not None:
+        products = products.filter(price__lte=budget * 100)
+    if quantity:
+        products = products.filter(minimum__lte=quantity)
+    orderings = {
+        "price-low": ("price", "pk"),
+        "price-high": ("-price", "pk"),
+        "name": ("name", "pk"),
+        "newest": ("-pk",),
+    }
+    if sort in orderings:
+        products = products.order_by(*orderings[sort])
+    matches = [
+        p
+        for p in products
+        if (not collection or collection in split(p.collections))
+        and (not finish or finish in split(p.finishes))
+    ]
+    sorts = CATALOGUE_SORTS
+    page = Paginator(matches, 12).get_page(req.GET.get("page"))
+    filtered = any(
+        (
+            q,
+            cat,
+            collection,
+            finish,
+            budget is not None,
+            quantity,
+            sort != "recommended",
+        )
+    )
     return render(req, "home.html", locals())
 
 
@@ -156,7 +229,50 @@ def product(req, pk):
     sizes = [(s, opts.get("size_" + s, 0)) for s in split(p.sizes)]
     colours = split(p.colours)
     finishes = split(p.finishes)
+    collections = split(p.collections)
+    saved = p.pk in req.session.get("saved_" + b.pk, [])
+    candidates = Product.objects.filter(brand=b, active=True).exclude(pk=p.pk)
+    related = sorted(
+        candidates,
+        key=lambda other: (
+            other.category != p.category,
+            -len(set(collections).intersection(split(other.collections))),
+            other.pk,
+        ),
+    )[:3]
     return render(req, "product.html", locals())
+
+
+def shortlist(req, code):
+    b = brand_for(req, code)
+    key = "saved_" + code
+    ids = req.session.get(key, [])
+    active = Product.objects.filter(brand=b, active=True)
+    if req.method == "POST":
+        p = get_object_or_404(
+            active, pk=quantity_or_none(req.POST.get("product"), 9999999999)
+        )
+        action = req.POST.get("action")
+        if action == "save" and p.pk not in ids:
+            if len(ids) >= 12:
+                messages.warning(req, "Your shortlist holds up to 12 products.")
+            else:
+                ids.append(p.pk)
+                messages.success(req, f"{p.name} added to your shortlist.")
+        elif action == "remove" and p.pk in ids:
+            ids.remove(p.pk)
+        req.session[key] = ids
+        return redirect(
+            f"/product/{p.pk}/" if req.POST.get("return") == "product" else req.path
+        )
+    products_by_id = active.in_bulk(ids)
+    products = [products_by_id[pk] for pk in ids if pk in products_by_id]
+    if len(products) != len(ids):
+        req.session[key] = [p.pk for p in products]
+    selected = set(req.GET.getlist("compare")[:12])
+    comparison = [p for p in products if str(p.pk) in selected]
+    compare_error = bool(selected) and not 2 <= len(comparison) <= 4
+    return render(req, "shortlist.html", locals())
 
 
 def cart(req, code):
@@ -433,19 +549,34 @@ def desk(req, code=None, role=None):
             )
         )
     mode = req.GET.get("show", "all")
+    stage = req.GET.get("stage", "")
+    source = req.GET.get("source", "")
+    stages = sorted({x["status"] for x in rows})
+    sources = sorted({x["o"].source for x in rows if x["o"].source})
+    if mode not in {"all", "mine", "late", "open"}:
+        mode = "all"
     shown = [
         x
         for x in rows
-        if mode == "all"
-        or (mode == "mine" and x["mine"])
-        or (mode == "late" and x["late"])
-        or (mode == "open" and not (x["o"].closed or x["o"].cancelled))
+        if (not stage or x["status"] == stage)
+        and (not source or x["o"].source == source)
+        and (
+            mode == "all"
+            or (mode == "mine" and x["mine"])
+            or (mode == "late" and x["late"])
+            or (mode == "open" and not (x["o"].closed or x["o"].cancelled))
+        )
     ]
     shown.sort(key=lambda x: not x["mine"])
     ctx.update(
         rows=Paginator(shown, 25).get_page(req.GET.get("page")),
         query=query,
         mode=mode,
+        stages=stages,
+        stage=stage,
+        sources=sources,
+        source=source,
+        visible_count=len(shown),
         count=len(rows),
         mine=sum(x["mine"] for x in rows),
         late=sum(x["late"] for x in rows),

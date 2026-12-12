@@ -1,0 +1,10 @@
+{% load ui %}
+<a class="tile product-card" href="/product/{{ tile.pk }}/">
+  <div class="product-image"><img src="{{ tile.picture }}" alt="" loading="lazy" width="500" height="500"></div>
+  <div class="product-card-body">
+    <small>{{ tile.category }}</small>
+    <h3>{{ tile.name }}</h3>
+    <div class="card-price"><span>From <strong>{{ tile.price|rm }}</strong></span><span aria-hidden="true">↗</span></div>
+    {% if tile.minimum > 1 %}<small>Minimum {{ tile.minimum }} units</small>{% endif %}
+  </div>
+</a>

@@ -1,3 +1,64 @@
-{% extends 'base.html' %}{% load ui %}{% block content %}<main><a href="/shop/{{ code }}/#collection">← Collection</a><div class="two"><img class="product" src="{{ p.picture }}" alt="{{ p.name }}"><form method="post" id="configure" data-price="{{ p.price }}">{% csrf_token %}<p class="ey">{{ p.category }} / {{ p.sku }}</p><h1>{{ p.name }}</h1><p>{{ p.description }}</p><h3>From {{ p.price|rm }} each</h3>{% if p.components %}<p>Includes {{ p.components }}</p>{% endif %}{% if p.size_guide or p.lead_time or p.tiers %}<details><summary>Specifications and volume pricing</summary><p>{{ p.size_guide|linebreaksbr }}</p><p>{{ p.lead_time }}</p>{% for threshold,price in p.tiers.items %}<p data-tier="{{ threshold }}" data-unit="{{ price }}">{{ threshold }}+ units · {{ price|rm }} each</p>{% endfor %}</details>{% endif %}<label>Colour<select name="colour">{% for c in colours %}<option {% if c == opts.colour %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label><label>Finish<select name="finish">{% for c in finishes %}<option {% if c == opts.finish %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
-<label>Quantity · Minimum {{ p.minimum }}<input name="qty" type="number" min="{{ p.minimum }}" max="100000" value="{{ opts.qty|default:p.minimum }}" required></label>
-{% if sizes %}<h3>Size breakdown</h3><div class="sizes">{% for s,n in sizes %}<label>{{ s }}<input class="size" type="number" min="0" name="size_{{ s }}" value="{{ n }}" required></label>{% endfor %}</div><small id="count" aria-live="polite">Size counts must match quantity.</small>{% endif %}<div class="note"><strong id="estimate"></strong><p>Final pricing depends on branding, delivery and applicable taxes.</p></div><button class="primary">{% if editing %}Save changes{% else %}Add to quote list{% endif %}</button></form></div></main>{% endblock %}
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}{{ p.name }} · {{ brand_name }}{% endblock %}
+{% block content %}
+<main class="studio-main product-page">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="/shop/{{ code }}/#collection">Catalogue</a><span aria-hidden="true">/</span>
+    <a href="/shop/{{ code }}/?category={{ p.category|urlencode }}#collection">{{ p.category }}</a>
+  </nav>
+  <div class="two product-layout">
+    <div>
+      <img class="product" src="{{ p.picture }}" alt="{{ p.name }}" fetchpriority="high">
+      {% if collections %}<div class="collection-links" aria-label="Use cases">{% for c in collections %}<a class="chip" href="/shop/{{ code }}/?collection={{ c|urlencode }}#collection">{{ c }}</a>{% endfor %}</div>{% endif %}
+    </div>
+    <div class="configuration">
+      <div class="product-intro">
+        <p class="ey">{{ p.category }} · {{ p.sku }}</p>
+        <h1>{{ p.name }}</h1>
+        <p>{{ p.description }}</p>
+        <p class="detail-price"><strong>{{ p.price|rm }}</strong> <span>starting price per unit</span></p>
+        {% if p.components %}<p>Includes {{ p.components }}</p>{% endif %}
+      </div>
+      <form method="post" id="configure" data-price="{{ p.price }}">
+        {% csrf_token %}
+        {% if p.size_guide or p.lead_time or p.tiers %}
+        <details class="specs">
+          <summary>Specifications and volume pricing</summary>
+          {% if p.size_guide %}<p>{{ p.size_guide|linebreaksbr }}</p>{% endif %}
+          {% if p.lead_time %}<p>{{ p.lead_time }}</p>{% endif %}
+          {% for threshold,price in p.tiers.items %}<p data-tier="{{ threshold }}" data-unit="{{ price }}">{{ threshold }}+ units · {{ price|rm }} each</p>{% endfor %}
+        </details>
+        {% endif %}
+        <div class="options-grid">
+          <label>Colour<select name="colour">{% for c in colours %}<option {% if c == opts.colour %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+          <label>Branding finish<select name="finish">{% for c in finishes %}<option {% if c == opts.finish %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+        </div>
+        <label>Quantity · Minimum {{ p.minimum }}<input name="qty" type="number" min="{{ p.minimum }}" max="100000" value="{{ opts.qty|default:p.minimum }}" required></label>
+        {% if sizes %}
+        <fieldset class="size-panel">
+          <legend>Size breakdown</legend>
+          <div class="sizes">{% for s,n in sizes %}<label>{{ s }}<input class="size" type="number" min="0" name="size_{{ s }}" value="{{ n }}" required></label>{% endfor %}</div>
+          <small id="count" aria-live="polite">Size counts must match quantity.</small>
+        </fieldset>
+        {% endif %}
+        <div class="product-estimate">
+          <strong id="estimate"></strong>
+          <p>Branding, delivery and taxes are confirmed in your quotation.</p>
+        </div>
+        <button class="primary product-action">{% if editing %}Save changes{% else %}Add to quote list{% endif %} <span aria-hidden="true">→</span></button>
+      </form>
+      <form method="post" action="/shortlist/{{ code }}/" class="save-product">
+        {% csrf_token %}<input type="hidden" name="product" value="{{ p.pk }}"><input type="hidden" name="return" value="product">
+        <button name="action" value="{% if saved %}remove{% else %}save{% endif %}">{% if saved %}Remove from shortlist{% else %}Save to shortlist{% endif %}</button>
+        {% if saved %}<a href="/shortlist/{{ code }}/">View shortlist →</a>{% endif %}
+      </form>
+    </div>
+  </div>
+  {% if related and not editing %}
+  <section class="related-products"><h2>Related products</h2>
+    <div class="product-grid">{% for item in related %}{% include 'product_tile.html' with tile=item only %}{% endfor %}</div>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}

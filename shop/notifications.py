@@ -11,6 +11,8 @@ logger = logging.getLogger(__name__)
 
 @transaction.atomic
 def deliver_notice(pk):
+    if not settings.EMAIL_DELIVERY_ENABLED:
+        return
     notice = Notice.objects.select_for_update().get(pk=pk)
     if notice.sent or notice.attempts >= 8:
         return

@@ -1,4 +1,5 @@
 from django.core.management.base import BaseCommand
+from shop.catalogue import SAMPLE_COLLECTIONS
 from shop.models import Brand, Product
 
 
@@ -74,6 +75,7 @@ class Command(BaseCommand):
                     brand_id=code,
                     name=name,
                     category=cat,
+                    collections=SAMPLE_COLLECTIONS[code + "-" + str(101 + i)],
                     description=desc,
                     colours=colours,
                     price=price,

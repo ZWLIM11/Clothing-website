@@ -95,7 +95,7 @@ def event(o, u, r, a, detail="", public=False, brand=None):
     )
     if public and o:
         notice = Notice.objects.create(event=e)
-        if settings.SEND_NOTICES_ON_COMMIT:
+        if settings.EMAIL_DELIVERY_ENABLED and settings.SEND_NOTICES_ON_COMMIT:
             transaction.on_commit(partial(deliver_notice, notice.pk), robust=True)
 
 
