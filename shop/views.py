@@ -17,9 +17,17 @@ from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render, redirect
 from django.views.decorators.http import require_POST
 from .workflow import *
-from .forms import ProductForm
+from .forms import ProductForm, ProjectBriefForm
 from .documents import pdf
 from .catalogue import CATALOGUE_SORTS, quantity_or_none
+from .studio_content import (
+    BRIEF_FINISHES,
+    BRIEF_ITEMS,
+    CY_BRANCHES,
+    CY_RANGES,
+    CY_TECHNIQUES,
+    DEPARTMENT_GUIDANCE,
+)
 
 
 def context(request):
@@ -191,7 +199,48 @@ def home(req, code="cy"):
             sort != "recommended",
         )
     )
+    cy_ranges, cy_techniques, cy_branches = CY_RANGES, CY_TECHNIQUES, CY_BRANCHES
     return render(req, "home.html", locals())
+
+
+def project_brief(req, code):
+    b = brand_for(req, code)
+    finishes = BRIEF_FINISHES[code]
+    selected_finish = req.GET.get("finish")
+    form = ProjectBriefForm(
+        req.POST if req.method == "POST" else None,
+        items=BRIEF_ITEMS[code],
+        finishes=finishes,
+        initial={
+            "finish": selected_finish if selected_finish in finishes else "Discuss options"
+        },
+    )
+    if req.method == "POST" and form.is_valid():
+        data = form.cleaned_data
+        summary = "\n".join(
+            (
+                f"Item: {data['item']}",
+                f"Estimated quantity: {data['quantity']}",
+                f"Branding: {data['finish']}",
+                f"Requested delivery: {data['deadline'] or 'To discuss'}",
+                data["details"],
+            )
+        ).strip()
+        if req.POST.get("action") == "download":
+            response = HttpResponse(
+                f"{b} project brief\n\n{summary}\n",
+                content_type="text/plain; charset=utf-8",
+            )
+            response["Content-Disposition"] = f'attachment; filename="{code}-project-brief.txt"'
+            response["Cache-Control"] = "private, no-store"
+            return response
+        req.session["brief_" + code] = summary
+        req.session["brief_date_" + code] = data["deadline"].isoformat() if data["deadline"] else ""
+        messages.success(req, "Brief saved to this browser’s quote list.")
+        return redirect(f"/list/{code}/")
+    return render(
+        req, "brief.html", {"b": b, "form": form, "cy_branches": CY_BRANCHES}
+    )
 
 
 def photo(req, pk):
@@ -280,11 +329,19 @@ def cart(req, code):
     key = "cart_" + code
     items = req.session.get(key, [])
     if req.method == "POST":
+        if "clear_brief" in req.POST:
+            req.session.pop("brief_" + code, None)
+            req.session.pop("brief_date_" + code, None)
+            return redirect(req.path)
         idx = req.POST.get("remove", "")
         if idx.isdigit() and int(idx) < len(items):
             items.pop(int(idx))
             req.session[key] = items
         return redirect(req.path)
+    saved_brief = req.session.get("brief_" + code, "")
+    saved_date = req.session.get("brief_date_" + code, "")
+    if saved_date and saved_date < timezone.localdate().isoformat():
+        saved_date = ""
     estimate = sum(x["qty"] * x["estimate"] for x in items)
     instant = bool(items) and all(
         x["options"]["finish"] == "Plain"
@@ -330,6 +387,8 @@ def submit(req, code):
             o.save(update_fields=["submission"])
         req.session.pop(key, None)
         req.session.pop("submit_" + code, None)
+        req.session.pop("brief_" + code, None)
+        req.session.pop("brief_date_" + code, None)
         return redirect("/order/" + str(o.pk) + "/")
     except (ValueError, IntegrityError) as e:
         messages.error(
@@ -527,25 +586,25 @@ def desk(req, code=None, role=None):
         raise PermissionDenied
     ctx = navigation(req, b, role)
     qs = Order.objects.filter(brand=b).with_workflow().order_by("deadline", "-created")
-    query = req.GET.get("q", "").strip().lower()
+    today = timezone.localdate()
+    week_end = today + timedelta(days=7)
+    query = req.GET.get("q", "").strip()[:120]
     rows = []
     for o in qs:
-        if (
-            query
-            and query
-            not in (o.ref + " " + o.company + " " + str(o.owner or "")).lower()
-        ):
-            continue
         tasks = o.tasks
         status = o.status
+        due = o.promised or o.deadline
+        active = not (o.closed or o.cancelled)
         rows.append(
             dict(
                 o=o,
                 tasks=tasks,
                 status=status,
                 mine=role in tasks,
-                late=not (o.closed or o.cancelled)
-                and (o.promised or o.deadline) < timezone.localdate(),
+                due=due,
+                active=active,
+                late=active and due < today,
+                near=active and today <= due <= week_end,
             )
         )
     mode = req.GET.get("show", "all")
@@ -553,21 +612,29 @@ def desk(req, code=None, role=None):
     source = req.GET.get("source", "")
     stages = sorted({x["status"] for x in rows})
     sources = sorted({x["o"].source for x in rows if x["o"].source})
-    if mode not in {"all", "mine", "late", "open"}:
+    if mode not in {"all", "mine", "late", "soon", "open"}:
         mode = "all"
+    search = query.lower()
     shown = [
         x
         for x in rows
-        if (not stage or x["status"] == stage)
+        if (
+            not search
+            or search in f'{x["o"].ref} {x["o"].company} {x["o"].owner or ""}'.lower()
+        )
+        and (not stage or x["status"] == stage)
         and (not source or x["o"].source == source)
         and (
             mode == "all"
             or (mode == "mine" and x["mine"])
             or (mode == "late" and x["late"])
-            or (mode == "open" and not (x["o"].closed or x["o"].cancelled))
+            or (mode == "soon" and x["near"])
+            or (mode == "open" and x["active"])
         )
     ]
-    shown.sort(key=lambda x: not x["mine"])
+    shown.sort(key=lambda x: (not x["mine"], x["due"]))
+    description, instructions, handoff = DEPARTMENT_GUIDANCE[role]
+    visible_roles = roles(req.user, b)
     ctx.update(
         rows=Paginator(shown, 25).get_page(req.GET.get("page")),
         query=query,
@@ -580,8 +647,25 @@ def desk(req, code=None, role=None):
         count=len(rows),
         mine=sum(x["mine"] for x in rows),
         late=sum(x["late"] for x in rows),
-        opened=sum(not (x["o"].closed or x["o"].cancelled) for x in rows),
+        opened=sum(x["active"] for x in rows),
+        soon=sum(x["near"] for x in rows),
+        department_description=description,
+        department_instructions=instructions,
+        handoffs=[(key, ROLES[key], key in visible_roles) for key in handoff],
+        can_check_planning="plan" in visible_roles,
     )
+    if role == "make":
+        released_lines = [
+            line
+            for row in rows
+            if row["active"] and row["o"].released and not row["o"].hold
+            for line in row["o"].lines.all()
+        ]
+        ctx["production_totals"] = (
+            ("Units to make", sum(line.remaining for line in released_lines)),
+            ("Units in rework", sum(line.failed for line in released_lines)),
+            ("Units awaiting inspection", sum(line.pending for line in released_lines)),
+        )
     if role in ["manager", "finance"]:
         confirmed = [x["o"] for x in rows if x["o"].accepted and not x["o"].cancelled]
         ctx.update(

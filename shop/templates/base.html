@@ -7,6 +7,7 @@
   <title>{% block title %}{{ brand_name }}{% endblock %} · Orders</title>
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/static/studio.css">
+  <link rel="stylesheet" href="/static/workspace.css">
   <script defer src="/static/app.js"></script>
 </head>
 <body class="{{ code }} {% if nav %}internal{% endif %}">
@@ -30,6 +31,7 @@
       <nav class="site-nav" aria-label="Main navigation">
         {% if not nav %}
         <a class="brand-switch" href="/shop/{% if code == 'cy' %}mg/">Memoire Gift{% else %}cy/">CY Uniform{% endif %} <span aria-hidden="true">↗</span></a>
+        <a href="/brief/{{ code }}/">Plan a project</a>
         <a href="/projects/">My projects</a>
         <a href="/shortlist/{{ code }}/">Saved{% if saved_count %} <span class="nav-count">{{ saved_count }}</span>{% endif %}</a>
         {% endif %}

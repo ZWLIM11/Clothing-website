@@ -1,0 +1,14 @@
+<section id="branding" class="detail-section" aria-labelledby="branding-title">
+  <h2 id="branding-title">Choose a branding method</h2>
+  <p>In your brief, include the logo size and placement, such as chest, sleeve or back. CY Uniform can confirm which method suits your fabric and artwork.</p>
+  <div class="techniques-grid">
+    {% for name,description in cy_techniques %}
+    <article class="technique-card">
+      <h3>{{ name }}</h3>
+      <p>{{ description }}</p>
+      <a href="/brief/cy/?finish={{ name|urlencode }}">Add to brief <span aria-hidden="true">↗</span></a>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+<section id="locations" class="detail-section" aria-labelledby="branch-heading">{% include 'cy_contacts.html' %}</section>

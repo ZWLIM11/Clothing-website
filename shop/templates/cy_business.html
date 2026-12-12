@@ -1,0 +1,16 @@
+<section class="detail-section" aria-labelledby="range-title">
+  <div class="section-lead"><div><p class="ey">Ready-made and custom</p><h2 id="range-title">Choose how to start</h2></div></div>
+  <div class="starting-grid">
+    <article class="starting-card">
+      <h3>Browse the ready-made ranges</h3>
+      <p>See CY Uniform’s published ranges for options and size charts.</p>
+      <ul class="ready-ranges">{% for name,url in cy_ranges %}<li><a href="{{ url }}">{{ name }} <span aria-hidden="true">↗</span></a></li>{% endfor %}</ul>
+    </article>
+    <article class="starting-card custom-card">
+      <h3>Specify a custom uniform</h3>
+      <p>Start with the garment, team size and delivery date. Add fabric preferences, colours and logo placement to the brief.</p>
+      <a class="btn primary" href="/brief/cy/">Build your brief <span aria-hidden="true">→</span></a>
+      <a href="https://cyuniform.com.my/custom-made/">CY Uniform’s custom services <span aria-hidden="true">↗</span></a>
+    </article>
+  </div>
+</section>

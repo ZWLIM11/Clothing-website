@@ -2,17 +2,39 @@
 {% load ui %}
 {% block content %}
 {% if not filtered %}
-<section class="hero studio-hero">
+<section class="hero studio-hero trade-hero">
   <div class="hero-copy">
-    <p class="ey">{% if code == 'cy' %}Custom uniforms{% else %}Corporate gifting{% endif %} · Malaysia</p>
-    <h1>{% if code == 'cy' %}Made for<br>your team.{% else %}A gift worth<br>keeping.{% endif %}</h1>
-    <p>{% if code == 'cy' %}Workwear that fits the job. Choose the garments, sizes and finish, then approve the proof before production.{% else %}Thoughtful gifts for clients, teams and events. Choose your budget, add your logo, and get a quote.{% endif %}</p>
-    <a class="btn gold" href="#collection">Browse {% if code == 'cy' %}uniforms{% else %}gifts{% endif %} <span aria-hidden="true">↘</span></a>
+    <p class="ey">{% if code == 'cy' %}CY Uniform · Malaysia{% else %}Memoire Gift · Malaysia{% endif %}</p>
+    {% if code == 'cy' %}
+    <h1>Workwear<br class="wide-only"> for your team.</h1>
+    <p>Plan uniforms for the office, the front counter or the workshop. Choose a ready-made range or specify a custom garment, then plan the fit and branding.</p>
+    {% else %}
+    <h1>A gift worth<br class="wide-only"> keeping.</h1>
+    <p>Bring together drinkware, stationery and welcome kits for clients, new hires and events.</p>
+    {% endif %}
+    <div class="hero-actions">
+      <a class="btn gold" href="#collection">Browse {% if code == 'cy' %}sample uniforms{% else %}sample gifts{% endif %} <span aria-hidden="true">↘</span></a>
+      <a class="hero-secondary" href="/brief/{{ code }}/">{% if code == 'cy' %}Plan a uniform order{% else %}Plan a gift order{% endif %} <span aria-hidden="true">→</span></a>
+    </div>
+    {% if code == 'cy' %}<a class="hero-location" href="#locations">Cheras and Kuantan branches <span aria-hidden="true">↗</span></a>{% endif %}
   </div>
-  <img src="/static/{{ code }}.jpg" alt="{{ brand_name }} collection" fetchpriority="high">
+  <div class="trade-visual" data-depth>
+    <figure class="trade-art">
+      {% if code == 'cy' %}
+      <img src="/static/workwear-studio.webp" alt="Illustration of navy tailored workwear and fabric swatches" fetchpriority="high" width="1536" height="1024">
+      {% else %}
+      <img src="/static/mg.jpg" alt="A gift set with a travel tumbler and notebook" fetchpriority="high">
+      {% endif %}
+    </figure>
+    <div class="trade-label">
+      {% if code == 'cy' %}<a href="#branding">Finishes and logo placement <span aria-hidden="true">↗</span></a>
+      {% else %}<a href="/shop/mg/?collection=Onboarding#collection">Onboarding gifts <span aria-hidden="true">↗</span></a>{% endif %}
+    </div>
+  </div>
 </section>
 {% endif %}
 <main id="main-content" class="studio-main">
+  {% if code == "cy" and not filtered %}{% include "cy_business.html" %}{% endif %}
   {% if not filtered and category_tiles %}
   <section class="category-section" aria-labelledby="shop-category">
     <h2 id="shop-category">Shop by category</h2>
@@ -30,12 +52,13 @@
   <section id="collection" class="catalogue-section" aria-labelledby="collection-title">
     <div class="catalogue-heading">
       <div>
-        <p class="ey">The {{ brand_name }} catalogue</p>
+        <p class="ey">{{ brand_name }} pilot catalogue</p>
         {% if filtered %}<h1 id="collection-title">{{ cat|default:collection|default:'Catalogue' }}</h1>
         {% else %}<h2 id="collection-title">{% if code == 'cy' %}Find your team’s fit{% else %}Gifts for work and events{% endif %}</h2>{% endif %}
       </div>
       <span class="result-count">{{ page.paginator.count }} product{{ page.paginator.count|pluralize }}</span>
     </div>
+    <p class="sample-disclosure">The pilot listings use example specifications and starting prices. Confirm exact stock, costs and lead time before ordering.</p>
     {% if collections %}
     <nav class="collection-links" aria-label="Shop by use case">
       <a class="chip {% if not collection %}selected{% endif %}" {% if not collection %}aria-current="true"{% endif %} href="/shop/{{ code }}/{% querystring collection=None page=None %}#collection">All uses</a>
@@ -92,6 +115,7 @@
   {% if b.contact or b.whatsapp %}
   <div class="box"><h3>Planning custom work?</h3><p>{{ b.contact }}</p>{% if b.whatsapp %}<a href="https://wa.me/{{ b.whatsapp }}">Ask on WhatsApp ↗</a>{% endif %}</div>
   {% endif %}
+  {% if code == "cy" %}{% include "cy_services.html" %}{% endif %}
   {% endif %}
 </main>
 {% endblock %}

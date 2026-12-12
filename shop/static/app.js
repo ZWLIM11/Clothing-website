@@ -23,3 +23,27 @@ if (catalogueFilters) {
     catalogueFilters.open = !event.matches;
   });
 }
+
+const depthMotion = window.matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)');
+for (const surface of document.querySelectorAll('[data-depth], .product-card')) {
+  let frame = 0;
+  surface.addEventListener('pointermove', (event) => {
+    if (!depthMotion.matches || event.pointerType !== 'mouse') return;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const bounds = surface.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+      const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
+      surface.style.setProperty('--rx', (5 - 10 * y) + 'deg');
+      surface.style.setProperty('--ry', (10 * x - 5) + 'deg');
+      surface.style.setProperty('--ix', (5 - 10 * x) + 'px');
+      surface.style.setProperty('--iy', (5 - 10 * y) + 'px');
+      surface.style.setProperty('--mx', (x * 100) + '%');
+      surface.style.setProperty('--my', (y * 100) + '%');
+    });
+  }, { passive: true });
+  surface.addEventListener('pointerleave', () => {
+    cancelAnimationFrame(frame);
+    for (const key of ['--rx', '--ry', '--ix', '--iy', '--mx', '--my']) surface.style.removeProperty(key);
+  });
+}

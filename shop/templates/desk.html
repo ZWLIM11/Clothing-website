@@ -1,8 +1,43 @@
-{% extends 'base.html' %}{% load ui %}{% block content %}<main><p class="ey">{{ b }} / Staff workspace</p><div class="spread"><h1>{{ title }}</h1>{% if role == 'sales' %}<a class="btn primary" href="/shop/{{ code }}/">New enquiry →</a>{% elif role == 'catalog' %}<a class="btn primary" href="/catalog/{{ code }}/0/">Add product</a>{% elif role == 'manager' or role == 'finance' %}<a class="btn" href="/export/{{ code }}/">Export seller orders</a>{% endif %}</div>
+{% extends 'base.html' %}{% load ui %}
+{% block title %}{{ title }} · {{ brand_name }}{% endblock %}
+{% block content %}
+<main class="operations-desk">
+<section class="department-masthead" data-depth aria-labelledby="department-name">
+  <div class="department-summary">
+    <p class="ey">{{ b }} · Staff workspace</p>
+    <h1 id="department-name">{{ title }}</h1>
+    <p>{{ department_description }}</p>
+    {% if role == 'sales' %}<a class="btn" href="/shop/{{ code }}/#collection">Build an enquiry <span aria-hidden="true">→</span></a>
+    {% elif role == 'catalog' %}<a class="btn" href="/catalog/{{ code }}/0/">Add product <span aria-hidden="true">→</span></a>
+    {% elif role == 'manager' or role == 'finance' %}<a class="btn" href="/export/{{ code }}/">Export seller orders</a>{% endif %}
+  </div>
+  <div class="department-instructions">
+    <h2>What to do here</h2>
+    <p>{{ department_instructions }}</p>
+    {% if handoffs %}<div class="handoff-list" aria-label="Next teams">
+      {% for key,name,linked in handoffs %}
+      {% if linked %}<a href="/staff/{{ code }}/{{ key }}/">{{ name }} <span aria-hidden="true">→</span></a>
+      {% else %}<span>{{ name }}</span>{% endif %}
+      {% endfor %}
+    </div>{% endif %}
+  </div>
+</section>
 {% if role == 'catalog' %}<div class="grid">{% for p in products %}<a class="tile" href="/catalog/{{ code }}/{{ p.pk }}/"><img src="{{ p.picture }}" alt=""><small>{{ p.sku }} · {{ p.active|yesno:'Published,Hidden' }}</small><h3>{{ p.name }}</h3>{{ p.price|rm }} · Edit →</a>{% endfor %}</div>
 {% elif role == 'audit' %}<div class="box"><h2>Seller permissions</h2>{% for g in grants %}<p>{{ g.user }} · {{ g.get_role_display }}</p>{% empty %}No department grants. System administrators have full access.{% endfor %}{% if user.is_superuser %}<p><a href="/admin/shop/grant/">Manage grants</a></p>{% endif %}</div><div class="box"><h2>Latest 100 events</h2>{% for e in audit %}<div class="line"><small>{{ e.created }} · {{ e.actor }} · {{ e.order.ref }}</small>{{ e.action }} · {{ e.detail }}</div>{% endfor %}</div>
 {% else %}
-<div class="stats">{% for unused in '' %}{% endfor %}<a href="?show=mine" class="stat">Needs this team<b>{{ mine }}</b></a><a href="?show=late" class="stat">Overdue<b>{{ late }}</b></a><a href="?show=open" class="stat">Open<b>{{ opened }}</b></a><a href="?show=all" class="stat">All projects<b>{{ count }}</b></a></div>
+<nav class="stats workspace-stats" aria-label="Queue views">
+  <a href="{% querystring show='mine' page=None %}" class="stat"{% if mode == 'mine' %} aria-current="true"{% endif %}>Needs this team<b>{{ mine }}</b></a>
+  <a href="{% querystring show='late' page=None %}" class="stat alert-stat"{% if mode == 'late' %} aria-current="true"{% endif %}>Overdue<b>{{ late }}</b></a>
+  <a href="{% querystring show='soon' page=None %}" class="stat"{% if mode == 'soon' %} aria-current="true"{% endif %}>Due within 7 days<b>{{ soon }}</b></a>
+  <a href="{% querystring show='open' page=None %}" class="stat"{% if mode == 'open' %} aria-current="true"{% endif %}>Open<b>{{ opened }}</b></a>
+  <a href="{% querystring show='all' page=None %}" class="stat"{% if mode == 'all' %} aria-current="true"{% endif %}>All projects<b>{{ count }}</b></a>
+</nav>
+{% if production_totals %}
+<section class="production-load" aria-labelledby="production-load-title">
+  <div><h2 id="production-load-title">Released work</h2><p>Units across active projects</p></div>
+  {% for label,total in production_totals %}<div class="load-tally"><strong>{{ total }}</strong><span>{{ label }}</span></div>{% endfor %}
+</section>
+{% endif %}
 {% if role == 'manager' or role == 'finance' %}<div class="note spread"><b>{{ confirmed }} confirmed</b><span>Order value {{ value|rm }}</span><span>Outstanding {{ balance|rm }}</span></div>{% endif %}
 {% if portfolio %}<div class="box"><h2>Authorised brand comparison</h2><div class="scroll"><table><tr><th>Seller</th><th>Confirmed</th><th>Order value</th><th>Balance</th><th>Estimated gross profit¹</th><th>Units in rework</th></tr>{% for s in portfolio %}<tr><td>{{ s.brand }}</td><td>{{ s.count }}</td><td>{{ s.revenue|rm }}</td><td>{{ s.balance|rm }}</td><td>{{ s.margin|rm }} · {{ s.costed }} costed</td><td>{{ s.rework }}</td></tr>{% endfor %}</table></div><small>¹ Accepted quotations with estimated costs, net of tax. Actual accounting profit requires reconciled expenses.</small></div>{% endif %}
 {% if role == 'stock' %}<details class="box"><summary>Stock levels and adjustments</summary><div class="scroll"><table><tr><th>Variant</th><th>On hand</th><th>Reserved</th><th>Available</th></tr>{% for s in stocks %}<tr><td>{{ s.sku }}</td><td>{{ s.on_hand }}</td><td>{{ s.reserved }}</td><td>{{ s.available }}</td></tr>{% endfor %}</table></div><form method="post" action="/inventory/{{ code }}/" class="filters">{% csrf_token %}<label>Exact variant<input name="sku" list="stock" required></label><datalist id="stock">{% for s in stocks %}<option value="{{ s.sku }}">{% endfor %}</datalist><label>Signed change<input type="number" name="delta" required></label><label>Reason<input name="reason" required></label><button>Post adjustment</button></form></details>{% endif %}
@@ -15,6 +50,20 @@
     <label>Enquiry source<select name="source"><option value="">All sources</option>{% for s in sources %}<option {% if s == source %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
     <input type="hidden" name="show" value="{{ mode }}"><button class="primary">Apply filters</button><a href="?show={{ mode }}">Clear</a>
   </form>
-  <div class="queue-labels" aria-hidden="true"><span>Project</span><span>Stage and next team</span><span>Delivery</span><span></span></div>
-{% for x in rows %}<div class="job"><div><b>{{ x.o.company }}</b><small>{{ x.o.ref }} · {{ x.o.owner|default:'Unassigned' }}</small>{% if role == 'sales' and x.o.next_followup %}<small>Follow up {{ x.o.next_followup }}</small>{% endif %}</div><div><span class="tag">{{ x.status }}</span><small>{% for t in x.tasks %}{{ t|role }}{% if not forloop.last %}, {% endif %}{% endfor %}</small></div><div>{{ x.o.promised|default:x.o.deadline }}<small>{% if x.late %}Overdue{% elif x.o.promised %}Confirmed{% else %}Requested{% endif %}</small></div><a class="btn {% if x.mine %}primary{% endif %}" href="/order/{{ x.o.pk }}/?role={{ role }}">Open →</a></div>{% empty %}<p>No matching projects.</p>{% endfor %}
+  {% if rows %}<div class="queue-labels" aria-hidden="true"><span>Project</span><span>Stage and next team</span><span>Delivery</span><span></span></div>
+{% for x in rows %}<div class="job"><div><b>{{ x.o.company }}</b><small>{{ x.o.ref }} · {{ x.o.owner|default:'Unassigned' }}</small>{% if role == 'sales' and x.o.next_followup %}<small>Follow up {{ x.o.next_followup }}</small>{% endif %}</div><div><span class="tag">{{ x.status }}</span><small>{% for t in x.tasks %}{{ t|role }}{% if not forloop.last %}, {% endif %}{% endfor %}</small></div><div>{{ x.due }}<small>{% if x.late %}Overdue{% elif x.near %}Due within 7 days{% elif x.o.promised %}Confirmed{% else %}Requested{% endif %}</small></div><a class="btn {% if x.mine %}primary{% endif %}" href="/order/{{ x.o.pk }}/?role={{ role }}">Open →</a></div>{% endfor %}
+{% else %}
+<div class="queue-empty">
+  <div class="queue-art" aria-hidden="true"><i></i><i></i><i><span></span><span></span><span></span></i></div>
+  {% if query or stage or source or mode != 'all' %}
+  <div><h3>No matching projects</h3><p>Clear the filters or switch queue view to see more work.</p><a class="btn" href="?show=all">Show all projects</a></div>
+  {% elif role == 'make' %}
+  <div><h3>Production queue is empty</h3><p>Start work after planning releases an order. Released jobs show the approved specification, quantities to make and any units in rework.</p>{% if can_check_planning %}<a class="btn" href="/staff/{{ code }}/plan/">Check planning queue <span aria-hidden="true">→</span></a>{% endif %}</div>
+  {% elif role == 'sales' %}
+  <div><h3>No enquiries yet</h3><p>Use the catalogue to build a quote list, then enter the project details for the buyer.</p><a class="btn" href="/shop/{{ code }}/#collection">Browse pilot catalogue</a></div>
+  {% else %}
+  <div><h3>No projects yet</h3><p>{{ department_instructions }}</p></div>
+  {% endif %}
+</div>
+{% endif %}
 {% if rows.has_other_pages %}<nav class="pagination" aria-label="Queue pages">{% if rows.has_previous %}<a class="btn" href="{% querystring page=rows.previous_page_number %}">← Previous</a>{% endif %}<span>Page {{ rows.number }} of {{ rows.paginator.num_pages }}</span>{% if rows.has_next %}<a class="btn" href="{% querystring page=rows.next_page_number %}">Next →</a>{% endif %}</nav>{% endif %}</div>{% endif %}</main>{% endblock %}

@@ -1,4 +1,5 @@
 from django import forms
+from django.utils import timezone
 from .models import Product
 from .workflow import clean_image, split
 
@@ -65,3 +66,34 @@ class ProductForm(forms.ModelForm):
         if d.get("instant") and "Plain" not in split(d.get("finishes", "")):
             raise forms.ValidationError("Add Plain to finishes for direct orders.")
         return d
+
+
+class ProjectBriefForm(forms.Form):
+    item = forms.ChoiceField(label="What do you need?")
+    quantity = forms.IntegerField(label="Estimated quantity", min_value=1, max_value=100000)
+    finish = forms.ChoiceField(label="Branding method")
+    deadline = forms.DateField(
+        label="Requested delivery date",
+        required=False,
+        widget=forms.DateInput(attrs={"type": "date"}),
+    )
+    details = forms.CharField(
+        label="Project notes",
+        required=False,
+        max_length=1400,
+        widget=forms.Textarea(attrs={"rows": 5}),
+    )
+
+    def __init__(self, *args, items, finishes, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["item"].choices = [("", "Choose an item")] + [
+            (item, item) for item in items
+        ]
+        self.fields["finish"].choices = [(x, x) for x in (*finishes, "Plain", "Discuss options")]
+        self.fields["deadline"].widget.attrs["min"] = timezone.localdate().isoformat()
+
+    def clean_deadline(self):
+        deadline = self.cleaned_data.get("deadline")
+        if deadline and deadline < timezone.localdate():
+            raise forms.ValidationError("Choose today or a future date.")
+        return deadline

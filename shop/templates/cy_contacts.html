@@ -1,0 +1,12 @@
+<h2 id="branch-heading">Talk to CY Uniform</h2>
+<div class="branch-grid">
+  {% for name,address,phone,telephone,whatsapp in cy_branches %}
+  <article class="branch-card">
+    <h3>{{ name }}</h3>
+    <address>{{ address }}</address>
+    <p>Monday to Friday · 9 am to 6 pm</p>
+    <div class="branch-links"><a class="btn" href="tel:{{ telephone }}">Call {{ phone }}</a><a href="https://wa.me/{{ whatsapp }}">WhatsApp <span aria-hidden="true">↗</span></a></div>
+  </article>
+  {% endfor %}
+</div>
+<p class="source-link"><a href="https://cyuniform.com.my/contact-us/">Official contact information <span aria-hidden="true">↗</span></a></p>

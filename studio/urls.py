@@ -9,6 +9,7 @@ urlpatterns = [
     path("product/<int:pk>/", v.product),
     path("photo/<int:pk>/", v.photo),
     path("list/<str:code>/", v.cart),
+    path("brief/<str:code>/", v.project_brief),
     path("shortlist/<str:code>/", v.shortlist),
     path("checkout/<str:code>/", v.submit),
     path("reorder/<uuid:pk>/", v.reorder),

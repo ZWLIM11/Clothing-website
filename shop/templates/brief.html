@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Project brief · {{ brand_name }}{% endblock %}
+{% block content %}
+<main class="studio-main brief-page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/shop/{{ code }}/">{{ brand_name }}</a><span aria-hidden="true">/</span> Project brief</nav>
+  <div class="brief-layout">
+    <section class="brief-intro">
+      <p class="ey">{{ brand_name }}</p>
+      <h1>{% if code == 'cy' %}Plan your uniform order{% else %}Plan your gift order{% endif %}</h1>
+      <p>Gather the details for a quote. Save the brief to this browser’s quote list or download a copy to discuss with your team.</p>
+      <div class="brief-checklist">
+        <h2>Before you request a quote</h2>
+        {% if code == 'cy' %}
+        <ul><li>Decide which teams need uniforms and estimate sizes per team.</li><li>Prepare your logo and note the placement or garment colours.</li><li>Confirm the delivery date and where the order will go.</li></ul>
+        <p><a href="#brief-branches">See CY Uniform’s contact options ↓</a></p>
+        {% else %}
+        <ul><li>Estimate the number of recipients and budget per gift.</li><li>Decide if you need logo printing, gift boxes or a message card.</li><li>Confirm your event date and the delivery locations.</li></ul>
+        {% endif %}
+      </div>
+    </section>
+    <form method="post" class="box brief-form">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <div class="brief-actions">
+        <button class="primary" name="action" value="save">Save to quote list <span aria-hidden="true">→</span></button>
+        <button name="action" value="download">Download brief</button>
+      </div>
+    </form>
+  </div>
+  {% if code == 'cy' %}
+  <section id="brief-branches" class="detail-section" aria-labelledby="branch-heading">
+    {% include 'cy_contacts.html' %}
+  </section>
+  {% endif %}
+</main>
+{% endblock %}
