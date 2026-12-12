@@ -1,0 +1,22 @@
+<details class="bench advisor">
+<summary><span aria-hidden="true">✦</span> {{ brand_name }} assistant <small> · {{ title }}</small></summary>
+<p>Answers use the current seller, search, stage and source filters. Each list shows up to 12 matches.</p>
+<div class="guides">
+{% for group in advice %}<details class="guide">
+<summary>{{ group.title }} <b>{{ group.count }}</b></summary>
+<small>{{ group.rule }}</small>
+{% for name,detail,url in group.rows %}<div class="guide-answer">
+{% if url %}<a href="{{ url }}">{{ name }} ↗</a>{% else %}<strong>{{ name }}</strong>{% endif %}
+<span>{{ detail }}</span></div>{% empty %}<p>No matching records.</p>{% endfor %}
+</details>{% endfor %}
+{% if capacity_tool %}
+<details class="guide"><summary>Can we fit another job?</summary>
+<div class="load-check" data-workload="{{ workload }}">
+<label>Additional units<input type="number" value="500" min="1" max="100000" data-amount></label>
+<label>Working days<input type="number" value="14" min="1" max="365" data-days></label>
+<label>Units per day<input type="number" value="{{ daily_units }}" min="1" max="100000" data-throughput></label>
+<output aria-live="polite"></output>
+<small>{{ workload }} units remaining or in rework in the filtered accepted orders. Assumes all can run on the same line. Allow time for approvals, materials, QC and transport.</small>
+</div></details>
+{% endif %}
+</div></details>

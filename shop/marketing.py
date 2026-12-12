@@ -205,6 +205,7 @@ def studio_products(products):
                 minimum=p.minimum,
                 tiers=p.tiers,
                 finishes=split(p.finishes),
+                  uses=split(p.collections),
                 colours=split(p.colours),
             )
         )

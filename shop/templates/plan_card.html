@@ -1,0 +1,4 @@
+<div class="plan-card" {% if not job.released or job.hold %}draggable="true" data-plan="{{ job.pk }}" data-version="{{ job.version }}" data-date="{{ job.promised|date:'Y-m-d' }}" data-sample="{{ job.sample }}" data-slot="{{ job.slot }}"{% endif %}>
+<a href="/order/{{ job.pk }}/?role=plan#schedule">{{ job.slot|default:job.ref }} · {{ job.company }}</a>
+{% if not job.released or job.hold %}<button type="button" data-book>Schedule</button>{% endif %}
+</div>

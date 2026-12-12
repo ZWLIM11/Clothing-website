@@ -36,6 +36,10 @@ def money(n):
 
 
 class Brand(m.Model):
+    headline = m.CharField(max_length=42, blank=True, db_default="")
+    subheading = m.CharField(max_length=42, blank=True, db_default="")
+    introduction = m.CharField(max_length=150, blank=True, db_default="")
+    accent = m.CharField(max_length=12, blank=True, db_default="")
     margin_floor = m.PositiveSmallIntegerField(
         default=0,
         help_text="Minimum estimated margin percentage before manager review; 0 disables",
@@ -565,3 +569,46 @@ class Notice(m.Model):
     sent = m.BooleanField(default=False)
     attempts = m.PositiveIntegerField(default=0)
     created = m.DateTimeField(auto_now_add=True)
+
+
+class Shift(m.Model):
+    brand = m.ForeignKey(Brand, on_delete=m.PROTECT)
+    user = m.ForeignKey(User, on_delete=m.PROTECT)
+    started = m.DateTimeField(default=timezone.now)
+    finished = m.DateTimeField(null=True)
+    order = m.ForeignKey(Order, null=True, on_delete=m.PROTECT)
+
+    class Meta:
+        constraints = [
+            m.UniqueConstraint(
+                fields=["brand", "user"],
+                condition=m.Q(finished=None),
+                name="one_open_shift_per_seller",
+            )
+        ]
+
+
+class LeaveRequest(m.Model):
+    brand = m.ForeignKey(Brand, on_delete=m.PROTECT)
+    user = m.ForeignKey(User, on_delete=m.PROTECT)
+    start = m.DateField()
+    end = m.DateField()
+    status = m.CharField(max_length=12, default="Pending")
+    reviewer = m.ForeignKey(User, null=True, on_delete=m.PROTECT, related_name="+")
+    decided = m.DateTimeField(null=True)
+
+
+class Expense(m.Model):
+    brand = m.ForeignKey(Brand, on_delete=m.PROTECT)
+    recorded_by = m.ForeignKey(User, on_delete=m.PROTECT)
+    date = m.DateField()
+    reference = m.CharField(max_length=64)
+    category = m.CharField(max_length=32)
+    amount = m.PositiveBigIntegerField()
+
+    class Meta:
+        constraints = [
+            m.UniqueConstraint(
+                fields=["brand", "reference"], name="unique_seller_expense"
+            )
+        ]

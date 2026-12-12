@@ -124,8 +124,7 @@
     const base=item.model?points[id]:[[311,311,154,0]];
     return base.map(([x,y,w,a])=>[x+dx*w/base[0][2],y+dy*w/base[0][2],w*scale/100,a+angle]);
   }
-  $('.save-mock').onclick=async()=>{
-    try{
+  async function snapshot(){
       const canvas=document.createElement('canvas');
       canvas.width=1246;canvas.height=1330;
       const ctx=canvas.getContext('2d');ctx.scale(2,2);
@@ -151,10 +150,67 @@
       }
       ctx.fillStyle='white';ctx.font='bold 14px sans-serif';
       ctx.fillText((item.brand==='cy'?'CY Uniform':'Memoire Gift')+'   /   '+item.sku+'   ·   '+t('Illustrative sample'),16,649,590);
+      return canvas;
+  }
+  $('.save-mock').onclick=async()=>{
+    try{
+      const canvas=await snapshot();
       const anchor=document.createElement('a');
       anchor.download=item.sku+'-preview.png';anchor.href=canvas.toDataURL();anchor.click();
     }catch{note.textContent=t('Preview unavailable. Try again.');}
   };
+  const compareRoom=$('.compare-room'), compareGrid=$('.compare-grid');
+  const designKey='compare-designs-'+item.brand;
+  let library=[];
+  try{
+    const data=JSON.parse(sessionStorage.getItem(designKey));
+    if(Array.isArray(data))library=data.filter(d=>d && Number.isSafeInteger(d.id) &&
+      typeof d.preview==='string' && d.preview.startsWith('data:image/jpeg;base64,')).slice(0,3);
+  }catch{}
+  function paintLibrary(){
+    compareGrid.replaceChildren();
+    $('[data-design-total]').textContent=library.length?'('+library.length+')':'';
+    $('.keep-design').disabled=library.length>=3;
+    $('.compare-status').textContent=library.length===3?t('Remove a design to make space.'):'';
+    library.forEach((d,i)=>{
+      const card=document.createElement('article'), image=new Image();
+      image.src=d.preview;image.alt=d.title;
+      const title=document.createElement('strong'),spec=document.createElement('small');
+      title.textContent=t(d.title);
+      spec.textContent=[d.qty+' × '+rm(d.price), ...Object.values(d.options||{}).filter(s=>s!=='Original').map(t)].join(' · ');
+      const use=document.createElement('a'),remove=document.createElement('button');
+      use.href='/product/'+d.id+'/?qty='+encodeURIComponent(d.qty)+'&design='+i;
+      use.textContent=t('Customise')+' →';
+      remove.type='button';remove.textContent=t('Remove');remove.onclick=()=>{
+        library.splice(i,1);storeDesigns();
+      };
+      card.append(image,title,spec,use,remove);compareGrid.append(card);
+    });
+  }
+  function storeDesigns(){
+    paintLibrary();
+    try{sessionStorage.setItem(designKey,JSON.stringify(library));}
+    catch{$('.compare-status').textContent=t('Browser storage unavailable.');}
+  }
+  $('.design-save').onclick=()=>{paintLibrary();compareRoom.showModal();};
+  $$('.room-close').forEach(btn=>btn.onclick=()=>compareRoom.close());
+  $('.keep-design').onclick=async e=>{
+    if(library.length>=3)return;
+    if(!qty.checkValidity()){compareRoom.close();qty.reportValidity();return;}
+    const save=e.currentTarget;
+    save.disabled=true;
+    try{
+      const canvas=await snapshot(),thumb=document.createElement('canvas');
+      thumb.width=470;thumb.height=502;
+      thumb.getContext('2d').drawImage(canvas,0,0,470,502);
+      const options=next?{}:Object.fromEntries($$('#configure select').map(el=>[el.name,el.value]));
+      library.push({id:item.id,title:item.name,qty:+qty.value,price:price(item,+qty.value),options,
+        mark:logo?'':name.value,position:settings(),preview:thumb.toDataURL('image/jpeg',.9)});
+      storeDesigns();
+    }catch{$('.compare-status').textContent=t('Preview unavailable. Try again.');}
+    finally{save.disabled=library.length>=3;}
+  };
+  paintLibrary();
   const art=()=> plain() ? '' : logo || name.value.trim() || 'LUMERA';
   const shot=()=>item.model==='item0'?'/static/cy.jpg':item.model==='item7'?'/static/mg.jpg':item.photo;
 
@@ -299,7 +355,7 @@
     const selected=item;
     turn.disabled=true;
     try{
-      const {create}=await import('./models3d.js?v=tailor');
+      const {create}=await import('./models3d.js?v=cloth');
       if(selected!==item) return;
       model=create(stage,item.model);
       adjust(false);move.hidden=true;
@@ -390,6 +446,18 @@
       for(const field of $$('select',form))draft[field.name]=field.value;
       try{sessionStorage.setItem('new-size-round',JSON.stringify(draft));}catch{}
     });
+  }
+  const designIndex=new URLSearchParams(location.search).get('design');
+  if(!next && designIndex!==null && !$('.notice.error')){
+    const design=library[designIndex];
+    if(design?.id===item.id){
+      for(const field of $$('#configure select')){
+        const value=design.options?.[field.name];
+        if([...field.options].some(o=>o.value===value))field.value=value;
+      }
+      name.value=design.mark||'';
+      restore(design.position);
+    }
   }
   select(0);
   if(!next){

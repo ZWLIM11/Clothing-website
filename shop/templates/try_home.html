@@ -1,13 +1,12 @@
 {% load ui %}
-<section class="try-home">
+<section class="try-home campaign" id="design" data-accent="{{ b.accent }}">
 {% include "try_stage.html" %}
 <div class="try-config">
-<p class="ey">{{ brand_name }} · {% tr "Malaysia" %}</p>
-{% if code == 'cy' %}<h1>{% tr "Your team," %} <em>{% tr "in uniform." %}</em></h1>
-<p class="try-copy">{% tr "See your name on the uniform, then estimate the cost of outfitting your team." %}</p>
-{% else %}<h1>{% tr "A gift" %} <em>{% tr "with your mark." %}</em></h1>
-<p class="try-copy">{% tr "Preview your branding on a welcome kit or build a box around your budget." %}</p>
-{% endif %}
+<p class="ey">{% if code == 'cy' %}{% tr "Uniform studio" %}{% else %}{% tr "Gifting studio" %}{% endif %} &nbsp; / &nbsp; {% tr "Malaysia" %}</p>
+{% if b.headline and lang == "en" %}<h1>{{ b.headline }} <em>{{ b.subheading }}</em></h1>
+{% elif code == 'cy' %}<h1>{% tr "Your team," %} <em>{% tr "in uniform." %}</em></h1>
+{% else %}<h1>{% tr "A gift" %} <em>{% tr "with your mark." %}</em></h1>{% endif %}
+<p class="try-copy">{% if b.introduction and lang == "en" %}{{ b.introduction }}{% elif code == 'cy' %}{% tr "See your name on the uniform, then estimate the cost of outfitting your team." %}{% else %}{% tr "Preview your branding on a welcome kit or build a box around your budget." %}{% endif %}</p>
 <div class="try-models">{% for item in studio %}<button type="button" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" title="{% tr item.name %}"><img src="{{ item.photo }}" alt="{% tr item.name %}"></button>{% endfor %}</div>
 {% include "brand_input.html" %}
 <div class="try-costs"><label>{% tr "Quantity" %}<input type="number" min="{{ studio.0.minimum }}" max="100000" value="50" required inputmode="numeric" id="preview-units"></label><div aria-live="polite"><small id="try-unit"></small><strong id="try-total"></strong></div></div>

@@ -19,6 +19,12 @@
 {% for key,title in sleeve_styles.items %}<option value="{{ key }}" {% if key == sleeve %}selected{% endif %}>{% tr title %}</option>{% endfor %}
 </select></label>
 <div class="sleeve-sample" data-sleeve="{{ sleeve }}"><div><span></span><strong aria-live="polite"></strong></div></div>
+<div class="ribbon-controls">
+<label>{% tr "Ribbon" %}<select name="ribbon" id="ribbon">
+{% for ribbon in ribbons %}<option value="{{ ribbon }}" {% if request.POST.ribbon == ribbon %}selected{% endif %}>{% tr ribbon %}</option>{% endfor %}
+</select></label>
+<button type="button" class="unwrap" aria-pressed="false">{% tr "Unwrap" %}</button>
+</div>
 <small>{% tr "Illustrative sample" %} · {% tr "Packaging" %}</small>
 <div class="kit-select"><label>{% tr "Recipients" %}<input name="qty" type="number" min="1" max="100000" required value="{{ request.POST.qty|default:50 }}"></label>
 <label>{% tr "RM per gift" %}<input name="budget" type="number" min="1" max="999999" required value="{{ request.POST.budget|default:60 }}"></label></div>

@@ -34,7 +34,7 @@ class Guard:
         if (
             request.method == "POST"
             and p.startswith(
-                ("/login/", "/register/", "/reset/", "/mfa/", "/admin/login/")
+                ("/login/", "/register/", "/reset/", "/mfa/", "/admin/login/", "/account/change-password/")
             )
             and limited(request)
         ):

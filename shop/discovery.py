@@ -192,6 +192,7 @@ def link_buyer(req, pk):
 
 def kit(req):
     b = views.brand_for(req, "mg")
+    ribbons = ("No ribbon", "Champagne", "Emerald", "Burgundy")
     sleeve_styles = {
         "standard": "Standard",
         "chinese-new-year": "Chinese New Year gifts",
@@ -247,6 +248,10 @@ def kit(req):
             brief += ". Quote box and packing separately. " + note
             if sleeve != "standard":
                 brief += " · Requested sleeve · " + sleeve_styles[sleeve]
+            ribbon = req.POST.get("ribbon", ribbons[0])
+            require(ribbon in ribbons, "Choose an available ribbon.")
+            if ribbon != ribbons[0]:
+                brief += " · Ribbon · " + ribbon
             require(len(brief) <= 2000, "Shorten your saved brief first.")
             req.session["brief_mg"] = brief.strip()
             req.session["cart_mg"] = cart + items
@@ -256,7 +261,13 @@ def kit(req):
     return render(
         req,
         "kit.html",
-        dict(b=b, options=options, sleeve=sleeve, sleeve_styles=sleeve_styles),
+        dict(
+            b=b,
+            options=options,
+            sleeve=sleeve,
+            sleeve_styles=sleeve_styles,
+            ribbons=ribbons,
+        ),
     )
 
 

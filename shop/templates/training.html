@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Guided practice · {{ seller }}</title>
+<link rel="stylesheet" href="/static/training.css">
+<script defer src="/static/training.js"></script>
+</head>
+<body data-brand="{{ brand_key }}">
+<header><nav>
+<a class="back" href="/staff/{{ brand_key }}/{{ team }}/">← Staff desk</a>
+<strong>{{ seller }} <span>/ Guided practice</span></strong>
+<button id="reset" type="button">↺ Restart</button>
+</nav></header>
+<main>
+<noscript>Enable JavaScript to practise this order. No live orders will change.</noscript>
+<div class="intro"><div><small>Training only · <span id="ref"></span></small><h1 id="project"></h1></div>
+<div class="meter"><div><b id="pct"></b><span id="step"></span></div><progress max="100" value="0" aria-label="Training complete"></progress></div></div>
+<div class="grid">
+<aside><h2>Order journey</h2><p>Select a stage to see the role.</p><ol id="stages" aria-label="Order journey"></ol></aside>
+<article id="desk">
+<div id="handoff" role="status"></div>
+<div class="screen" id="screen">
+<div class="role"><b id="team"></b><span id="state"></span></div>
+<h2 id="task" tabindex="-1"></h2>
+<p id="guide"></p>
+<form id="exercise" autocomplete="off">
+<div id="fields"></div>
+<p id="warning" role="alert" hidden></p>
+<div class="actions"><button class="primary" id="act" type="submit" disabled>Start</button><button id="branch" type="button" hidden></button></div>
+</form>
+</div>
+</article>
+<section class="summary">
+<div class="photo"><img alt="" src="/static/{% if brand_key == 'cy' %}item0{% else %}item7{% endif %}.jpg"><span>Sample order</span></div>
+<div class="facts"><small>Order details</small><h2 id="product"></h2><p id="brief"></p><dl id="metrics"></dl></div>
+</section>
+</div>
+<footer><strong>Simulation only</strong> · Practice stays in this tab. No live orders, payments, emails or stock changes.</footer>
+</main>
+<dialog id="confirm"><h2>Restart this exercise?</h2><p>This clears the practice steps in this tab.</p><form method="dialog" class="actions"><button value="cancel">Keep practising</button><button class="primary" value="reset">Restart</button></form></dialog>
+</body></html>

@@ -1,7 +1,24 @@
 from django import forms
 from django.utils import timezone
-from .models import Product
+from .models import Brand, Product
 from .workflow import clean_image, split
+
+
+class CampaignForm(forms.ModelForm):
+    accent = forms.ChoiceField(required=False, choices=[
+        ("", "Seller default"), ("copper", "Copper"), ("ice", "Ice blue"),
+        ("sage", "Sage"), ("champagne", "Champagne"),
+    ])
+
+    class Meta:
+        model = Brand
+        fields = ("headline", "subheading", "introduction", "accent")
+
+    def clean(self):
+        fields = super().clean()
+        if bool(fields.get("headline")) != bool(fields.get("subheading")):
+            raise forms.ValidationError("Enter both headline lines or leave both blank.")
+        return fields
 
 
 class ProductForm(forms.ModelForm):

@@ -2,7 +2,7 @@ from django.urls import path
 from django.contrib import admin
 from django.contrib.auth import views as auth
 from shop import views as v, security, live, push_views
-from shop import discovery as d, marketing, sizing, operations
+from shop import discovery as d, marketing, sizing, operations, team
 
 urlpatterns = [
     path("", v.home),
@@ -71,6 +71,27 @@ urlpatterns = [
     path("file/<uuid:pk>/<str:kind>/<int:item>/", v.asset),
     path("document/<uuid:pk>/<str:kind>/<int:item>/", v.document),
     path("staff/", v.desk),
+    path("staff/<str:code>/training/", v.training),
+    path("staff/<str:code>/campaign/", v.campaign),
+    path(
+        "account/change-password/",
+        auth.PasswordChangeView.as_view(
+            template_name="account.html",
+            success_url="/account/password-updated/",
+            extra_context={"title": "Change your password"},
+        ),
+    ),
+    path(
+        "account/password-updated/",
+        auth.PasswordChangeDoneView.as_view(
+            template_name="account.html",
+            extra_context={
+                "title": "Password updated",
+                "info": "Your new password is ready for your next sign-in.",
+            },
+        ),
+    ),
+    path("staff/<str:code>/team/", team.team),
     path("staff/<str:code>/editorial/", d.editorial),
     path("staff-push.js", push_views.worker),
     path("staff/alert/<int:pk>/", push_views.incoming),

@@ -15,7 +15,7 @@ from django.db.models import Q
 from django.core.paginator import Paginator
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render, redirect
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_safe
 from .workflow import *
 from . import dashboard, live
 from .forms import ProductForm, ProjectBriefForm
@@ -209,6 +209,10 @@ def home(req, code="cy"):
     from .discovery import published as public_work
     features = collections_for(code)
     studio = studio_products(published)
+    by_pk = {p.pk: p for p in published}
+    recent_products = [
+        by_pk[pk] for pk in req.session.get("seen_" + code, []) if pk in by_pk
+    ][:4]
     recommended = suggestions(req, published)
     gallery = public_work(code)
     return render(req, "home.html", locals())
@@ -721,6 +725,71 @@ def document(req, pk, kind, item):
 
 
 @login_required
+@require_safe
+def training(req, code):
+    """Render a self-contained exercise with no live workflow or customer data."""
+    seller = get_object_or_404(Brand, pk=code)
+    teams = roles(req.user, seller)
+    if not teams:
+        raise PermissionDenied
+    team = next(k for k in ROLES if k in teams)
+    return render(
+        req,
+        "training.html",
+        {
+            "seller": seller,
+            "team": team,
+            "brand_key": code,
+        },
+    )
+
+
+@login_required
+def campaign(req, code):
+    from .forms import CampaignForm
+
+    b = brand_for(req, code)
+    if "catalog" not in roles(req.user, b):
+        raise PermissionDenied
+    form = CampaignForm(req.POST if req.method == "POST" else None, instance=b)
+    if req.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            b.save(update_fields=form._meta.fields)
+            event(None, req.user, "catalog", "Storefront branding updated", brand=b)
+        messages.success(req, "Storefront updated.")
+        return redirect(req.path)
+    published = list(Product.objects.filter(brand=b, active=True).order_by("pk"))
+    from collections import Counter
+
+    titles = Counter(p.name.casefold().strip() for p in published)
+    checks = []
+    for p in published:
+        issues = []
+        if titles[p.name.casefold().strip()] > 1:
+            issues.append("Duplicate title")
+        if not p.description.strip():
+            issues.append("Missing search description")
+        elif len(p.description) > 158:
+            issues.append("Description trimmed after 158 characters")
+        if not p.photo and p.image == "placeholder":
+            issues.append("Placeholder image")
+        if not p.collections:
+            issues.append("Missing use case")
+        checks.append((p, issues))
+    return render(
+        req,
+        "campaign.html",
+        dict(
+            form=form,
+            checks=checks,
+            analytics=bool(settings.GA_MEASUREMENT_ID),
+            verification=bool(settings.SEARCH_CONSOLE_TOKEN),
+            **navigation(req, b, "catalog"),
+        ),
+    )
+
+
+@login_required
 def desk(req, code=None, role=None):
     if not code:
         b = next((x for x in Brand.objects.all() if roles(req.user, x)), None)
@@ -821,8 +890,10 @@ def desk(req, code=None, role=None):
     ]
     board = dashboard.order_board(role, scoped, today, ctx.get("stocks")).finish(focus)
     from .operations import workbench
+    from .insights import guidance
 
     ctx.update(workbench(b, role, ctx["stocks"] if role == "stock" else scoped, today))
+    ctx.update(guidance(b, role, scoped, today, ctx.get("stocks", ())))
     matching = [x for x in scoped if board.matches(x["o"])]
     shown = [
         x for x in matching if (

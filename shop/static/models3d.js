@@ -12,7 +12,14 @@ export function create(host,code,size=0) {
   renderer.setSize(width,size?Math.round(width*2/3):width,false);
   host.replaceChildren(renderer.domElement);
   const scene=new T.Scene(), root=new T.Group();
-  scene.background=new T.Color(0xefe9dc);
+  const paper=document.createElement('canvas');paper.width=paper.height=512;
+  const backdrop=paper.getContext('2d');
+  const glow=backdrop.createRadialGradient(175,120,30,255,240,410);
+  glow.addColorStop(0,'#fffdf5');
+  glow.addColorStop(1,code<'item4'?'#a5b5c6':'#c4ad8e');
+  backdrop.fillStyle=glow;backdrop.fillRect(0,0,512,512);
+  scene.background=new T.CanvasTexture(paper);
+  scene.background.colorSpace=T.SRGBColorSpace;
   scene.add(root);
   const cam=new T.PerspectiveCamera(33,size?1.5:1,.1,60);
   scene.add(new T.HemisphereLight(0xfff8ef,0xe0d3cb,1.7));
@@ -55,20 +62,34 @@ export function create(host,code,size=0) {
   const trim=material(trimBase), collars=[];
   let neck;
   function shirt(){
+    // A small weave height map gives the cloth relief under the two lights.
+    const loom=document.createElement('canvas');loom.width=loom.height=512;
+    const brush=loom.getContext('2d'),threads=brush.createImageData(512,512);
+    for(let y=0,j=0;y<512;y++)for(let x=0;x<512;x++,j+=4){
+      const v=122+43*Math.sin(Math.PI*x/2)*Math.cos(Math.PI*y/2)+21*Math.cos((x-y)*Math.PI/4);
+      threads.data[j]=threads.data[j+1]=threads.data[j+2]=v;
+      threads.data[j+3]=255;
+    }
+    brush.putImageData(threads,0,0);body.bumpMap=new T.CanvasTexture(loom);body.bumpScale=.004;
     const jacket=code==='item3',polo=code==='item1',long=jacket||code==='item2';
     // Shaped cross-sections create a tapered waist, curved shoulders and neck.
     const rows=[[-1.66,1.14,.32],[-1.57,1.13,.32],[-.5,1.03,.29],[.58,1.12,.38],
       [1.04,1.14,.34],[1.24,1.03,.32],[1.48,.48,.25],[1.52,.37,.22]];
-    const pts=[],tri=[];
-    rows.forEach(([y,w,d],k)=>{
-      for(let i=0;i<64;i++){
+    const pts=[],tri=[],uv=[];
+    const sections=rows.slice(0,-1).flatMap((row,j)=>Array.from({length:6},(_,n)=>
+      row.map((v,k)=>v+(rows[j+1][k]-v)*n/6))).concat([rows.at(-1)]);
+    sections.forEach(([y,w,d],k)=>{
+      for(let i=0;i<=64;i++){
         const a=i*Math.PI/32,s=Math.sin(a),c=Math.cos(a);
-        pts.push(w*Math.sign(s)*Math.abs(s)**.67,y,d*Math.sign(c)*Math.abs(c)**.67+.012*Math.sin(a*14)*(1-k/7));
-        const j=k*64+i,l=k*64+(i+1)%64;
-        if(k)tri.push(j-64,l-64,j,l-64,l,j);
+        const fold=(.019*Math.sin(a*14+.47*y)+.013*Math.cos(a*21-y*1.8))*ease((1-y)*.65);
+        pts.push((w+fold)*Math.sign(s)*Math.abs(s)**.67,y,(d+fold)*Math.sign(c)*Math.abs(c)**.67);
+        uv.push(i/64,(y+1.66)/3.18);
+        const j=k*65+i,l=j+1;
+        if(k&&i<64)tri.push(j-65,l-65,j,l-65,l,j);
       }
     });
     const geo=new T.BufferGeometry();
+    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
     geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setIndex(tri);geo.computeVertexNormals();
     mesh(root,geo,body,0,0,0);
     for(const side of [-1,1]){
@@ -134,6 +155,10 @@ export function create(host,code,size=0) {
     box(hinge,body,0,0,1.39,3.62,.2,2.82);
     box(hinge,metal,0,-.109,1.39,3.58,.025,2.785);
     box(hinge,green,0,-.129,1.39,3.43,.023,2.65);
+    for(const side of [-1,1]){
+      box(hinge,metal,side*1.54,.108,1.39,.017,.014,2.44,.005);
+      box(hinge,metal,0,.108,1.39+side*1.22,3.09,.014,.017,.005);
+    }
     mark(hinge,0,.105,1.39,2.08).rotation.x=-Math.PI/2;
     mark(hinge,0,-.145,1.39,2.08).rotation.x=Math.PI/2;
     box(root,metal,0,.17,1.4,.49,.2,.048);
@@ -231,6 +256,7 @@ export function create(host,code,size=0) {
     renderer.render(scene,cam);
   }
   function dispose(){
+    body.bumpMap?.dispose();scene.background.dispose();
     scene.traverse(m=>{m.geometry?.dispose();m.material?.map?.dispose();m.material?.dispose();});
     renderer.dispose();renderer.forceContextLoss();host.replaceChildren();
     trim.dispose();body.dispose();metal.dispose();

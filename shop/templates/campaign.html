@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Storefront branding · {{ brand_name }}{% endblock %}
+{% block content %}
+<main class="team-book">
+<p class="ey">{{ brand_name }} / Catalogue</p><h1>Storefront branding</h1>
+<div class="team-panels">
+<form method="post" class="box">{% csrf_token %}
+<p>Update the English homepage only. Clear all fields to restore the standard copy. The accent colour applies to all languages.</p>
+{{ form.as_p }}<button class="primary">Publish changes</button></form>
+<section class="clock-card live-copy" data-accent="{{ b.accent }}"><p class="ey">Headline preview</p>
+<h2><span>{{ b.headline }}</span> <em>{{ b.subheading }}</em></h2>
+<p class="intro">{{ b.introduction }}</p><a class="btn" href="/shop/{{ code }}/">Open storefront ↗</a></section>
+</div>
+<section class="box"><h2>Search readiness</h2>
+<p>{{ checks|length }} published products · <a href="/sitemap.xml">View sitemap</a></p>
+<p>Analytics ID {% if analytics %}configured{% else %}off{% endif %} · Search Console tag {% if verification %}configured{% else %}off{% endif %}</p>
+<p>These checks use the current catalogue. Search rankings, visits and impressions require separate Google data.</p>
+{% for item,issues in checks %}<div class="line spread"><a href="/catalog/{{ code }}/{{ item.pk }}/">{{ item.name }} ↗</a>
+<span>{% if issues %}{{ issues|join:" · " }}{% else %}Basic checks passed{% endif %}</span></div>{% endfor %}
+</section></main>
+{% endblock %}

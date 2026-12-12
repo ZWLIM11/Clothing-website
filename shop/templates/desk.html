@@ -3,13 +3,14 @@
 {% block content %}
 <main class="operations-desk desk-{{ role }}" data-work="{{ work_revision }}">
 {% include "department_board.html" %}
-{% if role != "catalog" and role != "audit" %}{% include "bench.html" %}{% endif %}
+{% if advice %}{% include "guidance.html" %}{% include "bench.html" %}{% endif %}
 {% if board.selected %}
 <div class="scope-banner">Showing {{ board.selected.label }}{% if role == "audit" %} · {{ board.focus }}{% endif %}
   <a href="{% querystring focus=None page=None show=None %}#worklist">Clear chart filter ×</a>
 </div>
 {% endif %}
 {% if role == 'catalog' %}
+<a class="btn" href="/staff/{{ code }}/campaign/">Storefront branding &amp; SEO checks ↗</a>
 <p><a class="btn" href="/staff/{{ code }}/editorial/">Project gallery &amp; review approvals →</a></p>
 <section id="worklist" class="listing-list">
   <div class="priority-heading"><h2>Product listings</h2><span>{{ products|length }} products</span></div>

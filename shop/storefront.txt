@@ -423,3 +423,33 @@ Gift sleeve|Sarung hadiah|礼品封套
 Weave|Tenunan|织法
 Fabric close-up|Tekstur fabrik|面料细节
 Illustrative weave. Request a physical sample to check the texture and colour.|Contoh tenunan. Minta sampel fizikal untuk memeriksa tekstur dan warna.|织法仅供示意。请索取实物样品确认质感和颜色。
+
+Uniform studio|Studio uniform|制服设计室
+Gifting studio|Studio hadiah|礼品设计室
+Compare designs|Bandingkan rekaan|对比设计
+Keep up to three previews in this tab. A saved image includes any logo you added. Attach the original file separately for your quote.|Simpan sehingga tiga pratonton dalam tab ini. Logo akan disimpan dalam gambar. Lampirkan fail asal secara berasingan semasa meminta sebut harga.|此标签页最多保存三张预览图，包括您添加的标志。询价时请另外附上原始文件。
+Keep current design|Simpan rekaan ini|保留当前设计
+Continue designing|Teruskan mereka bentuk|继续设计
+Remove a design to make space.|Padam satu rekaan untuk memberi ruang.|请先删除一项设计。
+Browser storage unavailable.|Storan pelayar tidak tersedia.|浏览器存储不可用。
+Help me choose a size|Bantu saya memilih saiz|帮我选尺码
+Measure a shirt that fits you flat from armpit to armpit. Use this sample chart as a starting point. Confirm with Sales before ordering.|Bentangkan baju yang sesuai dan ukur dari ketiak ke ketiak. Carta ini hanya contoh. Sahkan saiz dengan pasukan jualan sebelum memesan.|将合身的上衣平放，测量两侧腋下之间的宽度。此表仅供参考，下单前请向销售人员确认。
+Flat chest width (cm)|Lebar dada rata (cm)|平铺胸宽（厘米）
+Suggested sample size|Cadangan saiz sampel|建议试穿尺码
+Ask Sales for a fitting sample.|Minta sampel saiz daripada pasukan jualan.|请向销售人员索取试穿样衣。
+Ribbon|Reben|丝带
+No ribbon|Tanpa reben|无丝带
+Champagne|Warna champagne|香槟色
+Burgundy|Merah wain|酒红色
+Emerald|Hijau zamrud|翡翠绿
+Unwrap|Buka reben|解开丝带
+Wrap again|Ikat semula|重新包装
+Suggest a product for my budget|Cadangkan produk mengikut bajet saya|按预算推荐产品
+Lowest matching base price in the studio.|Harga asas terendah yang sepadan di studio.|设计室中符合条件的最低基础价。
+Recently viewed|Baru dilihat|最近浏览
+Quick links|Pautan pantas|快捷导航
+Home|Utama|首页
+Find|Cari|查找
+Quote|Sebut harga|报价
+Projects|Projek|项目
+Close|Tutup|关闭

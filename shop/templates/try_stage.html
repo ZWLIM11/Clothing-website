@@ -2,6 +2,7 @@
 <div class="try-visual" data-studio {% if single %}data-single{% endif %}>
 {{ studio|json_script:"studio-items" }}
 <figure class="try-photo">
+<span class="sample-flag">{% tr "Illustrative sample" %}</span>
 <svg class="artboard" viewBox="0 0 623 623" role="img" aria-label="{{ studio.0.name }}">
 <image href="{% if studio.0.model == 'item0' %}/static/cy.jpg{% elif studio.0.model == 'item7' %}/static/mg.jpg{% else %}{{ studio.0.photo }}{% endif %}" width="623" height="623" preserveAspectRatio="xMidYMid meet"/>
 <g class="brand-overlay"></g></svg>
@@ -17,8 +18,16 @@
 <div class="mock-tools">
 <button type="button" class="move-mark" aria-pressed="false">✥ {% tr "Position logo" %}</button>
 <button type="button" class="save-mock">{% tr "Save mockup" %} ↓</button>
+<button type="button" class="design-save">＋ {% tr "Compare designs" %} <span data-design-total></span></button>
 <button type="button" class="inspect-kit" hidden>{% tr "Lift contents" %}</button>
 </div>
+<dialog class="compare-room" aria-labelledby="compare-title">
+<div class="spread"><h2 id="compare-title">{% tr "Compare designs" %}</h2><button type="button" class="room-close" aria-label="{% tr 'Close' %}">×</button></div>
+<p>{% tr "Keep up to three previews in this tab. A saved image includes any logo you added. Attach the original file separately for your quote." %}</p>
+<div class="compare-grid"></div>
+<small role="status" class="compare-status"></small>
+<div class="compare-actions"><button type="button" class="keep-design">{% tr "Keep current design" %} ＋</button><button type="button" class="room-close">{% tr "Continue designing" %} →</button></div>
+</dialog>
 <div class="placement" hidden>
 <small>{% tr "Drag on the photo or use these controls. Placement is approximate." %}</small>
 <label>{% tr "Across" %}<input type="range" form="configure" name="dx" min="-90" max="90" value="{{ opts.dx|default:0 }}"></label>

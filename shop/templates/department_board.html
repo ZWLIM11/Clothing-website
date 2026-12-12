@@ -7,6 +7,7 @@
     </div>
   </div>
   <div class="desk-tools">
+    <a class="btn practice-link" href="/staff/{{ code }}/training/">▶ Practise an order</a>
     {% if role == 'sales' %}<a class="btn primary" href="/shop/{{ code }}/#collection">Build an enquiry <span aria-hidden="true">＋</span></a>
     {% elif role == 'catalog' %}<a class="btn primary" href="/catalog/{{ code }}/0/">Add product <span aria-hidden="true">＋</span></a>
     {% elif role == 'manager' or role == 'finance' %}<a class="btn" href="/export/{{ code }}/">Export seller orders <span aria-hidden="true">↓</span></a>

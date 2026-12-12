@@ -1,0 +1,61 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Time &amp; leave · {{ brand_name }}{% endblock %}
+{% block content %}
+<main class="team-book">
+<p class="ey">{{ brand_name }} / Staff tools</p>
+<h1>Time &amp; leave</h1>
+<p>Malaysia time · Your manager can see shifts and leave dates for this seller. Use test details during the pilot.</p>
+<div class="team-panels">
+<section class="clock-card">
+<p class="ey">My shift</p>
+{% if current %}
+<h2>On shift</h2>
+<strong class="elapsed" data-started="{{ current.started|date:'c' }}">{{ current.started|date:"H:i" }}</strong>
+<p>Started {{ current.started|date:"j M · H:i" }} {% if current.order %}· {{ current.order.ref }}{% endif %}</p>
+<form method="post">{% csrf_token %}<button name="action" value="stop">End shift</button></form>
+{% else %}
+<h2>Ready to start?</h2>
+<p>Start a timer for your shift or a production job. It keeps running if you close this page.</p>
+<form method="post">{% csrf_token %}
+{% if jobs %}<label>Job<select name="job"><option value="">General shift</option>{% for item in jobs %}<option value="{{ item.pk }}">{{ item.ref }} · {{ item.company }}</option>{% endfor %}</select></label>{% endif %}
+<button name="action" value="start">Start shift →</button></form>
+{% endif %}
+</section>
+<section class="box">
+<h2>Request leave</h2><p>A different manager must review each request.</p>
+<form method="post">{% csrf_token %}
+<div class="team-panels"><label>First day<input type="date" name="start" min="{{ today|date:'Y-m-d' }}" required></label><label>Last day<input type="date" name="end" min="{{ today|date:'Y-m-d' }}" required></label></div>
+<button name="action" value="leave" class="primary">Submit dates</button>
+</form></section></div>
+{% if manager %}
+<section class="box"><h2>Manager review</h2>
+{% for item in pending_leave %}<form class="line spread" method="post">{% csrf_token %}<input type="hidden" name="entry" value="{{ item.pk }}">
+<span>{{ item.user }} · {{ item.start }} – {{ item.end }}</span><div class="row"><button name="action" value="Approved">Approve</button><button name="action" value="Declined">Decline</button></div></form>
+{% empty %}<p>No pending requests from other staff.</p>{% endfor %}
+<details><summary>Upcoming approved leave</summary>
+{% for item in approved_leave %}<p>{{ item.user }} · {{ item.start }} – {{ item.end }}</p>{% empty %}No upcoming leave.{% endfor %}</details></section>
+{% endif %}
+<section class="box"><h2>My leave</h2>
+{% for item in leave %}<div class="line spread"><span>{{ item.start }} – {{ item.end }} · {{ item.status }}</span>
+{% if item.status == "Pending" %}<form method="post">{% csrf_token %}<input type="hidden" name="entry" value="{{ item.pk }}"><button name="action" value="Withdrawn">Withdraw</button></form>{% endif %}</div>
+{% empty %}<p>No leave requested.</p>{% endfor %}</section>
+<section class="box"><h2>{% if manager %}Team shifts{% else %}My shifts{% endif %}</h2>
+{% for entry in shifts %}<div class="line spread"><span>{{ entry.user }} · {{ entry.started|date:"j M Y · H:i" }} – {{ entry.finished|date:"j M · H:i"|default:"Active" }} {% if entry.order %}· {{ entry.order.ref }}{% endif %}</span><b>{{ entry.duration }}</b></div>
+{% empty %}<p>No shifts recorded.</p>{% endfor %}</section>
+{% if ledger %}
+<section class="box" id="expenses"><div class="spread"><h2>Expenses</h2><b>{{ month_total|rm }} this month</b></div>
+<p>Track receipts separately from quote costs. Entries do not change a customer's invoice or the quoted margin.</p>
+<form method="post">{% csrf_token %}
+<div class="team-panels"><label>Date<input type="date" name="date" max="{{ today|date:'Y-m-d' }}" value="{{ today|date:'Y-m-d' }}" required></label><label>Receipt reference<input name="reference" required maxlength="64"></label>
+<label>Category<select name="category">{% for name in categories %}<option>{{ name }}</option>{% endfor %}</select></label>
+<label>Amount (RM)<input type="number" step=".01" min=".01" required name="amount_rm"></label></div>
+<button class="primary" name="action" value="record">Record expense</button></form>
+<details><summary>Transfer expenses to or from Excel</summary>
+<p>Use UTF-8 CSV with dates in YYYY-MM-DD format and the categories above. Up to 100 entries per import. Check all rows first. Duplicate references reject the whole batch.</p>
+<div class="row"><a class="btn" href="?download=template">CSV template ↓</a><a class="btn" href="?download=all">Export all ↓</a></div>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<label>CSV file<input type="file" name="file" accept=".csv" required></label><button name="action" value="import">Import expenses</button></form></details>
+<h3>Latest entries</h3>
+{% for entry in expenses %}<div class="line spread"><span>{{ entry.date }} · {{ entry.reference }} · {{ entry.category }} · {{ entry.recorded_by }}</span><b>{{ entry.amount|rm }}</b></div>{% empty %}<p>No expenses recorded.</p>{% endfor %}
+</section>{% endif %}
+</main>{% endblock %}

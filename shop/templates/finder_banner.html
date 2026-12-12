@@ -7,4 +7,16 @@
   {% else %}<a href="/lookbook/cy/?use=Front%20of%20house">{% tr "Front of house" %}</a>
     <a href="/lookbook/cy/?use=Industrial%20teams">{% tr "Industrial teams" %}</a>{% endif %}
   <a href="/lookbook/{{ code }}/">{% tr "Full lookbook" %} ↗</a></nav>
+  {% if studio %}
+  <details class="smart-match"><summary>{% tr "Suggest a product for my budget" %}</summary>
+  <form class="smart-pick" action="/lookbook/{{ code }}/" method="get">
+    <label>{% tr "Use case" %}<select name="use"><option value="">{% tr "All uses" %}</option>{% for c in collections %}<option value="{{ c }}">{% tr c %}</option>{% endfor %}</select></label>
+    <label>{% tr "Quantity" %}<input name="qty" type="number" min="1" value="50" max="100000" required></label>
+    <label>{% tr "Max RM each" %}<input name="budget" type="number" min="1" max="9999999" placeholder="{% tr 'Any' %}"></label>
+    <button type="submit">{% tr "Show matches" %} →</button>
+  </form>
+  <div class="smart-result" role="status"></div>
+  <small>{% tr "Lowest matching base price in the studio." %} {% tr "Sample prices exclude branding, delivery and tax." %}</small>
+  </details>
+  {% endif %}
 </section>

@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="/static/finish.css">
   <link rel="stylesheet" href="/static/showroom.css">
   <link rel="stylesheet" href="/static/atelier.css">
-  {% if not nav %}<script defer src="/static/showroom.js?v=atelier"></script>{% endif %}
+  {% if not nav %}<script defer src="/static/showroom.js?v=collection"></script>{% endif %}
   <script defer src="/static/atelier.js"></script>
   <script defer src="/static/app.js?v=studio"></script>
   {% if nav %}
@@ -39,8 +39,10 @@
   <script defer src="/static/push.js"></script>
   {% endif %}
   {% if board %}<script defer src="/static/departments.js?v=live"></script>{% endif %}
-  {% if nav %}<script defer src="/static/live.js?v=atelier"></script>{% endif %}
+  {% if nav %}<script defer src="/static/live.js?v=collection"></script>{% endif %}
   {% if not nav %}<script defer src="/static/brief.js?v=studio"></script>{% endif %}
+  <link rel="stylesheet" href="/static/collection.css">
+  <script defer src="/static/collection.js"></script>
 </head>
 <body class="{{ code }} {% if nav %}internal{% endif %}" {% if shop_page %}data-shop="{{ code }}" data-whatsapp="{{ wa_number }}" data-greeting="{{ wa_greeting }}"{% endif %}>
 {% if not nav and lang != "en" %}{{ strings|json_script:"store-language" }}{% endif %}
@@ -59,6 +61,9 @@
     {% for store in stores %}<a href="/staff/{{ store.pk }}/{{ role }}/" class="{% if store == b %}sel{% endif %}">{{ store }}</a>{% endfor %}
     {% endif %}
     <p class="ey">Departments</p>
+    <a class="academy-entry" href="/staff/{{ code }}/training/">▶ Guided practice</a>
+    <a href="/staff/{{ code }}/team/">Time &amp; leave</a>
+    <a href="/account/change-password/">Change password</a>
     <nav aria-label="Departments">
       {% for key,label in nav %}<a href="/staff/{{ code }}/{{ key }}/" class="{% if key == role and not push_settings %}sel{% endif %}" {% if key == role and not push_settings %}aria-current="page"{% endif %}>{% include 'department_icon.html' with department=key lang=lang only %}{% tr label %}</a>{% endfor %}
     </nav>
@@ -123,6 +128,7 @@
     {% if request.path|slice:":6" == "/list/" and items %}<div class="resume-setting"><label><input data-reminder="{{ code }}" type="checkbox"> {% tr "Remind me on my next visit in this browser" %}</label></div>{% endif %}
     {% for m in messages %}<div class="notice {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
     {% block content %}{% endblock %}
+    {% if shop_page and not nav %}{% include "shop_dock.html" %}{% endif %}
     {% if ga %}<section class="measure" data-ga="{{ ga }}" hidden><p>{% tr "Allow anonymous shopping statistics to help improve this catalogue?" %}</p><button id="ga-yes">{% tr "Allow" %}</button><button id="ga-no">{% tr "Decline" %}</button></section>
     <button id="ga-edit" class="link" hidden>{% tr "Analytics preferences" %}</button>{% endif %}
     <footer class="site-footer"><strong>{{ brand_name }}</strong><span>{% tr "Malaysia" %} · MYR{% if user.is_authenticated %} · {{ user.username }}{% endif %}</span></footer>

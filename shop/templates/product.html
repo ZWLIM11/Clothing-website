@@ -48,6 +48,15 @@
         <label>{% tr "Quantity · Minimum" %} {{ p.minimum }}<input name="qty" type="number" min="{{ p.minimum }}" max="100000" value="{{ opts.qty|default:p.minimum }}" required></label>
         <div class="quantity-choices" role="group" aria-label="{% tr 'Starting estimate' %}"></div>
         {% if sizes %}
+        {% if code == "cy" and not p.size_guide %}
+        <details class="fit-suggest">
+          <summary>{% tr "Help me choose a size" %}</summary>
+          <p>{% tr "Measure a shirt that fits you flat from armpit to armpit. Use this sample chart as a starting point. Confirm with Sales before ordering." %}</p>
+          <label>{% tr "Flat chest width (cm)" %}<input type="number" form="measurement-only" min="35" max="90" step=".5" id="flat-chest" inputmode="decimal"></label>
+          <div class="fit-samples"></div>
+          <output id="fit-advice" for="flat-chest"></output>
+        </details>
+        {% endif %}
         <fieldset class="size-panel">
           <legend>{% tr "Size breakdown" %}</legend>
           <div class="sizes">{% for s,n in sizes %}<label>{{ s }}<input class="size" type="number" min="0" name="size_{{ s }}" value="{{ n }}" required></label>{% endfor %}</div>

@@ -21,16 +21,26 @@
 <form method="post" action="/order/{{ job.pk }}/lead/">{% csrf_token %}<input type="hidden" name="version" value="{{ job.version }}">
 <select aria-label="Lane for {{ job.company }}" name="lane">{% for key,title in lanes.items %}<option value="{{ key }}" {% if lane == key %}selected{% endif %}>{{ title }}</option>{% endfor %}</select><button>Move</button></form></article>{% empty %}<small>No leads</small>{% endfor %}</section>{% endfor %}</div>
 {% elif role == "plan" %}
-<p>Remaining units by promised date. The pilot baseline is {{ capacity }} units per day. Open a job to change its slot or date.</p>
-<div class="schedule">{% for day,jobs,load,over in calendar %}<article {% if over %}class="busy"{% endif %}>
+<p>Remaining units by promised date. The pilot baseline is {{ capacity }} units per day. Drag a job to a day or tap Schedule. Review the date before saving. Released jobs must be on hold to reschedule.</p>
+<div class="schedule">{% for day,jobs,load,over in calendar %}<article data-day="{{ day|date:'Y-m-d' }}" {% if over %}class="busy"{% endif %}>
 <b>{{ day|date:"D j M" }}</b><progress value="{{ load }}" max="{{ capacity }}"></progress>
 <small>{{ load }} units {% if over %}· Over baseline{% endif %}</small>
-{% for job in jobs %}<a href="/order/{{ job.pk }}/?role=plan#schedule">{{ job.slot|default:job.ref }} · {{ job.company }}</a>{% endfor %}</article>{% endfor %}</div>
-{% for job in unscheduled %}<a class="chip" href="/order/{{ job.pk }}/?role=plan#schedule">{{ job.company }} ↗</a>{% endfor %}
+{% for job in jobs %}{% include "plan_card.html" %}{% endfor %}</article>{% endfor %}</div>
+{% if unscheduled %}<h3>Needs a date</h3><div class="tickets">{% for job in unscheduled %}{% include "plan_card.html" %}{% endfor %}</div>{% endif %}
+<dialog id="reschedule" class="atelier-dialog"><h2>Schedule job</h2>
+<p data-title></p>
+<form method="post">{% csrf_token %}
+<input type="hidden" name="role" value="plan"><input type="hidden" name="version">
+<label>Workstation and booked slot<input name="slot" maxlength="160" required></label>
+<label>Confirmed delivery<input name="promised" type="date" min="{{ desk_date|date:'Y-m-d' }}" required></label>
+<label>Sample approval or waiver reference<input name="sample" maxlength="180" required></label>
+<p>This changes the promised date. The release check stays separate.</p>
+<button type="button" data-cancel>Cancel</button> <button class="primary" name="action" value="plan">Save schedule</button></form></dialog>
 {% elif role == "buy" %}
 <p>Latest non-cancelled purchase per supplier and variant. Confirm current cost and availability before buying.</p>
 {% for sku,purchases in vendors %}<h3>{{ sku }}</h3><div class="tickets">{% for po in purchases %}<a href="/order/{{ po.order_id }}/?role=buy#materials">{{ po.supplier }} <b>{{ po.unit_cost|rm }} each</b><small>PO-{{ po.pk }} · {{ po.qty }} units · {{ po.cost|rm }} total · ETA {{ po.eta }}</small></a>{% endfor %}</div>{% empty %}No purchase history yet.{% endfor %}
 {% elif role == "manager" or role == "finance" %}
+<a class="btn" href="/staff/{{ code }}/team/#expenses">Expenses &amp; CSV import ↗</a>
 <div class="tickets"><article>Net receipts<b>{{ payments|rm }}</b></article>
 <article>Estimated gross profit<b>{{ profit|rm }}</b><small>{{ costed }} costed orders · {% if margin != None %}{{ margin }}% margin{% else %}No margin available{% endif %}</small></article></div>
 <p>Outstanding balances grouped by promised delivery date. Actual payment timing can differ.</p>

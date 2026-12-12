@@ -1,0 +1,8 @@
+{% load ui %}
+<nav class="shop-dock" aria-label="{% tr 'Quick links' %}">
+<a href="/shop/{{ code }}/"><svg viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>{% tr "Home" %}</a>
+<a href="/lookbook/{{ code }}/"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>{% tr "Find" %}</a>
+<a href="/shortlist/{{ code }}/"><svg viewBox="0 0 24 24"><path d="M12 21 4 13C-2 7 6 0 12 6 18 0 26 7 20 13Z"/></svg>{% tr "Saved" %}</a>
+<a href="/list/{{ code }}/"><svg viewBox="0 0 24 24"><path d="M5 8h14l2 13H3ZM8 9V6a4 4 0 0 1 8 0v3"/></svg>{% tr "Quote" %}{% if cart_count %} ({{ cart_count }}){% endif %}</a>
+<a href="/projects/"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 3h9v11H3Z"/></svg>{% tr "Projects" %}</a>
+</nav>

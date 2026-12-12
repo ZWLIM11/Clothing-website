@@ -63,7 +63,7 @@
     }
     // Retain draft filters and warehouse entries, including selection and caret.
     // Moving a lead reorders the cards. Never copy one project's lane into another.
-    const fields = 'input:not([type=hidden]),select:not([name=lane]),textarea';
+    const fields = 'input:not([type=hidden],dialog input),select:not([name=lane]),textarea';
     const lead = active.closest('.lanes article');
     const sameLead = lead && next.querySelector('#'+lead.id);
     if (sameLead && active.name === 'lane' &&
@@ -127,6 +127,11 @@
 
   async function sync() {
     if (document.hidden || stopped || paused) return;
+    if (document.querySelector('#reschedule[open]')) {
+      clearTimeout(timer);
+      timer = setTimeout(sync, 2000);
+      return;
+    }
     if (busy) { pending = true; return; }
     busy = true;
     const controller = new AbortController();
@@ -139,6 +144,7 @@
       if (res.redirected || [401,403,404].includes(res.status)) return expired();
       if (!res.ok) throw Error();
       if (res.status !== 204) {
+        if (document.querySelector('#reschedule[open]')) { pending=true; return; }
         // A template is inert while parsed, including images and form controls.
         const template = document.createElement('template');
         template.innerHTML = await res.text();
