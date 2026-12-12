@@ -214,8 +214,39 @@ html { scroll-padding-top: 1.5rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
-  ::view-transition-old(root) { animation: 150ms ease-in both studio-page-out; }
-  ::view-transition-new(root) { animation: 260ms var(--ease-out) both studio-page-in; }
+
+  .site-header { view-transition-name: site-header; }
+  .internal .shell > aside { view-transition-name: staff-sidebar; }
+
+  ::view-transition { pointer-events: none; }
+  ::view-transition-group(*) {
+    animation-duration: 360ms;
+    animation-timing-function: cubic-bezier(.22, 1, .36, 1);
+  }
+  ::view-transition-group(site-header) { z-index: 2; }
+  ::view-transition-group(staff-sidebar) { z-index: 1; }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-old(site-header),
+  ::view-transition-new(site-header),
+  ::view-transition-old(staff-sidebar),
+  ::view-transition-new(staff-sidebar) { mix-blend-mode: normal; }
+
+  ::view-transition-old(root) {
+    animation: 280ms ease-out both studio-page-settle;
+  }
+  ::view-transition-new(root) {
+    animation: 360ms cubic-bezier(.22, 1, .36, 1) both studio-page-enter;
+  }
+  ::view-transition-old(site-header),
+  ::view-transition-old(staff-sidebar) {
+    animation: 280ms ease-out both studio-shell-out;
+  }
+  ::view-transition-new(site-header),
+  ::view-transition-new(staff-sidebar) {
+    animation: 280ms ease-out both studio-shell-in;
+  }
   .product-card, .category-card, .btn, button, .chip {
     transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out),
       box-shadow 180ms var(--ease-out), transform 180ms var(--ease-out);
@@ -227,4 +258,10 @@ html { scroll-padding-top: 1.5rem; }
   .notice { animation: 220ms var(--ease-out) both studio-page-in; }
 }
 @keyframes studio-page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes studio-page-out { to { opacity: 0; transform: translateY(-5px); } }
+@keyframes studio-page-settle { to { opacity: .9; transform: translate3d(0,-3px,0); } }
+@keyframes studio-page-enter {
+  from { opacity: 0; transform: translate3d(0,8px,0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes studio-shell-out { to { opacity: 0; } }
+@keyframes studio-shell-in { from { opacity: 0; } }

@@ -25,7 +25,18 @@ if (catalogueFilters) {
 }
 
 const depthMotion = window.matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)');
-for (const surface of document.querySelectorAll('[data-depth], .product-card')) {
+const depthSurfaces = document.querySelectorAll(
+  '[data-depth], .product-card, :is(button, .btn):not(.link, :disabled)'
+);
+for (const surface of depthSurfaces) {
+  if (surface.matches('button, .btn')) {
+    surface.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'mouse') surface.dataset.pressing = '';
+    });
+    for (const event of ['pointerup', 'pointercancel', 'pointerleave']) {
+      surface.addEventListener(event, () => { delete surface.dataset.pressing; });
+    }
+  }
   let frame = 0;
   surface.addEventListener('pointermove', (event) => {
     if (!depthMotion.matches || event.pointerType !== 'mouse') return;
