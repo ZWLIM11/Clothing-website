@@ -74,12 +74,18 @@ if ('IntersectionObserver' in window && motion.matches) {
       }
     }
   });
-  document.querySelectorAll([
-    '.uniform-paths-heading', '.range-browser', '.uniform-bespoke', '.category-card',
-    '.catalogue-section > .catalogue-heading', '.depth-card', '.steps > div',
-    '.technique-card', '.branch-card', '.project-item', '.quote-item', '.production-load',
-    '.queue-box .job', '.order-columns > div > .box', '.brief-checklist'
-  ].join(',')).forEach(item => observer.observe(item));
+  function observeEntries(root) {
+    observer.disconnect();
+    if (!motion.matches) return;
+    root.querySelectorAll([
+      '.uniform-paths-heading', '.range-browser', '.uniform-bespoke', '.category-card',
+      '.catalogue-section > .catalogue-heading', '.depth-card', '.steps > div',
+      '.technique-card', '.branch-card', '.project-item', '.quote-item', '.production-load',
+      '.queue-box .job', '.order-columns > div > .box', '.brief-checklist'
+    ].join(',')).forEach(item => observer.observe(item));
+  }
+  observeEntries(document);
+  document.addEventListener('desk-updated', event => observeEntries(event.target));
   function finishEntry(event) {
     const item = event.target.closest('.enter-view');
     if (!item || (event.type !== 'focusin' && event.animationName !== 'enter-view')) return;
@@ -93,38 +99,43 @@ if ('IntersectionObserver' in window && motion.matches) {
 }
 
 const depthMotion = window.matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)');
-const depthSurfaces = document.querySelectorAll(
-  '[data-depth], .depth-card, :is(button, .btn):not(.link, :disabled)'
-);
-for (const surface of depthSurfaces) {
-  if (surface.matches('button, .btn, .depth-card')) {
-    surface.addEventListener('pointerdown', (event) => {
-      if (event.pointerType !== 'mouse') surface.dataset.pressing = '';
-    });
-    for (const event of ['pointerup', 'pointercancel', 'pointerleave']) {
-      surface.addEventListener(event, () => { delete surface.dataset.pressing; });
+function bindDepth(root) {
+  const depthSurfaces = root.querySelectorAll(
+    '[data-depth], .depth-card, :is(button, .btn):not(.link, :disabled)'
+  );
+  for (const surface of depthSurfaces) {
+    if (surface.matches('button, .btn, .depth-card')) {
+      surface.addEventListener('pointerdown', (event) => {
+        if (event.pointerType !== 'mouse') surface.dataset.pressing = '';
+      });
+      for (const event of ['pointerup', 'pointercancel', 'pointerleave']) {
+        surface.addEventListener(event, () => { delete surface.dataset.pressing; });
+      }
     }
+    let frame = 0;
+    surface.addEventListener('pointermove', (event) => {
+      if (!depthMotion.matches || event.pointerType !== 'mouse') return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const bounds = surface.getBoundingClientRect();
+        const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+        const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
+        surface.style.setProperty('--rx', (5 - 10 * y) + 'deg');
+        surface.style.setProperty('--ry', (10 * x - 5) + 'deg');
+        surface.style.setProperty('--ix', (5 - 10 * x) + 'px');
+        surface.style.setProperty('--iy', (5 - 10 * y) + 'px');
+        surface.style.setProperty('--mx', (x * 100) + '%');
+        surface.style.setProperty('--my', (y * 100) + '%');
+      });
+    }, { passive: true });
+    function clearDepth() {
+      cancelAnimationFrame(frame);
+      for (const key of ['--rx', '--ry', '--ix', '--iy', '--mx', '--my']) surface.style.removeProperty(key);
+    }
+    surface.addEventListener('pointerleave', clearDepth);
+    surface.addEventListener('pointercancel', clearDepth);
   }
-  let frame = 0;
-  surface.addEventListener('pointermove', (event) => {
-    if (!depthMotion.matches || event.pointerType !== 'mouse') return;
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      const bounds = surface.getBoundingClientRect();
-      const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
-      const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
-      surface.style.setProperty('--rx', (5 - 10 * y) + 'deg');
-      surface.style.setProperty('--ry', (10 * x - 5) + 'deg');
-      surface.style.setProperty('--ix', (5 - 10 * x) + 'px');
-      surface.style.setProperty('--iy', (5 - 10 * y) + 'px');
-      surface.style.setProperty('--mx', (x * 100) + '%');
-      surface.style.setProperty('--my', (y * 100) + '%');
-    });
-  }, { passive: true });
-  function clearDepth() {
-    cancelAnimationFrame(frame);
-    for (const key of ['--rx', '--ry', '--ix', '--iy', '--mx', '--my']) surface.style.removeProperty(key);
-  }
-  surface.addEventListener('pointerleave', clearDepth);
-  surface.addEventListener('pointercancel', clearDepth);
+
 }
+bindDepth(document);
+document.addEventListener('desk-updated', event => bindDepth(event.target));

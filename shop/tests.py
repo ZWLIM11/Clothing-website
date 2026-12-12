@@ -82,6 +82,67 @@ class SystemTests(TestCase):
         self.act("plan", slot="Monday", promised=self.dt, sample="Approved")
         self.act("release")
 
+    def test_handoff_split_and_repeat_batches(self):
+        self.ready()
+        self.assertTrue(
+            Handoff.objects.filter(event__role="plan", team="make").exists()
+        )
+        self.act("make", qty=12)
+        self.act("make", qty=8)
+        self.assertEqual(
+            Handoff.objects.filter(event__role="make", team="qc").count(), 2
+        )
+        self.act("inspect", qty=12, failed=5, reason="Stitch")
+        branches = Handoff.objects.filter(event__role="qc")
+        self.assertTrue(branches.get(team="make").message.startswith("5 returned"))
+        self.assertTrue(branches.get(team="ship").message.startswith("7 passed"))
+        with self.assertRaises(ValueError):
+            self.act("inspect", qty=9, failed=1, reason="Extra")
+        self.assertEqual(branches.count(), 2)
+        self.act("ship", qty=7, tracking="First")
+        self.assertTrue(
+            Handoff.objects.filter(event__role="ship", team="care").exists()
+        )
+
+    def test_live_queues_and_private_inboxes(self):
+        self.ready()
+        grant = Grant.objects.create(user=self.other, brand=self.b, role="qc")
+        self.client.force_login(self.other)
+        path = "/staff/cy/qc/"
+        stamp = self.client.get(path).context["revision"]
+        headers = {"X-Desk-Revision": stamp}
+        self.assertEqual(self.client.get(path, headers=headers).status_code, 204)
+        self.assertEqual(self.client.get(path + "stream/").status_code, 204)
+        self.assertEqual(self.client.get("/staff/mg/qc/stream/").status_code, 403)
+        with self.captureOnCommitCallbacks(execute=True) as callbacks:
+            self.act("make", qty=12)
+        self.assertTrue(callbacks)
+        queue = self.client.get(path + "?focus=pending", headers=headers)
+        self.assertContains(queue, "12 for inspection")
+        self.assertNotContains(queue, "Work released")
+        self.assertNotContains(queue, "<header")
+        self.assertEqual(queue.context["unread"], 1)
+        self.assertEqual(queue.context["visible_count"], 1)
+        self.assertEqual(
+            self.client.get(path + "?q=unrelated", headers=headers).context[
+                "visible_count"
+            ],
+            0,
+        )
+        read = "/staff/cy/inbox/read/"
+        alert = Handoff.objects.get(team="qc", event__role="make")
+        other = Handoff.objects.get(team="make", event__role="plan")
+        self.assertEqual(self.client.post(read, {"id": other.pk}).status_code, 403)
+        self.assertEqual(
+            self.client.post("/staff/mg/inbox/read/", {"id": alert.pk}).status_code, 403
+        )
+        self.assertEqual(self.client.post(read, {"id": alert.pk}).status_code, 204)
+        self.assertEqual(self.client.get(path).context["unread"], 0)
+        self.assertFalse(alert.read_by.filter(pk=self.a.pk).exists())
+        grant.delete()
+        self.assertEqual(self.client.get(path, headers=headers).status_code, 403)
+        self.assertEqual(self.client.get(path+"stream/").status_code, 403)
+
     def test_end_to_end(self):
         self.ready()
         self.act("make", qty=80)

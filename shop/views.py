@@ -17,7 +17,7 @@ from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render, redirect
 from django.views.decorators.http import require_POST
 from .workflow import *
-from . import dashboard
+from . import dashboard, live
 from .forms import ProductForm, ProjectBriefForm
 from .documents import pdf
 from .catalogue import CATALOGUE_SORTS, quantity_or_none
@@ -44,6 +44,7 @@ def context(request):
         cart_count=len(request.session.get("cart_" + code, [])),
         saved_count=len(request.session.get("saved_" + code, [])),
         local=settings.DEBUG,
+        email_enabled=settings.EMAIL_DELIVERY_ENABLED,
         today=timezone.localdate().isoformat(),
     )
 
@@ -76,7 +77,7 @@ def email_unavailable(req):
             "Existing accounts can still sign in. Contact your project coordinator for help.",
             "show_signin": True,
         },
-        status=503,
+        status=503 if req.method == "POST" else 200,
     )
 
 
@@ -442,9 +443,11 @@ def scope(req, pk):
     return o, rs, buyer
 
 
-def navigation(req, b, role):
+def navigation(req, b, role, revision=None):
     rs = roles(req.user, b)
     return dict(
+        revision=revision or live.stamp(req.user, b.pk, role, rs),
+        **live.feed(req.user, b.pk, rs),
         b=b,
         role=role,
         nav=[(k, v) for k, v in ROLES.items() if k in rs],
@@ -596,13 +599,30 @@ def desk(req, code=None, role=None):
             raise PermissionDenied
         role = next(k for k in ROLES if k in roles(req.user, b))
         return redirect(f"/staff/{b.pk}/{role}/")
-    b = brand_for(req, code)
-    if role not in roles(req.user, b):
+    partial = "X-Desk-Revision" in req.headers
+    if partial:
+        # Background requests must never overwrite cart or active seller sessions.
+        b = get_object_or_404(Brand, pk=code)
+        req.brand_code = code
+    else:
+        b = brand_for(req, code)
+    visible_roles = roles(req.user, b)
+    if role not in visible_roles:
         raise PermissionDenied
-    ctx = navigation(req, b, role)
+    revision = live.stamp(req.user, code, role, visible_roles)
+    if partial and req.headers["X-Desk-Revision"] == revision:
+        return HttpResponse(status=204)
+    if partial and req.headers.get("X-Desk-Inbox") == "only":
+        return render(
+            req,
+            "inbox.html",
+            dict(revision=revision, **live.feed(req.user, code, visible_roles)),
+        )
+    ctx = navigation(req, b, role, revision)
+    ctx["work_revision"] = revision.split(".")[0]
+    ctx["shell_template"] = "snapshot.html" if partial else "base.html"
     today = timezone.localdate()
     description, instructions, handoff = DEPARTMENT_GUIDANCE[role]
-    visible_roles = roles(req.user, b)
     ctx.update(
         department_description=description,
         department_instructions=instructions,

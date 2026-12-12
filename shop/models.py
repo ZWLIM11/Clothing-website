@@ -428,6 +428,20 @@ class Event(m.Model):
     created = m.DateTimeField(auto_now_add=True)
 
 
+class Handoff(m.Model):
+    """A single event may send different quantities to several teams."""
+
+    event = m.ForeignKey(Event, on_delete=m.CASCADE, related_name="handoffs")
+    team = m.CharField(max_length=16, choices=list(ROLES.items()), db_index=True)
+    message = m.CharField(max_length=240)
+    read_by = m.ManyToManyField(User, related_name="+", blank=True)
+
+    class Meta:
+        constraints = [
+            m.UniqueConstraint(fields=["event", "team"], name="one_handoff_per_team")
+        ]
+
+
 class Notice(m.Model):
     event = m.OneToOneField(Event, on_delete=m.CASCADE)
     sent = m.BooleanField(default=False)

@@ -28,7 +28,13 @@
       </form>
     {% endif %}
     {% if title == 'Sign in' %}
+      {% if email_enabled %}
       <div class="access-links"><a href="/register/">Create account</a><a href="/reset/">Forgot password?</a></div>
+      {% else %}
+      <div class="access-links"><p>New accounts and password resets are paused. Your project coordinator can help with access.</p>
+        <a href="/brief/{{ code }}/">Prepare a brief without signing in →</a>
+      </div>
+      {% endif %}
     {% endif %}
   </section>
 </main>

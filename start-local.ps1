@@ -18,4 +18,4 @@ Invoke-Checked $python @('manage.py','local_accounts')
 Invoke-Checked $python @('manage.py','sample_orders')
 $env:SITE_URL='http://127.0.0.1:8765'
 Write-Host 'Open http://127.0.0.1:8765/ . Newly generated test passwords appear above. To reset one run .venv/Scripts/python manage.py changepassword operator.'
-Invoke-Checked $python @('manage.py','runserver','127.0.0.1:8765','--noreload')
+Invoke-Checked $python @('-m','uvicorn','studio.asgi:application','--host','127.0.0.1','--port','8765','--no-access-log','--lifespan','off','--timeout-graceful-shutdown','5')

@@ -16,10 +16,16 @@ python manage.py migrate
 python manage.py seed
 python manage.py local_accounts
 python manage.py sample_orders
-SITE_URL=http://127.0.0.1:8765 python manage.py runserver 127.0.0.1:8765
+SITE_URL=http://127.0.0.1:8765 python -m uvicorn studio.asgi:application --port 8765 --no-access-log --lifespan off
 ```
 
 Use separate browser profiles for the buyer and operator. To reset a local password run `python manage.py changepassword operator` inside the virtual environment. In local mode registration and password-reset links go to the server console. Set SITE_URL to the server origin if using a port other than 8000. Local accounts are unavailable in production. Use only fictional data during evaluation.
+
+## Live staff desks
+
+Open Production and Quality control in separate browser windows. Record a batch in Production. QC receives an alert and its queue changes. Returning part of a batch sends the failed quantity back to Production and the passed quantity to Dispatch. Open the bell to see handoffs across your authorised teams for the current seller. Read status is personal. Alerts start with new workflow actions after migration 0006.
+
+The single ASGI process sends a change signal after commit. The browser retrieves the updated view using its own session, filters and permissions. Open order forms retain their drafts and continue to check the saved version on submission. A visible dashboard checks for missed changes every 30 seconds, or every five seconds in Auto mode when streaming is unavailable. Hidden tabs reconnect when displayed. Multiple web processes would need a shared event bus for immediate cross-process delivery. Only the Render start script uses the TLS-terminating Render adapter.
 
 ## What works
 

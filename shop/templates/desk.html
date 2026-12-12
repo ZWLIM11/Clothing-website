@@ -1,7 +1,7 @@
-{% extends 'base.html' %}{% load ui %}
+{% extends shell_template %}{% load ui %}
 {% block title %}{{ title }} · {{ brand_name }}{% endblock %}
 {% block content %}
-<main class="operations-desk desk-{{ role }}">
+<main class="operations-desk desk-{{ role }}" data-work="{{ work_revision }}">
 {% include "department_board.html" %}
 {% if board.selected %}
 <div class="scope-banner">Showing {{ board.selected.label }}{% if role == "audit" %} · {{ board.focus }}{% endif %}
@@ -76,7 +76,7 @@
   </form>
   {% if rows %}<div class="queue-labels" aria-hidden="true"><span>Project</span><span>Stage and next team</span><span>{{ title }} progress</span><span>Delivery</span><span></span></div>
 {% for x in rows %}
-<div class="job">
+<div class="job" data-job="{{ x.o.pk }}" data-version="{{ x.o.version }}">
   <div><b>{{ x.o.company }}</b><small>{{ x.o.ref }} · {{ x.o.owner|default:'Unassigned' }}</small>
     {% if role == 'sales' and x.o.next_followup %}<small>Follow up {{ x.o.next_followup }}</small>{% endif %}
   </div>

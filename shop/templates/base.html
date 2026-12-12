@@ -10,9 +10,12 @@
   <link rel="stylesheet" href="/static/studio.css">
   <link rel="stylesheet" href="/static/workspace.css">
   <link rel="stylesheet" href="/static/interface.css">
-  <script defer src="/static/app.js"></script>
-  {% if nav %}<link rel="stylesheet" href="/static/departments.css">{% endif %}
-  {% if board %}<script defer src="/static/departments.js"></script>{% endif %}
+  <link rel="stylesheet" href="/static/finish.css">
+  <script defer src="/static/app.js?v=live"></script>
+  {% if nav %}<link rel="stylesheet" href="/static/departments.css?v=live">{% endif %}
+  {% if board %}<script defer src="/static/departments.js?v=live"></script>{% endif %}
+  {% if nav %}<script defer src="/static/live.js"></script>{% endif %}
+  {% if not nav %}<script defer src="/static/brief.js"></script>{% endif %}
 </head>
 <body class="{{ code }} {% if nav %}internal{% endif %}">
 {% if local %}<div class="demo">Local workspace · Use test details only · Sample catalogue and terms</div>{% endif %}
@@ -42,6 +45,17 @@
       <div class="menu-panel" id="shop-links">
       {% endif %}
       <nav class="site-nav" aria-label="Main navigation">
+        {% if nav %}
+        <div class="live-tools" data-desk="/staff/{{ code }}/{{ role }}/">
+          <span class="sync-state" title="Checking for updates" hidden>Connecting</span>
+          <details class="inbox">
+            <summary aria-label="Team handoffs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-3 6-3 8h18c0-2-3-2-3-8M10 21q2 2 4 0M12 2v1"/></svg><span class="bell-count"{% if not unread %} hidden{% endif %}>{{ unread }}</span></summary>
+            <div class="inbox-popover">
+              <form method="post" action="/staff/{{ code }}/inbox/read/">{% csrf_token %}{% include 'inbox.html' %}</form>
+            </div>
+          </details>
+        </div>
+        {% endif %}
         {% if not nav %}
         <a class="brand-switch" href="/shop/{% if code == 'cy' %}mg/">Memoire Gift{% else %}cy/">CY Uniform{% endif %} <span aria-hidden="true">↗</span></a>
         <a href="/brief/{{ code }}/">Plan a project</a>
@@ -61,6 +75,7 @@
       </a>
       {% endif %}
     </header>
+    {% if nav %}<div class="live-toast" role="status" hidden></div>{% endif %}
     {% for m in messages %}<div class="notice {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
     {% block content %}{% endblock %}
     <footer class="site-footer"><strong>{{ brand_name }}</strong><span>Malaysia · MYR{% if user.is_authenticated %} · {{ user.username }}{% endif %}</span></footer>

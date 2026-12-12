@@ -97,6 +97,17 @@ def event(o, u, r, a, detail="", public=False, brand=None):
         notice = Notice.objects.create(event=e)
         if settings.EMAIL_DELIVERY_ENABLED and settings.SEND_NOTICES_ON_COMMIT:
             transaction.on_commit(partial(deliver_notice, notice.pk), robust=True)
+    return e
+
+
+def handoff(e, targets):
+    Handoff.objects.bulk_create(
+        [
+            Handoff(event=e, team=team, message=message[:240])
+            for team, message in targets.items()
+            if team != e.role
+        ]
+    )
 
 
 def split(s):
@@ -311,13 +322,14 @@ def checkout(user, brand, cart, d, files, buyer=None):
     if files.get("logo"):
         o.logo = clean_image(files["logo"])
     o.save()
-    event(
+    created = event(
         o,
         user,
         "sales" if staff else "buyer",
         "Direct order confirmed" if instant else "Enquiry received",
         public=True,
     )
+    handoff(created, {team: created.action for team in o.tasks})
     return o
 
 
@@ -380,6 +392,7 @@ def transition(pk, u, d, files):
     detail = ""
     public = False
     label = a.title()
+    targets = {}
     if a == "assign":
         owner = User.objects.filter(pk=d.get("owner"), is_active=True).first()
         require(
@@ -394,6 +407,8 @@ def transition(pk, u, d, files):
             f"Quote v{q.revision} issued" if q.reviewed else "Margin review required"
         )
         public = q.reviewed
+        if not q.reviewed:
+            targets["manager"] = "Check the quotation margin"
     elif a == "review":
         q = o.quote
         require(
@@ -404,6 +419,7 @@ def transition(pk, u, d, files):
         q.save()
         event(o, u, r, "Margin exception approved", text(d, "reason"))
         label = f"Quote v{q.revision} cleared"
+        targets["sales"] = label
         public = True
     elif a == "followup":
         o.next_followup = day(d.get("followup"))
@@ -413,6 +429,8 @@ def transition(pk, u, d, files):
         require(o.quote and str(o.quote.pk) == d.get("quote"))
         accept(o)
         label = "Quote accepted"
+        targets.update({team: label for team in o.tasks})
+        targets["sales"] = label
         public = True
     elif a == "proof":
         require(
@@ -441,6 +459,9 @@ def transition(pk, u, d, files):
         p.decided_at = timezone.now()
         p.save()
         label = f"{l.name} v{p.revision} {p.status}"
+        targets["art"] = label
+        if a == "approve" and o.approved:
+            targets["plan"] = "All current proofs approved"
         detail = p.feedback
         public = True
     elif a in ["pay", "refund"]:
@@ -455,9 +476,23 @@ def transition(pk, u, d, files):
             not o.payments.filter(reference=ref).exists(),
             "Receipt reference already used.",
         )
+        was_cleared = o.cleared
         Payment.objects.create(order=o, reference=ref, amount=n)
+        if o.cleared != was_cleared:
+            targets["plan"] = (
+                "Payment terms met" if o.cleared else "Payment clearance lost"
+            )
+        if not o.balance and o.delivered:
+            targets["care"] = "Balance cleared · check for closure"
         if o.released and not o.cleared:
             o.hold = True
+            if was_cleared:
+                targets.update(
+                    {
+                        team: "Work paused · check with planning"
+                        for team in ("make", "qc", "ship")
+                    }
+                )
         label = "Receipt allocated" if n > 0 else "Refund recorded"
         detail = money(n)
         public = True
@@ -465,6 +500,7 @@ def transition(pk, u, d, files):
         detail = text(d, "reason")
         o.credit = True
         label = "Credit terms authorised"
+        targets["plan"] = label
     elif a == "purchase":
         row = next(
             (x for x in requirements(o, True) if str(x["stock"].pk) == d.get("stock")),
@@ -480,11 +516,13 @@ def transition(pk, u, d, files):
             cost=amount(d.get("cost"), True),
         )
         detail = f"PO-{p.pk} · {p.qty} × {p.stock.sku}"
+        targets["stock"] = f"PO-{p.pk} · expect {p.qty} units"
     elif a == "withdraw_po":
         p = o.purchases.filter(pk=d.get("purchase")).first()
         require(p and p.outstanding)
         detail = f"PO-{p.pk} · {p.outstanding} cancelled · " + text(d, "reason")
         p.cancelled_qty += p.outstanding
+        targets["stock"] = f"PO-{p.pk} · outstanding quantity cancelled"
         p.save()
     elif a == "receive":
         p = o.purchases.filter(pk=d.get("purchase")).first()
@@ -495,8 +533,10 @@ def transition(pk, u, d, files):
         p.received += n
         p.save()
         detail = f"{n} × {s.sku}"
+        targets["buy"] = f"PO-{p.pk} · received {n}, {p.outstanding} still due"
     elif a == "reserve":
         reserve(o, u)
+        targets["plan"] = "Stock reserved · check release readiness"
     elif a == "plan":
         require(not o.released or o.hold)
         o.slot = text(d, "slot")
@@ -505,6 +545,7 @@ def transition(pk, u, d, files):
         detail = o.slot + " · " + o.sample
     elif a == "hold":
         require(o.released and not o.hold)
+        targets.update({team: "Work paused" for team in o.tasks})
         o.hold = True
         detail = text(d, "reason")
     elif a == "release":
@@ -523,6 +564,7 @@ def transition(pk, u, d, files):
                 l.save()
         o.released = True
         o.hold = False
+        targets.update({team: "Work released" for team in o.tasks})
         detail = (
             o.slot
             + " · "
@@ -540,6 +582,9 @@ def transition(pk, u, d, files):
         l.pending += n
         l.save()
         detail = f"{l.name} · {n} sent for inspection"
+        targets["qc"] = (
+            f"{n} for {'reinspection' if a == 'repair' else 'inspection'} · {l.name}"
+        )
     elif a == "inspect":
         n = number(d.get("qty"), 1, l.pending)
         f = number(d.get("failed"), 0, n)
@@ -548,6 +593,10 @@ def transition(pk, u, d, files):
         l.pending -= n
         l.failed += f
         l.passed += n - f
+        if f:
+            targets["make"] = f"{f} returned for rework · {l.name}"
+        if n > f:
+            targets["ship"] = f"{n-f} passed · ready to pack · {l.name}"
         l.save()
         detail = f"{l.name} · {n-f} passed, {f} returned. " + (l.defect if f else "")
     elif a == "ship":
@@ -558,6 +607,7 @@ def transition(pk, u, d, files):
             "Duplicate tracking for this line.",
         )
         Shipment.objects.create(line=l, qty=n, tracking=tracking)
+        targets["care"] = f"{n} dispatched · confirm delivery · {l.name}"
         detail = f"{n} × {l.name} · {tracking}"
         public = True
     elif a == "deliver":
@@ -569,16 +619,20 @@ def transition(pk, u, d, files):
         s.evidence = text(d, "evidence")
         s.save()
         label = "Delivery confirmed"
+        if o.delivered and o.balance:
+            targets["finance"] = "Delivery complete · check outstanding balance"
         detail = s.tracking
         public = True
     elif a in ["case", "report"]:
         require(not o.issue)
         o.issue = text(d, "issue", 800)
         label = "Service case opened"
+        targets.update({team: label for team in ("sales", "care", "qc")})
         detail = o.issue
         public = True
     elif a == "resolve":
         require(o.issue)
+        targets["sales"] = "Service case resolved"
         detail = text(d, "resolution", 800)
         o.issue = ""
         public = True
@@ -592,6 +646,7 @@ def transition(pk, u, d, files):
             "Clear deliveries, purchase receipts, balance, holds and service cases first.",
         )
         o.closed = True
+        targets["sales"] = "Project closed"
         public = True
     elif a == "cancel":
         require(
@@ -604,10 +659,11 @@ def transition(pk, u, d, files):
             for x in requirements(o, True):
                 move(x["stock"], u, o, 0, -x["need"], "Cancellation")
             o.reserved = False
+        targets.update({team: "Order cancelled" for team in o.tasks})
         o.cancelled = True
         detail = text(d, "reason")
         public = True
     o.version += 1
     o.save()
-    event(o, u, r, label, detail, public)
+    handoff(event(o, u, r, label, detail, public), targets)
     return o

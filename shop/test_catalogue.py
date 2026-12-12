@@ -50,9 +50,11 @@ class CatalogueTests(TestCase):
     @override_settings(EMAIL_DELIVERY_ENABLED=False)
     def test_registration_and_reset_are_clearly_paused_without_sending(self):
         for path in ("/register/", "/reset/"):
+            self.assertContains(self.client.get(path), "Existing accounts can still sign in")
             response = self.client.post(path, {"email": "buyer@example.test"})
             self.assertContains(
                 response, "Existing accounts can still sign in", status_code=503
             )
         self.assertEqual(mail.outbox, [])
         self.assertContains(self.client.get("/login/"), "Sign in")
+        self.assertNotContains(self.client.get("/login/"), 'href="/register/"')

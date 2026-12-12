@@ -22,6 +22,7 @@ INSTALLED_APPS = [
 ] + ["shop"]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "shop.streaming.async_files",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",

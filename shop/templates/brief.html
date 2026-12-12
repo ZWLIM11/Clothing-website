@@ -2,35 +2,54 @@
 {% block title %}Project brief · {{ brand_name }}{% endblock %}
 {% block content %}
 <main class="studio-main brief-page">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="/shop/{{ code }}/">{{ brand_name }}</a><span aria-hidden="true">/</span> Project brief</nav>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/shop/{{ code }}/">← {{ brand_name }}</a><span aria-hidden="true">/</span> Project brief</nav>
   <div class="brief-layout">
     <section class="brief-intro">
-      <p class="ey">{{ brand_name }}</p>
-      <h1>{% if code == 'cy' %}Plan your uniform order{% else %}Plan your gift order{% endif %}</h1>
-      <p>Gather the details for a quote. Save the brief to this browser’s quote list or download a copy to discuss with your team.</p>
-      <div class="brief-checklist"><img class="brief-material" src="/static/{% if code == 'cy' %}tailoring-bench.webp{% else %}mg.jpg{% endif %}" alt="" loading="lazy">
-        <h2>Before you request a quote</h2>
+      <h1>Plan your {% if code == 'cy' %}<em>uniform order.</em>{% else %}<em>gift order.</em>{% endif %}</h1>
+      <p>Save your details to the quote list on this browser or download a copy to share with your team.</p>
+      <figure class="brief-view" data-depth>
+        <img src="/static/{% if code == 'cy' %}tailoring-bench.webp{% else %}mg.jpg{% endif %}" alt="" width="700" height="470">
+        <div class="sample" hidden></div>
+        <figcaption><span>Project preview</span><strong id="brief-choice">{{ brand_name }}</strong><span id="brief-quantity"></span></figcaption>
+      </figure>
+      <details class="brief-checklist">
+        <summary>What should I prepare?</summary>
         {% if code == 'cy' %}
-        <ul><li>Decide which teams need uniforms and estimate sizes per team.</li><li>Prepare your logo and note the placement or garment colours.</li><li>Confirm the delivery date and where the order will go.</li></ul>
-        <p><a href="#brief-branches">See CY Uniform’s contact options ↓</a></p>
+        <ul><li>Sizes and colours for each team</li><li>Logo dimensions and placement</li><li>Delivery location and date</li></ul>
+        <a href="#brief-branches">Talk to a branch ↓</a>
         {% else %}
-        <ul><li>Estimate the number of recipients and budget per gift.</li><li>Decide if you need logo printing, gift boxes or a message card.</li><li>Confirm your event date and the delivery locations.</li></ul>
+        <ul><li>Recipient count and budget per gift</li><li>Logo, gift box or message card</li><li>Event date and delivery locations</li></ul>
         {% endif %}
-      </div>
+      </details>
     </section>
     <form method="post" class="box brief-form">
       {% csrf_token %}
-      {{ form.as_div }}
+      <h2>Project details</h2>
+      {{ form.non_field_errors }}
+      <div class="brief-fields">
+        <div>{{ form.item.label_tag }}{{ form.item }}{{ form.item.errors }}</div>
+        <div>{{ form.quantity.label_tag }}{{ form.quantity }}{{ form.quantity.errors }}</div>
+      </div>
+      <fieldset class="finish-picker">
+        <legend>Branding method</legend>
+        <div>
+          {% for option,label in form.finish.field.choices %}
+          <label><input type="radio" value="{{ option }}" name="finish" {% if option == form.finish.value %}checked{% endif %} required>
+          {% if option == "Plain" %}<span class="plain-mark" aria-hidden="true">∅</span>
+          {% elif option == "Discuss options" %}<span class="plain-mark" aria-hidden="true">?</span>
+          {% else %}<span class="sample sample-{{ forloop.counter }}" aria-hidden="true"></span>{% endif %}{{ label }}</label>
+          {% endfor %}
+        </div>
+        {{ form.finish.errors }}
+      </fieldset>
+      <div>{{ form.deadline.label_tag }}{{ form.deadline }}{{ form.deadline.errors }}</div>
+      <div>{{ form.details.label_tag }}{{ form.details }}{{ form.details.errors }}</div>
       <div class="brief-actions">
         <button class="primary" name="action" value="save">Save to quote list <span aria-hidden="true">→</span></button>
-        <button name="action" value="download">Download brief</button>
+        <button name="action" value="download"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download brief</button>
       </div>
     </form>
   </div>
-  {% if code == 'cy' %}
-  <section id="brief-branches" class="detail-section" aria-labelledby="branch-heading">
-    {% include 'cy_contacts.html' %}
-  </section>
-  {% endif %}
+  {% if code == 'cy' %}<section id="brief-branches" class="detail-section" aria-labelledby="branch-heading">{% include 'cy_contacts.html' %}</section>{% endif %}
 </main>
 {% endblock %}

@@ -1,14 +1,29 @@
-<section id="branding" class="detail-section" aria-labelledby="branding-title">
-  <h2 id="branding-title">Choose a branding method</h2>
-  <p>In your brief, include the logo size and placement, such as chest, sleeve or back. CY Uniform can confirm which method suits your fabric and artwork.</p>
+<section id="branding" class="detail-section finish-studio" aria-labelledby="branding-title">
+  <div class="section-lead">
+    <div><p class="ey">Branding studio</p><h2 id="branding-title">Choose your <em>finish.</em></h2></div>
+    <p>Compare the finish up close, then add it to your brief. Tell us where the logo goes and how large it should be.</p>
+  </div>
   <div class="techniques-grid">
     {% for name,description in cy_techniques %}
-    <article class="technique-card">
-      <h3>{{ name }}</h3>
-      <p>{{ description }}</p>
-      <a href="/brief/cy/?finish={{ name|urlencode }}">Add to brief <span aria-hidden="true">↗</span></a>
+    <article class="technique-card" data-depth>
+      <a class="finish-link" href="/brief/cy/?finish={{ name|urlencode }}" aria-label="Add {{ name }} to brief">
+        <div class="sample sample-{{ forloop.counter }}" aria-hidden="true"></div>
+        <h3>{{ name }}</h3><p>{{ description }}</p>
+        <span class="sample-action">Add to brief <span aria-hidden="true">→</span></span>
+      </a>
+      <button type="button" hidden class="link magnify" aria-label="Enlarge {{ name }} sample">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
+      </button>
     </article>
     {% endfor %}
   </div>
+  <dialog class="sample-zoom" aria-labelledby="zoom-title">
+    <div class="sample"></div>
+    <div class="zoom-copy">
+      <div><h3 id="zoom-title"></h3><p></p><small>Illustrative finish sample</small></div>
+      <a class="btn primary">Add to brief →</a>
+    </div>
+    <form method="dialog"><button aria-label="Close preview" class="link magnify">×</button></form>
+  </dialog>
 </section>
 <section id="locations" class="detail-section" aria-labelledby="branch-heading">{% include 'cy_contacts.html' %}</section>

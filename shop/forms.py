@@ -85,7 +85,14 @@ class ProjectBriefForm(forms.Form):
     )
 
     def __init__(self, *args, items, finishes, **kwargs):
+        kwargs.setdefault("label_suffix", "")
         super().__init__(*args, **kwargs)
+        self.fields["quantity"].widget.attrs.update(placeholder="e.g. 80", inputmode="numeric")
+        self.fields["details"].widget.attrs.update(
+            rows=3,
+            placeholder="Colours, logo placement, sizes or delivery location" if "Embroidery" in finishes
+            else "Budget per gift, packaging, message or delivery locations",
+        )
         self.fields["item"].choices = [("", "Choose an item")] + [
             (item, item) for item in items
         ]

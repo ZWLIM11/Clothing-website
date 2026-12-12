@@ -7,4 +7,4 @@ COPY . .
 RUN python manage.py collectstatic --noinput && rm -f .local-key && useradd -m studio && mkdir -p private && chown studio:studio private
 USER studio
 EXPOSE 8000
-CMD ["waitress-serve","--listen=0.0.0.0:8000","studio.wsgi:application"]
+CMD ["uvicorn","studio.asgi:application","--host","0.0.0.0","--port","8000","--no-access-log","--lifespan","off","--timeout-graceful-shutdown","10"]

@@ -1,0 +1,19 @@
+{% load ui %}
+<div class="inbox-content" data-revision="{{ revision }}" data-unread="{{ unread }}" data-user="{{ user.pk }}">
+  <div class="inbox-head"><div><strong>Team handoffs</strong><small>{{ brand_name }} · {{ unread }} unread</small></div>
+    {% if unread %}<button type="button" class="link" data-read>{% if unread > 25 %}Mark 25 as read{% else %}Mark all as read{% endif %}</button>{% endif %}
+  </div>
+  <div class="alert-scroll">
+    {% for h in incoming %}
+      <div class="alert-row{% if not h.seen %} unread{% endif %}" data-id="{{ h.pk }}">
+        <a href="/order/{{ h.event.order_id }}/?role={{ h.team }}">
+          <span>{{ h.event.role|role }} → {{ h.team|role }}</span>
+          <strong>{{ h.event.order.company }} · {{ h.event.order.ref }}</strong>
+          <span>{{ h.message }}</span>
+          <small>{{ h.event.created|date:"j M · g:i a" }}</small>
+        </a>
+        {% if not h.seen %}<button type="button" class="link" data-read="{{ h.pk }}" aria-label="Mark {{ h.event.order.ref }} for {{ h.team|role }} as read">✓</button>{% endif %}
+      </div>
+    {% empty %}<p>New work for your teams will appear here.</p>{% endfor %}
+  </div>
+</div>

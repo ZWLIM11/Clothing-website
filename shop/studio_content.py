@@ -46,10 +46,10 @@ BRIEF_FINISHES = {
 }
 
 CY_TECHNIQUES = (
-    ("Embroidery", "Stitched logos for collared shirts, workwear and other suitable fabrics."),
-    ("DTF printing", "Transfer artwork with multiple colours or fine detail onto suitable garments."),
-    ("Silkscreen printing", "A print option for repeating the same design across a batch."),
-    ("Sublimation printing", "Useful for artwork that covers large areas of a suitable polyester garment."),
+    ("Embroidery", "Raised thread gives a chest logo or a name on a polo a textured finish."),
+    ("DTF printing", "Transfer full-colour illustrations and fine details onto a garment."),
+    ("Silkscreen printing", "Repeat a bold design in a few colours across a batch of shirts."),
+    ("Sublimation printing", "Print an all-over pattern into suitable polyester sportswear."),
 )
 
 DEPARTMENT_GUIDANCE = {
