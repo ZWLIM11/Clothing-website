@@ -27,6 +27,14 @@ Open Production and Quality control in separate browser windows. Record a batch 
 
 The single ASGI process sends a change signal after commit. The browser retrieves the updated view using its own session, filters and permissions. Open order forms retain their drafts and continue to check the saved version on submission. A visible dashboard checks for missed changes every 30 seconds, or every five seconds in Auto mode when streaming is unavailable. Hidden tabs reconnect when displayed. Multiple web processes would need a shared event bus for immediate cross-process delivery. Only the Render start script uses the TLS-terminating Render adapter.
 
+### Staff push notifications
+
+On an iPhone or iPad with version 16.4 or newer, open the staff desk in Safari and choose **Share → Add to Home Screen**. Launch **CM Operations** from its icon and sign in. On other supported browsers, open the staff desk over HTTPS. Use **Bell → Notification settings → Enable notifications** on each device. Allow notifications, then choose **Send test alert**. The provider accepting the alert does not guarantee the device displayed it. Check the device notification, sound and Focus settings. Quiet requests silence where the browser supports it.
+
+Managers set **Team defaults** per seller. Staff can override each of their departments under **My alerts**. Choose all handoffs or exceptions with sound or quiet delivery, or turn off push for the department. Each device receives one alert for a change affecting several teams. If any matching team requests sound, the device can play its system tone. The staff inbox still records each handoff. Signing out disconnects this installation. Use **Connected devices → Disconnect all my devices** if a device is lost.
+
+Migration 0007 stores browser subscriptions, preferences and a transactional delivery queue. Treat subscription endpoints and encryption keys as private. The VAPID key is derived from the persistent Django secret using a dedicated HKDF context. Rotating that secret requires devices to reconnect. The Render adapter resumes pending deliveries at startup. Transient failures retry up to three times and alerts expire after an hour. This pilot runs one process and uses no separate paid worker. Test with `python manage.py test shop.test_push`. These tests intercept the push provider and verify the encrypted payload locally.
+
 ## What works
 
 | Area | Implemented workflow |

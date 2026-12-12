@@ -434,11 +434,61 @@ class Handoff(m.Model):
     event = m.ForeignKey(Event, on_delete=m.CASCADE, related_name="handoffs")
     team = m.CharField(max_length=16, choices=list(ROLES.items()), db_index=True)
     message = m.CharField(max_length=240)
+    exception = m.BooleanField(default=False, db_default=False)
     read_by = m.ManyToManyField(User, related_name="+", blank=True)
 
     class Meta:
         constraints = [
             m.UniqueConstraint(fields=["event", "team"], name="one_handoff_per_team")
+        ]
+
+
+PUSH_MODES = (
+    ("sound", "All · sound"),
+    ("quiet", "All · quiet"),
+    ("issues", "Exceptions · sound"),
+    ("issues_quiet", "Exceptions · quiet"),
+    ("off", "Off"),
+)
+
+
+class PushPreference(m.Model):
+    """A null user sets the seller's department default. No row means inherit."""
+
+    user = m.ForeignKey(User, null=True, on_delete=m.CASCADE)
+    brand = m.ForeignKey(Brand, on_delete=m.CASCADE)
+    team = m.CharField(max_length=16, choices=list(ROLES.items()))
+    mode = m.CharField(max_length=16, choices=PUSH_MODES)
+
+    class Meta:
+        constraints = [
+            m.UniqueConstraint(fields=["user", "brand", "team"], name="personal_push_rule"),
+            m.UniqueConstraint(fields=["brand", "team"], condition=m.Q(user=None),
+                               name="default_push_rule"),
+        ]
+
+
+class PushSubscription(m.Model):
+    """One browser installation. Endpoint and encryption keys are private."""
+
+    id = m.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = m.ForeignKey(User, on_delete=m.CASCADE)
+    fingerprint = m.CharField(max_length=64, unique=True)
+    endpoint = m.CharField(max_length=2048)
+    p256dh = m.CharField(max_length=90)
+    auth = m.CharField(max_length=24)
+    created = m.DateTimeField(auto_now_add=True)
+
+
+class PushDelivery(m.Model):
+    subscription = m.ForeignKey(PushSubscription, on_delete=m.CASCADE)
+    event = m.ForeignKey(Event, on_delete=m.CASCADE)
+    due = m.DateTimeField(default=timezone.now, db_index=True)
+    attempts = m.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            m.UniqueConstraint(fields=["subscription", "event"], name="one_push_per_change")
         ]
 
 

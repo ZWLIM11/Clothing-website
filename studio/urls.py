@@ -1,7 +1,7 @@
 from django.urls import path
 from django.contrib import admin
 from django.contrib.auth import views as auth
-from shop import views as v, security, live
+from shop import views as v, security, live, push_views
 
 urlpatterns = [
     path("", v.home),
@@ -49,6 +49,10 @@ urlpatterns = [
     path("file/<uuid:pk>/<str:kind>/<int:item>/", v.asset),
     path("document/<uuid:pk>/<str:kind>/<int:item>/", v.document),
     path("staff/", v.desk),
+    path("staff-push.js", push_views.worker),
+    path("staff/alert/<int:pk>/", push_views.incoming),
+    path("staff/<str:code>/notifications/", push_views.preferences),
+    path("staff/<str:code>/notifications/device/", push_views.device),
     path("staff/<str:code>/<str:role>/stream/", live.stream),
     path("staff/<str:code>/inbox/read/", live.mark_read),
     path("staff/<str:code>/<str:role>/", v.desk),

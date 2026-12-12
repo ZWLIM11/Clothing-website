@@ -96,6 +96,8 @@ class SystemTests(TestCase):
         branches = Handoff.objects.filter(event__role="qc")
         self.assertTrue(branches.get(team="make").message.startswith("5 returned"))
         self.assertTrue(branches.get(team="ship").message.startswith("7 passed"))
+        self.assertTrue(branches.get(team="make").exception)
+        self.assertFalse(branches.get(team="ship").exception)
         with self.assertRaises(ValueError):
             self.act("inspect", qty=9, failed=1, reason="Extra")
         self.assertEqual(branches.count(), 2)

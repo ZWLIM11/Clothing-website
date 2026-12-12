@@ -8,6 +8,11 @@ from django.shortcuts import redirect, render
 from django.contrib.auth.decorators import login_required
 from .models import Device, Grant
 
+# Chrome checks cross-document transition opt-in before external CSS can arrive.
+# Allow only this exact early style, never arbitrary inline CSS.
+TRANSITION = "@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}"
+TRANSITION_HASH = base64.b64encode(hashlib.sha256(TRANSITION.encode()).digest()).decode()
+
 
 def limited(request):
     ip = request.META.get("REMOTE_ADDR", "")
@@ -37,16 +42,19 @@ class Guard:
         if (
             u.is_authenticated
             and settings.STAFF_MFA
-            and p not in ["/mfa/", "/logout/"]
+            and p not in ["/mfa/", "/logout/", "/staff-push.js"]
             and (u.is_staff or Grant.objects.filter(user=u).exists())
         ):
             if not Device.objects.filter(
                 user=u, pk=request.session.get("verified_device")
             ).exists():
+                if request.method == "GET" and p.startswith("/staff/alert/"):
+                    request.session["push_destination"] = p
                 return redirect("/mfa/")
+        request.transition_css = TRANSITION
         response = self.get_response(request)
         response["Content-Security-Policy"] = (
-            "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+            f"default-src 'self'; img-src 'self' data:; style-src 'self' 'sha256-{TRANSITION_HASH}'; script-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
         )
         if p.startswith("/admin/"):
             response["Content-Security-Policy"] = (
@@ -83,7 +91,7 @@ def mfa(request):
             request.session.cycle_key()
             request.session["verified_device"] = device.pk
             request.session.pop("enrol", None)
-            return redirect("/staff/")
+            return redirect(request.session.pop("push_destination", "/staff/"))
         error = "Use a fresh six-digit code."
     qr = ""
     if not device:

@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Notification settings · {{ brand_name }}{% endblock %}
+{% block content %}
+<main class="push-settings" data-key="{{ public_key }}" data-account="{{ user.pk }}">
+  <div class="push-page-head">
+    <div><p class="ey">Staff workspace</p><h1>Notification settings</h1></div>
+    <a href="/staff/{{ code }}/{{ role }}/" class="back-desk">← Back to desk</a>
+  </div>
+  <div class="push-layout">
+    <div class="push-device">
+      <section class="push-cover" aria-labelledby="device-title">
+        <div class="push-graphic" aria-hidden="true">
+          <svg viewBox="0 0 132 116" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <g transform="rotate(-12 66 58)">
+              <rect x="39" y="10" width="56" height="96" rx="11" fill="#17324e" stroke-width="2.4"/>
+              <path d="M60 17h14M61 99h12" stroke-width="2.5"/>
+              <rect x="24" y="36" width="86" height="38" rx="10" fill="#e8faf8" stroke="none"/>
+              <path d="M60 51h37m-37 8h21" stroke="#558c92" stroke-width="4"/>
+              <circle cx="41" cy="55" r="12" fill="#006855" stroke="none"/>
+              <path d="M35 59h12c-3-2-1-9-6-9s-3 7-6 9m5 3h2m-1-14v2" stroke="white" stroke-width="1.5"/>
+            </g>
+            <path d="m98 14 6-8m1 16 12-4M30 85l-9 7m6-16-11 2" stroke-width="3"/>
+          </svg>
+        </div>
+        <span id="device-state" class="device-state">This device</span>
+        <h2 id="device-title">Order alerts</h2>
+        <p>Get handoffs from your teams even when the app is closed. Customer details stay inside the staff desk.</p>
+        <div class="push-actions">
+          <button type="button" id="enable-push" hidden>Enable notifications</button>
+          <button type="button" id="test-push" hidden>Send test alert</button>
+          <button type="button" class="link" id="disable-push" hidden>Turn off</button>
+        </div>
+        <p id="device-feedback" role="status" aria-live="polite"></p>
+        <noscript>Enable JavaScript to connect this device.</noscript>
+      </section>
+      <div class="push-guide">
+        <details id="apple-help">
+          <summary>Set up iPhone or iPad</summary>
+          <ol>
+            <li>On iOS or iPadOS 16.4 or later, open this page in Safari. Tap Share, then Add to Home Screen. Keep Open as Web App on if shown.</li>
+            <li>Launch <strong>CM Operations</strong> from the new icon and sign in. Open the bell and choose Notification settings.</li>
+            <li>Tap <strong>Enable notifications</strong>, then Allow. Send a test alert to this device.</li>
+          </ol>
+        </details>
+        <details>
+          <summary>Sound &amp; Focus</summary>
+          <p>Sound uses the system notification tone. Quiet requests silence where supported. On iPhone or iPad, check Settings → Notifications → CM Operations → Sounds, Silent Mode and Focus. The test requests sound even if your teams are quiet.</p>
+        </details>
+        <details>
+          <summary>Connected devices (<span class="connected-count">{{ device_count }}</span>)</summary>
+          <p>Enabling connects this device to your teams across both sellers. Sign out to stop alerts on this device. To reconnect after signing out, enable notifications again.</p>
+          <form method="post">{% csrf_token %}<input type="hidden" name="account" value="{{ user.pk }}">
+            <button type="submit" class="link" name="disconnect" value="all">Disconnect all my devices</button>
+          </form>
+        </details>
+      </div>
+    </div>
+    <section class="push-rules" aria-labelledby="rules-title">
+      <div class="push-rules-head">
+        <div class="push-sellers" aria-label="Seller">
+          {% for store in sellers %}<a href="/staff/{{ store.pk }}/notifications/" {% if store == b %}aria-current="page"{% endif %}>{{ store }}</a>{% endfor %}
+        </div>
+        <h2 id="rules-title">{% if shared %}Department defaults{% else %}My departments{% endif %}</h2>
+        {% if can_manage %}<div class="push-tabs">
+          <a href="/staff/{{ code }}/notifications/" {% if not shared %}aria-current="page"{% endif %}>My alerts</a>
+          <a href="?scope=team" {% if shared %}aria-current="page"{% endif %}>Team defaults</a>
+        </div>{% endif %}
+        {% if shared %}<p>These settings apply to {{ brand_name }} staff who follow the team default. Each person must enable their own device.</p>
+        {% else %}<p>Choose what reaches your devices for {{ brand_name }}. Your inbox still keeps every handoff.</p>{% endif %}
+        <details><summary>What counts as an exception?</summary>
+          <p>Margin reviews, artwork changes, refunds, holds, cancellations, QC rework and service cases. Only the receiving departments get alerts.</p>
+        </details>
+      </div>
+      <form method="post" class="push-form">
+        {% csrf_token %}<input type="hidden" name="account" value="{{ user.pk }}">
+        {% for row in rows %}
+          <label class="push-row" for="team-{{ row.key }}">
+            <span class="push-team"><span class="push-icon">{% include 'department_icon.html' with department=row.key only %}</span>{{ row.name }}</span>
+            <select id="team-{{ row.key }}" name="team_{{ row.key }}">
+              {% if not shared %}<option value="inherit" {% if row.selected == 'inherit' %}selected{% endif %}>Default · {{ row.default }}</option>{% endif %}
+              {% for key,label in modes %}<option value="{{ key }}" {% if row.selected == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+          </label>
+        {% endfor %}
+        <div class="push-save">
+          <span role="status" id="save-feedback"></span>
+          <button type="submit" class="primary">{% if shared %}Save team defaults{% else %}Save my settings{% endif %}</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</main>
+{% endblock %}

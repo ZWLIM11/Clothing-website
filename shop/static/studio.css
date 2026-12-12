@@ -201,8 +201,6 @@ html { scroll-padding-top: 1.5rem; }
   .saved-controls { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-
   .site-header { view-transition-name: site-header; }
   .internal .shell > aside { view-transition-name: staff-sidebar; }
 

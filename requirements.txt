@@ -4,6 +4,10 @@ colorama==0.4.6
 click==8.5.1
 h11==0.16.0
 Django==5.2.20
+cryptography==51.0.1
+py-vapid==1.9.6
+pywebpush==2.5.0
+requests==2.34.2
 pillow==13.0.0
 psycopg==3.3.10
 psycopg-binary==3.3.10

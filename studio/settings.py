@@ -102,6 +102,7 @@ TIME_ZONE = "Asia/Kuala_Lumpur"
 USE_I18N = True
 USE_TZ = True
 STATIC_URL = "/static/"
+WHITENOISE_MIMETYPES = {".webmanifest": "application/manifest+json"}
 STATIC_ROOT = BASE_DIR / "collected"
 MEDIA_ROOT = Path(env("PRIVATE_ROOT", str(BASE_DIR / "private")))
 if env("DATABASE_FILE_STORAGE") == "1":

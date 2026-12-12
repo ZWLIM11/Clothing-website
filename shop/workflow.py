@@ -12,6 +12,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from .models import *
 from .notifications import deliver_notice
+from .push import enqueue
 
 
 def require(ok, message="This action is unavailable at the current stage."):
@@ -100,14 +101,23 @@ def event(o, u, r, a, detail="", public=False, brand=None):
     return e
 
 
-def handoff(e, targets):
-    Handoff.objects.bulk_create(
+def handoff(e, targets, action=""):
+    rows = Handoff.objects.bulk_create(
         [
-            Handoff(event=e, team=team, message=message[:240])
+            Handoff(
+                event=e, team=team, message=message[:240],
+                exception=(
+                    action in {"hold", "case", "report", "revise", "cancel", "withdraw_po", "refund"}
+                    or (action == "inspect" and team == "make")
+                    or (action == "quote" and team == "manager")
+                ),
+            )
             for team, message in targets.items()
             if team != e.role
         ]
     )
+    if rows:
+        enqueue(e, rows)
 
 
 def split(s):
@@ -665,5 +675,5 @@ def transition(pk, u, d, files):
         public = True
     o.version += 1
     o.save()
-    handoff(event(o, u, r, label, detail, public), targets)
+    handoff(event(o, u, r, label, detail, public), targets, a)
     return o

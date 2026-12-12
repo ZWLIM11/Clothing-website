@@ -3,6 +3,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <style>{{ request.transition_css }}</style>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{% block title %}{{ brand_name }}{% endblock %} · Orders</title>
   <link rel="icon" type="image/svg+xml" href="/static/operations.svg">
@@ -12,7 +13,16 @@
   <link rel="stylesheet" href="/static/interface.css">
   <link rel="stylesheet" href="/static/finish.css">
   <script defer src="/static/app.js?v=live"></script>
-  {% if nav %}<link rel="stylesheet" href="/static/departments.css?v=live">{% endif %}
+  {% if nav %}
+  <link rel="stylesheet" href="/static/departments.css?v=push">
+  <link rel="manifest" href="/static/staff.webmanifest">
+  <link rel="apple-touch-icon" href="/static/operations-192.png">
+  <meta name="theme-color" content="#10243d">
+  {% endif %}
+  {% if push_settings %}
+  <link rel="stylesheet" href="/static/push.css">
+  <script defer src="/static/push.js"></script>
+  {% endif %}
   {% if board %}<script defer src="/static/departments.js?v=live"></script>{% endif %}
   {% if nav %}<script defer src="/static/live.js"></script>{% endif %}
   {% if not nav %}<script defer src="/static/brief.js"></script>{% endif %}
@@ -27,11 +37,16 @@
     <button hidden type="button" class="menu-trigger" aria-controls="team-links" aria-expanded="false"><span aria-hidden="true"></span>Departments</button>
     <div class="menu-panel" id="team-links"><div class="team-links">
     <p class="ey">Seller</p>
+    {% if push_settings %}
+    {% for store in sellers %}<a href="/staff/{{ store.pk }}/notifications/" class="{% if store == b %}sel{% endif %}">{{ store }}</a>{% endfor %}
+    {% else %}
     {% for store in stores %}<a href="/staff/{{ store.pk }}/{{ role }}/" class="{% if store == b %}sel{% endif %}">{{ store }}</a>{% endfor %}
+    {% endif %}
     <p class="ey">Departments</p>
     <nav aria-label="Departments">
-      {% for key,label in nav %}<a href="/staff/{{ code }}/{{ key }}/" class="{% if key == role %}sel{% endif %}" {% if key == role %}aria-current="page"{% endif %}>{% include 'department_icon.html' with department=key only %}{{ label }}</a>{% endfor %}
+      {% for key,label in nav %}<a href="/staff/{{ code }}/{{ key }}/" class="{% if key == role and not push_settings %}sel{% endif %}" {% if key == role and not push_settings %}aria-current="page"{% endif %}>{% include 'department_icon.html' with department=key only %}{{ label }}</a>{% endfor %}
     </nav>
+    <a class="push-link{% if push_settings %} sel{% endif %}" href="/staff/{{ code }}/notifications/" {% if push_settings %}aria-current="page"{% endif %}>Notification settings</a>
     {% if user.is_superuser %}<a href="/admin/">System administration ↗</a>{% endif %}
     </div></div>
     </div>
@@ -52,6 +67,7 @@
             <summary aria-label="Team handoffs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-3 6-3 8h18c0-2-3-2-3-8M10 21q2 2 4 0M12 2v1"/></svg><span class="bell-count"{% if not unread %} hidden{% endif %}>{{ unread }}</span></summary>
             <div class="inbox-popover">
               <form method="post" action="/staff/{{ code }}/inbox/read/">{% csrf_token %}{% include 'inbox.html' %}</form>
+              <a class="push-link" href="/staff/{{ code }}/notifications/">Notification settings <span aria-hidden="true">→</span></a>
             </div>
           </details>
         </div>

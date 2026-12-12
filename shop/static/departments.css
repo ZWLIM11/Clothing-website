@@ -25,6 +25,9 @@
 .inbox-head .link { font-size:.8rem; color:#096462; }
 .alert-scroll { max-height:min(53vh,30rem); overflow:auto; overscroll-behavior:contain; }
 .alert-scroll p { margin:1rem; font-weight:400; }
+.internal .site-nav .inbox-popover .push-link { display:flex; min-height:46px; justify-content:space-between; align-items:center; background:#eef5fa; color:#184363; padding:.72rem 1rem; font-size:.87rem; font-weight:590; }
+.inbox-popover .push-link:hover span { transform:translateX(3px); }
+.staff-sidebar .push-link { font-size:.83rem; margin-top:.65rem; border-top:1px solid #ffffff21; }
 .alert-row { display:flex; align-items:center; border-top:1px solid #e3ebef; padding-right:.6rem; }
 .alert-row.unread { background:#eff8fa; box-shadow:inset 3px 0 #198377; }
 .alert-row a { display:grid; flex:1; gap:.16rem; padding:.8rem 1rem; font-size:.86rem; font-weight:450; }

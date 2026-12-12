@@ -1,0 +1,15 @@
+{
+  "id": "/staff/",
+  "name": "CM Operations",
+  "short_name": "CM Operations",
+  "description": "Staff workspace for CY Uniform and Memoire Gift",
+  "start_url": "/staff/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#10243d",
+  "icons": [
+    {"src": "/static/operations-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/static/operations-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
