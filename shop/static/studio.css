@@ -25,7 +25,6 @@ html { scroll-padding-top: 1.5rem; }
 .site-nav { gap: 1.25rem; }
 .site-nav > a:not(.btn) { padding-block: .55rem; }
 .site-nav .brand-switch { color: var(--quiet-ink); }
-.site-nav .quote-link { gap: .55rem; }
 .nav-count {
   display: inline-grid;
   place-items: center;
@@ -123,32 +122,24 @@ html { scroll-padding-top: 1.5rem; }
 .filter-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .filter-actions { display: flex; flex-wrap: wrap; gap: .45rem 1rem; align-items: center; margin-top: 1rem; }
 .product-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(.9rem,2vw,1.6rem); }
-.product-card {
-  display: block;
-  color: var(--ink);
-  border: 1px solid var(--subtle);
-  border-radius: .95rem;
-  background: var(--paper);
-  overflow: hidden;
-  height: 100%;
-}
-.product-card:hover { text-decoration: none; filter: none; border-color: var(--ink); }
-.product-image { overflow: hidden; background: var(--surface); }
+.product-card { color: var(--ink); }
+.product-image { overflow: hidden; background: var(--surface); border-radius: .78rem; margin: .42rem .42rem 0; }
 .product-card .product-image img {
   display: block;
   margin: 0;
   border-radius: 0;
   width: 100%;
   height: auto;
-  aspect-ratio: 1.12;
+  aspect-ratio: 1;
   object-fit: cover;
 }
 .product-card:hover img { box-shadow: none; }
-.product-card-body { padding: .95rem 1rem; }
+.product-card-body { padding: .95rem 1rem; display: flex; flex-direction: column; flex: 1; }
+.product-card-body > small { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .69rem; }
 .product-card h3 { font-size: clamp(1rem,1.45vw,1.18rem); margin: .2rem 0 .75rem; line-height: 1.25; }
 .product-card small { color: var(--quiet-ink); }
-.card-price { display: flex; justify-content: space-between; gap: .35rem; min-width: 0; font-size: .89rem; }
-.card-price > span:last-child { color: var(--quiet-ink); }
+.card-price { display: flex; align-items: center; justify-content: space-between; gap: .35rem; font-size: .89rem; margin-top: auto; }
+.card-price strong { font-size: 1.1em; }
 .empty-state { padding: clamp(1.4rem,4vw,3rem); border-radius: .9rem; background: var(--surface); }
 .pagination { justify-content: center; margin-top: 1.6rem; }
 .crumbs { font-size: .88rem; color: var(--quiet-ink); }
@@ -182,8 +173,6 @@ html { scroll-padding-top: 1.5rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0; }
 .internal { --ink: #164b86; }
 .internal .site-header { background: #fff; }
-.internal .stat { box-shadow: 0 3px 9px rgb(40 56 79 / .04); border-top: 3px solid #a6bad1; }
-.internal .stat:first-child { border-top-color: #3774b3; }
 .queue-box .catalogue-heading { align-items: baseline; }
 .queue-filters { margin-top: .6rem; padding: .85rem; border-radius: .75rem; background: #f4f7fb; }
 .queue-labels { display: grid; grid-template-columns: 1.2fr 1.4fr 1fr auto; gap: 16px; padding: .55rem 0; font-size: .77rem; color: var(--quiet-ink); font-weight: 700; border-bottom: 1px solid var(--line); }
@@ -196,7 +185,6 @@ html { scroll-padding-top: 1.5rem; }
 @media (max-width: 740px) {
   .site-header { padding-block: .8rem; row-gap: .4rem; }
   .site-nav { width: 100%; justify-content: space-between; gap: .2rem .65rem; font-size: .82rem; }
-  .site-nav .quote-link { padding-inline: .65rem; }
   .studio-hero { min-height: 0; grid-template-columns: 1fr; }
   .studio-hero > .hero-copy { padding: 2.1rem 6%; }
   .studio-hero img { aspect-ratio: 1.85; }
@@ -247,13 +235,13 @@ html { scroll-padding-top: 1.5rem; }
   ::view-transition-new(staff-sidebar) {
     animation: 280ms ease-out both studio-shell-in;
   }
-  .product-card, .category-card, .btn, button, .chip {
+  .category-card, .btn, button, .chip {
     transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out),
       box-shadow 180ms var(--ease-out), transform 180ms var(--ease-out);
   }
   .product-card img, .category-card img { transition: transform 320ms var(--ease-out); }
-  :is(.product-card,.category-card):is(:hover,:focus-visible) { transform: translateY(-3px); box-shadow: 0 8px 20px rgb(0 0 0 / .08); }
-  :is(.product-card,.category-card):hover img { transform: scale(1.045); }
+  .category-card:is(:hover,:focus-visible) { transform: translateY(-3px); box-shadow: 0 8px 20px rgb(0 0 0 / .08); }
+  .category-card:hover img { transform: scale(1.045); }
   :is(.btn,button):active { transform: translateY(1px); }
   .notice { animation: 220ms var(--ease-out) both studio-page-in; }
 }

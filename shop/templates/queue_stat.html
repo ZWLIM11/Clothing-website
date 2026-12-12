@@ -1,0 +1,9 @@
+<a href="{% querystring show=key page=None %}" class="stat depth-card stat-{{ key }}"{% if mode == key %} aria-current="true"{% endif %}>
+  <span class="card-face">
+    <span>{{ label }}</span>
+    <span class="stat-value">
+      <b>{{ total }}</b>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ icon }}"/></svg>
+    </span>
+  </span>
+</a>

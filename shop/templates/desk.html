@@ -22,15 +22,24 @@
     </div>{% endif %}
   </div>
 </section>
-{% if role == 'catalog' %}<div class="grid">{% for p in products %}<a class="tile" href="/catalog/{{ code }}/{{ p.pk }}/"><img src="{{ p.picture }}" alt=""><small>{{ p.sku }} · {{ p.active|yesno:'Published,Hidden' }}</small><h3>{{ p.name }}</h3>{{ p.price|rm }} · Edit →</a>{% endfor %}</div>
+{% if role == 'catalog' %}
+<div class="grid">{% for p in products %}
+  <a class="tile depth-card" href="/catalog/{{ code }}/{{ p.pk }}/">
+    <div class="card-face">
+      <img src="{{ p.picture }}" alt="" loading="lazy">
+      <small>{{ p.sku }} · {{ p.active|yesno:'Published,Hidden' }}</small>
+      <h3>{{ p.name }}</h3>{{ p.price|rm }} · Edit →
+    </div>
+  </a>
+{% endfor %}</div>
 {% elif role == 'audit' %}<div class="box"><h2>Seller permissions</h2>{% for g in grants %}<p>{{ g.user }} · {{ g.get_role_display }}</p>{% empty %}No department grants. System administrators have full access.{% endfor %}{% if user.is_superuser %}<p><a href="/admin/shop/grant/">Manage grants</a></p>{% endif %}</div><div class="box"><h2>Latest 100 events</h2>{% for e in audit %}<div class="line"><small>{{ e.created }} · {{ e.actor }} · {{ e.order.ref }}</small>{{ e.action }} · {{ e.detail }}</div>{% endfor %}</div>
 {% else %}
 <nav class="stats workspace-stats" aria-label="Queue views">
-  <a href="{% querystring show='mine' page=None %}" class="stat"{% if mode == 'mine' %} aria-current="true"{% endif %}>Needs this team<b>{{ mine }}</b></a>
-  <a href="{% querystring show='late' page=None %}" class="stat alert-stat"{% if mode == 'late' %} aria-current="true"{% endif %}>Overdue<b>{{ late }}</b></a>
-  <a href="{% querystring show='soon' page=None %}" class="stat"{% if mode == 'soon' %} aria-current="true"{% endif %}>Due within 7 days<b>{{ soon }}</b></a>
-  <a href="{% querystring show='open' page=None %}" class="stat"{% if mode == 'open' %} aria-current="true"{% endif %}>Open<b>{{ opened }}</b></a>
-  <a href="{% querystring show='all' page=None %}" class="stat"{% if mode == 'all' %} aria-current="true"{% endif %}>All projects<b>{{ count }}</b></a>
+  {% include "queue_stat.html" with key="mine" label="Needs this team" total=mine icon="M3 13l3-9h12l3 9v7H3zM3 13h5l1 3h6l1-3h5" %}
+  {% include "queue_stat.html" with key="late" label="Overdue" total=late icon="M12 3 2 21h20zM12 10v4m0 3v.2" %}
+  {% include "queue_stat.html" with key="soon" label="Due within 7 days" total=soon icon="M3 5h18v16H3zM3 10h18M8 3v4m8-4v4m-8 8h3" %}
+  {% include "queue_stat.html" with key="open" label="Open" total=opened icon="M3 19V5h7l2 3h8v4M3 19l3-7h16l-3 7z" %}
+  {% include "queue_stat.html" with key="all" label="All projects" total=count icon="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" %}
 </nav>
 {% if production_totals %}
 <section class="production-load" aria-labelledby="production-load-title">

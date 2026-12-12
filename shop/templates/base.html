@@ -15,8 +15,11 @@
 {% if local %}<div class="demo">Local workspace · Use test details only · Sample catalogue and terms</div>{% endif %}
 <div class="shell">
   {% if nav %}
-  <aside>
+  <aside class="staff-sidebar">
+    <div class="sidebar-content">
     <a class="logo" href="/staff/"><b>CM</b> Operations</a>
+    <button hidden type="button" class="menu-trigger" aria-controls="team-links" aria-expanded="false"><span aria-hidden="true"></span>Departments</button>
+    <div class="menu-panel" id="team-links"><div class="team-links">
     <p class="ey">Seller</p>
     {% for store in stores %}<a href="/staff/{{ store.pk }}/{{ role }}/" class="{% if store == b %}sel{% endif %}">{{ store }}</a>{% endfor %}
     <p class="ey">Departments</p>
@@ -24,11 +27,17 @@
       {% for key,label in nav %}<a href="/staff/{{ code }}/{{ key }}/" class="{% if key == role %}sel{% endif %}" {% if key == role %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
     </nav>
     {% if user.is_superuser %}<a href="/admin/">System administration ↗</a>{% endif %}
+    </div></div>
+    </div>
   </aside>
   {% endif %}
   <div class="site-frame">
     <header class="site-header">
       <a class="logo" href="/shop/{{ code }}/"><b>{% if code == 'cy' %}CY{% else %}M{% endif %}</b>{{ brand_name }}</a>
+      {% if not nav %}
+      <button hidden type="button" class="menu-trigger" aria-controls="shop-links" aria-expanded="false"><span aria-hidden="true"></span>Menu</button>
+      <div class="menu-panel" id="shop-links">
+      {% endif %}
       <nav class="site-nav" aria-label="Main navigation">
         {% if not nav %}
         <a class="brand-switch" href="/shop/{% if code == 'cy' %}mg/">Memoire Gift{% else %}cy/">CY Uniform{% endif %} <span aria-hidden="true">↗</span></a>
@@ -40,8 +49,14 @@
         {% if user.is_authenticated %}
         <form method="post" action="/logout/">{% csrf_token %}<button class="link">Sign out</button></form>
         {% else %}<a href="/login/">Sign in</a>{% endif %}
-        {% if not nav %}<a class="btn primary quote-link" href="/list/{{ code }}/">Quote list <span class="nav-count">{{ cart_count }}</span></a>{% endif %}
       </nav>
+      {% if not nav %}
+      </div>
+      <a class="btn primary quote-link" href="/list/{{ code }}/">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 6h16l1 15H3zM8 10V6a4 4 0 0 1 8 0v4"/></svg>
+        <span class="quote-caption">Quote list</span> <span class="nav-count">{{ cart_count }}</span>
+      </a>
+      {% endif %}
     </header>
     {% for m in messages %}<div class="notice {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
     {% block content %}{% endblock %}

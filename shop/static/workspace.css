@@ -131,10 +131,7 @@
 .handoff-list { display: flex; flex-wrap: wrap; gap: .39rem; margin-top: .75rem; }
 .handoff-list > * { display: inline-flex; align-items: center; min-height: 38px; gap: .4rem; padding: .3rem .65rem; border: 1px solid #acc6e560; border-radius: .45rem; color: #f2f7ff; }
 .handoff-list a:hover { background: #fff; color: #153452; }
-.internal .workspace-stats { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: .65rem; margin-bottom: 1.15rem; }
-.internal .workspace-stats .stat { display: flex; flex-direction: column; align-self: stretch; justify-content: space-between; min-height: 5.6rem; padding: clamp(.6rem, 1.2vw, 1rem); border-top: 1px solid #d4e0ed; }
-.internal .workspace-stats .stat[aria-current] { border-color: #4c83ba; box-shadow: 0 9px 21px -14px #265a90; }
-.internal .workspace-stats .alert-stat b { color: #892d24; }
+.internal .workspace-stats { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: .85rem; margin-bottom: 1.4rem; }
 .production-load {
   display: grid;
   grid-template-columns: 1.1fr repeat(3,minmax(0,1fr));
@@ -170,7 +167,9 @@
   .trade-art img { aspect-ratio: 1.7; height: auto; }
   .trade-label { bottom: .95rem; }
   .branch-grid, .brief-layout, .department-masthead { grid-template-columns: 1fr; }
-  .internal .workspace-stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .internal .workspace-stats { grid-template-columns: repeat(6,minmax(0,1fr)); gap: .65rem; }
+  .workspace-stats .stat { grid-column: span 2; }
+  .workspace-stats .stat:nth-last-child(-n+2) { grid-column: span 3; }
   .production-load { grid-template-columns: repeat(3,minmax(0,1fr)); padding: .75rem; gap: .65rem; }
   .production-load > div:first-child { grid-column: 1 / -1; }
   .load-tally { padding-left: .55rem; }
@@ -181,10 +180,10 @@
   .queue-art { flex-basis: 4rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .trade-label, .technique-card, .workspace-stats .stat, .handoff-list a {
+  .trade-label, .technique-card, .handoff-list a {
     transition: transform 190ms var(--ease-out), box-shadow 190ms var(--ease-out), background 190ms var(--ease-out);
   }
-  :is(.trade-label,.technique-card,.workspace-stats .stat):is(:hover,:focus-within) {
+  :is(.trade-label,.technique-card):is(:hover,:focus-within) {
     transform: translateY(-3px);
     box-shadow: 0 15px 31px -13px #1c36536e;
   }
@@ -195,7 +194,6 @@
   .trade-art, .trade-art img { transition: transform 320ms var(--ease-out); }
   .trade-visual:hover .trade-art { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
   .trade-visual:hover .trade-art img { transform: scale(1.065) translate(var(--ix, 0px), var(--iy, 0px)); }
-  .product-card:hover { transform: perspective(900px) translateY(-4px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
 }
 
 @media (min-width: 1051px) {

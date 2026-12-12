@@ -24,12 +24,77 @@ if (catalogueFilters) {
   });
 }
 
+// Without scripting the links stay expanded. Only collapse them on compact layouts.
+const menuTrigger = document.querySelector('.menu-trigger');
+if (menuTrigger) {
+  const panel = document.getElementById(menuTrigger.getAttribute('aria-controls'));
+  const compact = matchMedia(panel.id === 'team-links' ? '(max-width: 740px)' : '(max-width: 1080px)');
+  function setMenu(open) {
+    menuTrigger.setAttribute('aria-expanded', String(open));
+    panel.inert = compact.matches && !open;
+  }
+  function sizeMenu() {
+    menuTrigger.hidden = !compact.matches;
+    setMenu(compact.matches && panel.contains(document.activeElement));
+  }
+  sizeMenu();
+  compact.addEventListener('change', sizeMenu);
+  menuTrigger.addEventListener('click', () => setMenu(panel.inert));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && compact.matches && !panel.inert) {
+      setMenu(false);
+      menuTrigger.focus();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (!panel.inert && compact.matches && !menuTrigger.contains(event.target) && !panel.contains(event.target)) {
+      setMenu(false);
+    }
+  });
+}
+
+// Reveal once on entry. Initial content, anchor destinations and keyboard focus stay ready to use.
+const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+if ('IntersectionObserver' in window && motion.matches) {
+  const offscreen = new WeakSet();
+  const observer = new IntersectionObserver(entries => {
+    let step = 0;
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) {
+        offscreen.add(target);
+        continue;
+      }
+      observer.unobserve(target);
+      if (offscreen.has(target) && !target.matches(':focus-within, :target')) {
+        target.style.setProperty('--entry-delay', Math.min(3, step++) * 45 + 'ms');
+        target.classList.add('enter-view');
+      }
+    }
+  });
+  document.querySelectorAll([
+    '.uniform-paths-heading', '.range-browser', '.uniform-bespoke', '.category-card',
+    '.catalogue-section > .catalogue-heading', '.depth-card', '.steps > div',
+    '.technique-card', '.branch-card', '.project-item', '.quote-item', '.production-load',
+    '.queue-box .job', '.order-columns > div > .box', '.brief-checklist'
+  ].join(',')).forEach(item => observer.observe(item));
+  function finishEntry(event) {
+    const item = event.target.closest('.enter-view');
+    if (!item || (event.type !== 'focusin' && event.animationName !== 'enter-view')) return;
+    item.classList.remove('enter-view');
+    item.style.removeProperty('--entry-delay');
+  }
+  document.addEventListener('animationend', finishEntry);
+  document.addEventListener('animationcancel', finishEntry);
+  document.addEventListener('focusin', finishEntry);
+  motion.addEventListener('change', () => observer.disconnect(), { once: true });
+}
+
 const depthMotion = window.matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)');
 const depthSurfaces = document.querySelectorAll(
-  '[data-depth], .product-card, :is(button, .btn):not(.link, :disabled)'
+  '[data-depth], .depth-card, :is(button, .btn):not(.link, :disabled)'
 );
 for (const surface of depthSurfaces) {
-  if (surface.matches('button, .btn')) {
+  if (surface.matches('button, .btn, .depth-card')) {
     surface.addEventListener('pointerdown', (event) => {
       if (event.pointerType !== 'mouse') surface.dataset.pressing = '';
     });
@@ -53,8 +118,10 @@ for (const surface of depthSurfaces) {
       surface.style.setProperty('--my', (y * 100) + '%');
     });
   }, { passive: true });
-  surface.addEventListener('pointerleave', () => {
+  function clearDepth() {
     cancelAnimationFrame(frame);
     for (const key of ['--rx', '--ry', '--ix', '--iy', '--mx', '--my']) surface.style.removeProperty(key);
-  });
+  }
+  surface.addEventListener('pointerleave', clearDepth);
+  surface.addEventListener('pointercancel', clearDepth);
 }
