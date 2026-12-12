@@ -3,8 +3,7 @@
 {% block title %}Saved products · {{ brand_name }}{% endblock %}
 {% block content %}
 <main class="studio-main shortlist-page">
-  <p class="ey">{{ brand_name }}</p>
-  <div class="catalogue-heading"><h1>Saved products</h1><a class="btn" href="/shop/{{ code }}/#collection">Back to catalogue</a></div>
+  <header class="page-banner"><div><p class="ey">{{ brand_name }}</p><h1>Saved products</h1><p>Keep a shortlist and compare the details before requesting a quote.</p></div><a class="btn" href="/shop/{{ code }}/#collection">Back to catalogue <span aria-hidden="true">↗</span></a></header>
   {% if products %}
   <p>Pick two to four products to compare their price, minimum quantity and branding options.</p>
   {% if compare_error %}<p class="notice error" role="alert">Select two to four saved products.</p>{% endif %}
@@ -40,7 +39,7 @@
   </section>
   {% endif %}
   {% else %}
-  <div class="empty-state"><h2>Your shortlist is empty</h2><p>Open a product and select Save to shortlist to keep it here.</p><a class="btn primary" href="/shop/{{ code }}/#collection">Browse products →</a></div>
+  <div class="empty-state editorial-empty"><h2>Your shortlist is empty</h2><p>Open a product and select Save to shortlist to keep it here.</p><a class="btn primary" href="/shop/{{ code }}/#collection">Browse products →</a></div>
   {% endif %}
 </main>
 {% endblock %}

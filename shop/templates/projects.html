@@ -1,1 +1,24 @@
-{% extends 'base.html' %}{% block content %}<main><p class="ey">Buyer portal</p><h1>My projects</h1>{% for o in orders %}<div class="box spread"><div><small>Project {{ o.project|stringformat:"s"|slice:":8" }} / {{ o.brand }} / {{ o.ref }}</small><h3>{{ o.company }}</h3><p>Requested {{ o.deadline }}</p></div><span class="tag">{{ o.status }}</span><a class="btn primary" href="/order/{{ o.pk }}/?role=buyer">View project →</a></div>{% empty %}<p>Your submitted requests will appear here.</p><a href="/shop/{{ code }}/">Browse products →</a>{% endfor %}</main>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}My projects{% endblock %}
+{% block content %}
+<main class="studio-main project-library">
+  <header class="page-banner" data-depth>
+    <div><p class="ey">Buyer portal</p><h1>My projects</h1><p>Review quotes and artwork, and follow each order to delivery.</p></div>
+    <a class="btn" href="/brief/{{ code }}/">Plan a project <span aria-hidden="true">→</span></a>
+  </header>
+  {% if orders %}
+  <div class="project-grid">
+    {% for o in orders %}
+    <article class="project-item">
+      <div class="project-item-top"><span class="project-brand">{{ o.brand }}</span><span class="tag">{{ o.status }}</span></div>
+      <h2>{{ o.company }}</h2>
+      <p>{{ o.ref }} · Requested {{ o.deadline }}</p>
+      <a class="btn primary" href="/order/{{ o.pk }}/?role=buyer" aria-label="View project {{ o.ref }}">View project <span aria-hidden="true">→</span></a>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <section class="empty-state editorial-empty"><h2>No projects yet</h2><p>Your submitted requests will appear here.</p><a class="btn primary" href="/shop/{{ code }}/#collection">Browse products <span aria-hidden="true">→</span></a></section>
+  {% endif %}
+</main>
+{% endblock %}

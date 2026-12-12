@@ -8,7 +8,7 @@
       <p class="ey">{{ brand_name }}</p>
       <h1>{% if code == 'cy' %}Plan your uniform order{% else %}Plan your gift order{% endif %}</h1>
       <p>Gather the details for a quote. Save the brief to this browser’s quote list or download a copy to discuss with your team.</p>
-      <div class="brief-checklist">
+      <div class="brief-checklist"><img class="brief-material" src="/static/{% if code == 'cy' %}tailoring-bench.webp{% else %}mg.jpg{% endif %}" alt="" loading="lazy">
         <h2>Before you request a quote</h2>
         {% if code == 'cy' %}
         <ul><li>Decide which teams need uniforms and estimate sizes per team.</li><li>Prepare your logo and note the placement or garment colours.</li><li>Confirm the delivery date and where the order will go.</li></ul>

@@ -67,22 +67,16 @@
 .detail-section { margin-block: clamp(2rem, 5.8vw, 4.9rem); }
 .detail-section h2 { margin-block: 0 .7rem; font-size: clamp(1.8rem, 3.2vw, 2.8rem); }
 .detail-section > p:first-of-type, .sample-disclosure { color: var(--quiet-ink); }
-.section-lead { margin-bottom: 1.15rem; }
-.section-lead p { color: var(--quiet-ink); margin-bottom: .4rem; }
-.starting-grid, .branch-grid, .techniques-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+.branch-grid, .techniques-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
 .techniques-grid { grid-template-columns: repeat(4,minmax(0,1fr)); margin-top: 1.15rem; }
-.starting-card, .branch-card, .technique-card, .brief-checklist {
+.branch-card, .technique-card, .brief-checklist {
   padding: clamp(1rem,2.1vw,1.75rem);
   background: linear-gradient(145deg,#fff,var(--surface));
   border: 1px solid var(--subtle);
   border-radius: 1rem;
   box-shadow: 0 12px 26px -19px #263f5d59;
 }
-.starting-card h3, .branch-card h3, .technique-card h3 { margin-top: 0; }
-.custom-card { background: #e9eef3; }
-.custom-card a { margin-right: .7rem; margin-top: .45rem; }
-.ready-ranges { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); list-style: none; gap: .45rem; padding: 0; }
-.ready-ranges a { display: block; padding: .65rem .7rem; background: #fff; border: 1px solid #dbe1e7; border-radius: .55rem; min-height: 44px; text-underline-offset: .24em; }
+.branch-card h3, .technique-card h3 { margin-top: 0; }
 .technique-card { display: flex; flex-direction: column; }
 .technique-card p { flex: 1; }
 .branch-card address { font: inherit; }
@@ -175,22 +169,22 @@
   .trade-art { min-height: 0; }
   .trade-art img { aspect-ratio: 1.7; height: auto; }
   .trade-label { bottom: .95rem; }
-  .starting-grid, .branch-grid, .brief-layout, .department-masthead { grid-template-columns: 1fr; }
+  .branch-grid, .brief-layout, .department-masthead { grid-template-columns: 1fr; }
   .internal .workspace-stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .production-load { grid-template-columns: repeat(3,minmax(0,1fr)); padding: .75rem; gap: .65rem; }
   .production-load > div:first-child { grid-column: 1 / -1; }
   .load-tally { padding-left: .55rem; }
 }
 @media (max-width: 375px) {
-  .techniques-grid, .ready-ranges { grid-template-columns: 1fr; }
+  .techniques-grid { grid-template-columns: 1fr; }
   .queue-empty { align-items: start; }
   .queue-art { flex-basis: 4rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .trade-label, .starting-card, .technique-card, .workspace-stats .stat, .handoff-list a {
+  .trade-label, .technique-card, .workspace-stats .stat, .handoff-list a {
     transition: transform 190ms var(--ease-out), box-shadow 190ms var(--ease-out), background 190ms var(--ease-out);
   }
-  :is(.trade-label,.starting-card,.technique-card,.workspace-stats .stat):is(:hover,:focus-within) {
+  :is(.trade-label,.technique-card,.workspace-stats .stat):is(:hover,:focus-within) {
     transform: translateY(-3px);
     box-shadow: 0 15px 31px -13px #1c36536e;
   }

@@ -9,7 +9,7 @@
   </nav>
   <div class="two product-layout">
     <div>
-      <img class="product" src="{{ p.picture }}" alt="{{ p.name }}" fetchpriority="high">
+      <figure class="product-stage" data-depth><img class="product" src="{{ p.picture }}" alt="{{ p.name }}" fetchpriority="high"></figure>
       {% if collections %}<div class="collection-links" aria-label="Use cases">{% for c in collections %}<a class="chip" href="/shop/{{ code }}/?collection={{ c|urlencode }}#collection">{{ c }}</a>{% endfor %}</div>{% endif %}
     </div>
     <div class="configuration">

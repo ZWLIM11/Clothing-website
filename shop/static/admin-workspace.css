@@ -1,0 +1,9 @@
+#header {
+  background: linear-gradient(125deg,#1c4a6b,#122b45);
+  box-shadow: 0 6px 15px #1029404d;
+}
+#site-name a { color: #fff; font-weight: 700; letter-spacing: -.03em; }
+#site-name span { margin-inline-start: .55rem; color: #f5d4a9; font-size: .65em; white-space: normal; }
+#content .module, #content-main .app-shop { border-radius: .55rem; overflow: hidden; }
+#content :is(input[type=submit],button,.button) { border-radius: .5rem; }
+#content :is(input[type=submit],button,.button):focus-visible { outline: 3px solid #76a9e2; outline-offset: 3px; }

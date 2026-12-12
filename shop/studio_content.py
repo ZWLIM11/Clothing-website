@@ -1,10 +1,30 @@
 """Public CY Uniform references and workflow guidance for the pilot."""
 
 CY_RANGES = (
-    ("Collared T-shirts", "https://cyuniform.com.my/product-category/collar-t-shirt/"),
-    ("F1 uniforms", "https://cyuniform.com.my/product-category/f1-uniform/"),
-    ("Round-neck T-shirts", "https://cyuniform.com.my/product-category/round-neck-t-shirt/"),
-    ("Thumb® workwear", "https://cyuniform.com.my/product-category/thumb/"),
+    {
+        "key": "polo", "name": "Collared T-shirts", "image": "item1.jpg",
+        "use": "Everyday teamwear", "alt": "Illustration of a dark green polo shirt",
+        "description": "Polos for retail, service and event teams.",
+        "url": "https://cyuniform.com.my/product-category/collar-t-shirt/",
+    },
+    {
+        "key": "f1", "name": "F1 uniforms", "image": "item0.jpg",
+        "use": "Corporate teams", "alt": "Illustration of a navy contrast work shirt",
+        "description": "Structured work shirts for a coordinated team look.",
+        "url": "https://cyuniform.com.my/product-category/f1-uniform/",
+    },
+    {
+        "key": "crew", "name": "Round-neck T-shirts", "image": "crew-shirt.webp",
+        "use": "Events and campaigns", "alt": "Illustration of an ivory crew-neck T-shirt",
+        "description": "Crew-neck T-shirts for event crews and group orders.",
+        "url": "https://cyuniform.com.my/product-category/round-neck-t-shirt/",
+    },
+    {
+        "key": "workwear", "name": "Thumb® workwear", "image": "item3.jpg",
+        "use": "Workplace uniforms", "alt": "Illustration of a charcoal work jacket",
+        "description": "Browse CY Uniform’s published Thumb® apparel range.",
+        "url": "https://cyuniform.com.my/product-category/thumb/",
+    },
 )
 
 CY_BRANCHES = (

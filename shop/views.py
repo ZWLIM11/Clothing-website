@@ -425,7 +425,7 @@ def reorder(req, pk):
 
 @login_required
 def projects(req):
-    orders = Order.objects.filter(buyer=req.user).order_by("-created")
+    orders = Order.objects.filter(buyer=req.user).with_workflow().order_by("-created")
     return render(req, "projects.html", dict(orders=orders))
 
 
@@ -465,7 +465,20 @@ def order(req, pk):
         if role != "buyer"
         else {"role": "buyer", "b": o.brand}
     )
-    lines = list(o.lines.select_related("product").order_by("pk"))
+    lines = list(
+        o.lines.select_related("product").prefetch_related("shipments").order_by("pk")
+    )
+    milestones = (
+        ("Quotation", o.accepted),
+        ("Approvals & planning", o.released),
+        ("Production & QC", o.released and all(line.shipped == line.qty for line in lines)),
+        ("Dispatch & delivery", o.closed),
+    )
+    current = next((index for index, (_, done) in enumerate(milestones) if not done), len(milestones))
+    workflow_steps = [
+        (label, "done" if done else "current" if index == current else "upcoming")
+        for index, (label, done) in enumerate(milestones)
+    ]
     events = o.events.order_by("-pk")
     if role not in ["manager", "audit"]:
         events = (
@@ -489,6 +502,7 @@ def order(req, pk):
             o=o,
             lines=lines,
             events=events[:80],
+            workflow_steps=workflow_steps,
             reps=reps,
             quote=(
                 None

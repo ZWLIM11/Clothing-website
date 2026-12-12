@@ -1,1 +1,16 @@
-{% extends 'base.html' %}{% block content %}<main class="narrow"><h1>Product editor</h1><p>{{ p.sku }} · Separate options with commas. Price is in sen. Enable direct ordering only for all-inclusive plain products.</p><form class="box" method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="primary">Save listing</button></form></main>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Product editor · {{ brand_name }}{% endblock %}
+{% block content %}
+<main class="studio-main editor-page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/staff/{{ code }}/catalog/">Catalogue workspace</a><span aria-hidden="true">/</span> Product editor</nav>
+  <header class="page-banner"><div><p class="ey">{{ brand_name }}</p><h1>{% if p.pk %}Edit {{ p.name }}{% else %}Add a product{% endif %}</h1>{% if p.sku %}<p>{{ p.sku }}</p>{% endif %}</div></header>
+  <div class="editor-layout">
+    <aside class="editor-guide box">
+      <h2>Listing checklist</h2>
+      {% if p.pk %}<img src="{{ p.picture }}" alt="Current listing image" loading="lazy">{% endif %}
+      <ul><li>Separate sizes, finishes and other options with commas.</li><li>Enter prices in sen. RM48 is 4800.</li><li>Use direct ordering for all-inclusive plain products.</li></ul>
+    </aside>
+    <form class="box editor-form" method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="primary">Save listing <span aria-hidden="true">→</span></button></form>
+  </div>
+</main>
+{% endblock %}

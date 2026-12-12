@@ -49,7 +49,7 @@
   </section>
   {% endif %}
 
-  <section id="collection" class="catalogue-section" aria-labelledby="collection-title">
+  <section id="collection" class="catalogue-section{% if filtered %} catalogue-filtered{% endif %}" aria-labelledby="collection-title">
     <div class="catalogue-heading">
       <div>
         <p class="ey">{{ brand_name }} pilot catalogue</p>
