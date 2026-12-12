@@ -1,0 +1,16 @@
+<svg class="department-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" width="20" height="20" aria-hidden="true">
+{% if department == "sales" %}<path d="M4 4h11l4 4v5M4 4v16h9M14 4v5h5M8 9h2M8 13h5M15 21l6-6m-5 0h5v5"/>
+{% elif department == "art" %}<path d="M3 21l2-11 9-5 5 5-5 9zM3 21l6-6m4-11 3-2 6 6-2 3"/><circle cx="11" cy="13" r="2"/>
+{% elif department == "finance" %}<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M4 6l13-3v3m4 5h-6v4h6m-3-2h.1"/>
+{% elif department == "buy" %}<path d="M2 3h3l3 13h11l3-9H6m5 4h6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>
+{% elif department == "stock" %}<path d="M3 21V8l9-5 9 5v13H3zm4 0V10h10v11M7 14h10M7 17.5h10"/>
+{% elif department == "plan" %}<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/>
+{% elif department == "make" %}<path d="M3 21V4h4l1 9 6-4v4l7-4v12H3zm5-4h1m3 0h1m3 0h1"/>
+{% elif department == "qc" %}<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10l2 2 4-4"/>
+{% elif department == "ship" %}<path d="M3 17H2V5h13v12H8m7-9h4l3 5v4h-1m-4 0h-2"/><circle cx="6" cy="17" r="2.5"/><circle cx="19" cy="17" r="2.5"/>
+{% elif department == "care" %}<path d="M3 14v-3a9 9 0 0 1 18 0v4q0 6-8 6m-2 0h2M3 11h4v6H5a2 2 0 0 1-2-2zm18 0h-4v6h3"/>
+{% elif department == "manager" %}<path d="M4 3v17h17M8 15v-3m5 3V9m5 6V5"/>
+{% elif department == "catalog" %}<path d="M3 4h7v6H3zm11 0h7v6h-7zM3 14h7v6H3zm11 0h7v6h-7z"/>
+{% elif department == "audit" %}<path d="M12 2 3 6v4q0 8 9 12 9-4 9-12V6zM8 12l3 3 5-6"/>
+{% endif %}
+</svg>

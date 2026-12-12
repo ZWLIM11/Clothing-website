@@ -1,0 +1,111 @@
+<div class="desk-heading">
+  <div class="desk-ident">
+    <span class="desk-emblem">{% include 'department_icon.html' with department=role only %}</span>
+    <div>
+      <p class="ey">{{ b }} · {{ desk_date|date:"D, j M Y" }}</p>
+      <h1 id="department-name">{{ title }}</h1>
+    </div>
+  </div>
+  <div class="desk-tools">
+    {% if role == 'sales' %}<a class="btn primary" href="/shop/{{ code }}/#collection">Build an enquiry <span aria-hidden="true">＋</span></a>
+    {% elif role == 'catalog' %}<a class="btn primary" href="/catalog/{{ code }}/0/">Add product <span aria-hidden="true">＋</span></a>
+    {% elif role == 'manager' or role == 'finance' %}<a class="btn" href="/export/{{ code }}/">Export seller orders <span aria-hidden="true">↓</span></a>
+    {% elif role == 'stock' %}<a class="btn" href="#stock-list">Stock levels <span aria-hidden="true">↓</span></a>
+    {% elif role == 'audit' %}<a class="btn" href="#permissions">Seller permissions <span aria-hidden="true">↓</span></a>
+    {% else %}<a class="btn" href="#queue-views">Project queue <span aria-hidden="true">↓</span></a>{% endif %}
+  </div>
+</div>
+{% if query or stage or source %}
+<div class="scope-banner">Filtered by {% if query %}“{{ query }}” {% endif %}{{ stage }} {{ source }} <a href="?">Reset filters</a></div>
+{% endif %}
+<div class="board-layout" data-board>
+  <section class="chart-card chart-{{ board.kind }}" aria-labelledby="chart-name" data-depth>
+    <div class="chart-heading">
+      <div><h2 id="chart-name">{{ board.title }}</h2><p>{{ board.scope }}</p></div>
+      <span class="board-total">{{ board.headline }}</span>
+    </div>
+    <div class="chart-content">
+      {% if board.kind == "ring" %}
+      <div class="ring-figure">
+        <svg class="ring-plot" viewBox="0 0 120 120" fill="none" stroke-width="12" aria-hidden="true">
+          <circle cx="60" cy="60" r="49" stroke="#ffffff24"/>
+          {% for seg in board.segments.values %}{% if seg.value %}
+          <circle class="tone-{{ seg.color }} ring-part" data-slice="{{ seg.key }}" cx="60" cy="60" r="49" pathLength="100"
+                  stroke-dasharray="{{ seg.share }} 100" stroke-dashoffset="{{ seg.offset }}" transform="rotate(-90 60 60)"/>
+          {% endif %}{% endfor %}
+        </svg>
+        <span class="ring-label">
+          <strong>{% if board.total %}{{ board.rate }}%{% else %}—{% endif %}</strong>
+          <span>{{ board.ratio.0 }}</span>
+        </span>
+      </div>
+      {% elif board.kind == "strip" %}
+      <div class="segment-strip">
+        <svg width="100%" height="20" aria-hidden="true">
+          {% for seg in board.segments.values %}<rect class="tone-{{ seg.color }}" data-slice="{{ seg.key }}" x="{{ seg.start }}%" width="{{ seg.share }}%" height="100%"/>{% endfor %}
+        </svg>
+      </div>
+      {% endif %}
+      <div class="segment-list" aria-label="Select a chart category">
+        {% for seg in board.segments.values %}
+        <a href="{% querystring focus=seg.key page=None show=None %}#worklist" class="segment tone-{{ seg.color }}" data-segment="{{ seg.key }}"
+           aria-controls="preview-{{ seg.key }}" title="{{ seg.label }} · {{ seg.display }}{% if board.total %} · {{ seg.percent|floatformat:'-1' }}%{% endif %}" {% if board.focus == seg.key %}aria-current="true"{% endif %}>
+          {% if board.kind == "columns" or board.kind == "calendar" %}
+          <strong>{{ seg.display }}</strong>
+          <svg class="column" width="100%" height="90" aria-hidden="true"><rect width="100%" y="0" height="{{ seg.scale }}%" rx="4"/></svg>
+          <span>{{ seg.label }}</span>
+          {% if board.kind == "calendar" %}<small>{{ seg.key|slice:"8:" }}</small>{% endif %}
+          {% else %}
+          <span>{{ seg.label }}</span>
+          {% if board.kind == "bars" %}<svg class="band" width="100%" height="9" aria-hidden="true"><rect width="{{ seg.share }}%" height="9" rx="4.5"/></svg>{% endif %}
+          <strong>{{ seg.display }}</strong>
+          {% if board.kind == "strip" %}<small>{% if board.total %}{{ seg.percent|floatformat:'-1' }}%{% else %}—{% endif %}</small>{% endif %}
+          {% endif %}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="chart-foot">
+      {% for note in board.notes %}<span>{{ note }}</span>{% empty %}
+      <span>Select a {% if board.kind == 'ring' %}segment{% elif board.kind == 'strip' %}status{% else %}bar{% endif %} to see matching work</span>
+      {% endfor %}
+      <a href="{% querystring focus=None page=None show=None %}#worklist" data-segment="" aria-controls="preview-all">Reset</a>
+    </div>
+  </section>
+
+  <section class="priority-card" aria-label="{{ board.highlights }}" aria-live="polite" aria-atomic="true">
+    {% for group in board.panels %}
+    <div class="priority-panel" id="preview-{{ group.key|default:'all' }}" data-preview="{{ group.key }}" {% if group.key != board.focus %}hidden{% endif %}>
+      <div class="priority-heading">
+        <h2>{{ group.label }}</h2>
+        {% if group.key %}
+        <a href="{% querystring focus=group.key page=None show=None %}#worklist">View {{ group.count }} {% if role == "audit" %}event{% elif role == "catalog" %}product{% else %}project{% endif %}{{ group.count|pluralize }} ↓</a>
+        {% else %}<a href="{% querystring focus=None page=None show=None %}#worklist">View all ↓</a>{% endif %}
+      </div>
+      <div class="priority-list">
+        {% for item in group.items %}
+        <a class="priority-item" href="{{ item.url }}">
+          {% if item.image %}<img width="42" height="42" src="{{ item.image }}" loading="lazy" alt="">{% endif %}
+          <span class="priority-copy"><strong>{{ item.title }}</strong><small>{{ item.detail }}</small></span>
+          <span class="priority-tag">{{ item.badge }}</span><span aria-hidden="true">↗</span>
+        </a>
+        {% empty %}
+        <div class="priority-empty">
+          {% include 'department_icon.html' with department=role only %}
+          <p>{% if group.key %}No matching records in this category.{% else %}{{ board.empty }}{% endif %}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+    <div class="desk-guide">
+      <p>{{ department_instructions }}</p>
+      {% if handoffs %}<div class="next-links">
+        <span>Next teams</span>
+        {% for key,name,linked in handoffs %}
+          {% if linked %}<a href="/staff/{{ code }}/{{ key }}/">{{ name }} →</a>{% else %}<span>{{ name }}</span>{% endif %}
+        {% endfor %}
+      </div>{% endif %}
+    </div>
+  </section>
+</div>

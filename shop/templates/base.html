@@ -5,11 +5,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{% block title %}{{ brand_name }}{% endblock %} · Orders</title>
+  <link rel="icon" type="image/svg+xml" href="/static/operations.svg">
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/static/studio.css">
   <link rel="stylesheet" href="/static/workspace.css">
   <link rel="stylesheet" href="/static/interface.css">
   <script defer src="/static/app.js"></script>
+  {% if nav %}<link rel="stylesheet" href="/static/departments.css">{% endif %}
+  {% if board %}<script defer src="/static/departments.js"></script>{% endif %}
 </head>
 <body class="{{ code }} {% if nav %}internal{% endif %}">
 {% if local %}<div class="demo">Local workspace · Use test details only · Sample catalogue and terms</div>{% endif %}
@@ -24,7 +27,7 @@
     {% for store in stores %}<a href="/staff/{{ store.pk }}/{{ role }}/" class="{% if store == b %}sel{% endif %}">{{ store }}</a>{% endfor %}
     <p class="ey">Departments</p>
     <nav aria-label="Departments">
-      {% for key,label in nav %}<a href="/staff/{{ code }}/{{ key }}/" class="{% if key == role %}sel{% endif %}" {% if key == role %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+      {% for key,label in nav %}<a href="/staff/{{ code }}/{{ key }}/" class="{% if key == role %}sel{% endif %}" {% if key == role %}aria-current="page"{% endif %}>{% include 'department_icon.html' with department=key only %}{{ label }}</a>{% endfor %}
     </nav>
     {% if user.is_superuser %}<a href="/admin/">System administration ↗</a>{% endif %}
     </div></div>

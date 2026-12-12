@@ -15,6 +15,9 @@ function refresh(){
 }
 document.addEventListener('input',refresh);refresh();
 
+const followup = document.querySelector('details#followup');
+if (followup && location.hash === '#followup') followup.open = true;
+
 const catalogueFilters = document.querySelector('[data-mobile-filters]');
 if (catalogueFilters) {
   const narrowScreen = window.matchMedia('(max-width: 740px)');

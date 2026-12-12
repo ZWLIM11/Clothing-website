@@ -17,6 +17,7 @@ from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render, redirect
 from django.views.decorators.http import require_POST
 from .workflow import *
+from . import dashboard
 from .forms import ProductForm, ProjectBriefForm
 from .documents import pdf
 from .catalogue import CATALOGUE_SORTS, quantity_or_none
@@ -599,8 +600,38 @@ def desk(req, code=None, role=None):
     if role not in roles(req.user, b):
         raise PermissionDenied
     ctx = navigation(req, b, role)
-    qs = Order.objects.filter(brand=b).with_workflow().order_by("deadline", "-created")
     today = timezone.localdate()
+    description, instructions, handoff = DEPARTMENT_GUIDANCE[role]
+    visible_roles = roles(req.user, b)
+    ctx.update(
+        department_description=description,
+        department_instructions=instructions,
+        handoffs=[(key, ROLES[key], key in visible_roles) for key in handoff],
+        desk_date=today,
+        can_check_planning="plan" in visible_roles,
+    )
+    focus = req.GET.get("focus", "")
+    if role == "catalog":
+        products = list(Product.objects.filter(brand=b).order_by("-active", "name"))
+        board = dashboard.catalogue(products).finish(focus)
+        ctx.update(board=board, products=[p for p in products if board.matches(p)])
+        return render(req, "desk.html", ctx)
+    if role == "audit":
+        events = list(Event.objects.filter(brand=b).select_related("actor", "order").order_by("-pk")[:100])
+        board = dashboard.audit(events, today).finish(focus)
+        ctx.update(
+            board=board,
+            grants=Grant.objects.filter(brand=b).select_related("user").order_by("role","user__username"),
+            audit=[e for e in events if board.matches(e)],
+        )
+        return render(req, "desk.html", ctx)
+
+    qs = Order.objects.filter(brand=b).with_workflow().order_by("deadline", "-created")
+    if role in ("stock", "buy"):
+        qs = qs.prefetch_related("purchases__stock")
+        ctx["stocks"] = list(Stock.objects.filter(brand=b).order_by("sku"))
+    elif role == "care":
+        qs = qs.prefetch_related("purchases")
     week_end = today + timedelta(days=7)
     query = req.GET.get("q", "").strip()[:120]
     rows = []
@@ -629,7 +660,7 @@ def desk(req, code=None, role=None):
     if mode not in {"all", "mine", "late", "soon", "open"}:
         mode = "all"
     search = query.lower()
-    shown = [
+    scoped = [
         x
         for x in rows
         if (
@@ -638,7 +669,11 @@ def desk(req, code=None, role=None):
         )
         and (not stage or x["status"] == stage)
         and (not source or x["o"].source == source)
-        and (
+    ]
+    board = dashboard.order_board(role, scoped, today, ctx.get("stocks")).finish(focus)
+    matching = [x for x in scoped if board.matches(x["o"])]
+    shown = [
+        x for x in matching if (
             mode == "all"
             or (mode == "mine" and x["mine"])
             or (mode == "late" and x["late"])
@@ -647,9 +682,8 @@ def desk(req, code=None, role=None):
         )
     ]
     shown.sort(key=lambda x: (not x["mine"], x["due"]))
-    description, instructions, handoff = DEPARTMENT_GUIDANCE[role]
-    visible_roles = roles(req.user, b)
     ctx.update(
+        board=board,
         rows=Paginator(shown, 25).get_page(req.GET.get("page")),
         query=query,
         mode=mode,
@@ -658,15 +692,11 @@ def desk(req, code=None, role=None):
         sources=sources,
         source=source,
         visible_count=len(shown),
-        count=len(rows),
-        mine=sum(x["mine"] for x in rows),
-        late=sum(x["late"] for x in rows),
-        opened=sum(x["active"] for x in rows),
-        soon=sum(x["near"] for x in rows),
-        department_description=description,
-        department_instructions=instructions,
-        handoffs=[(key, ROLES[key], key in visible_roles) for key in handoff],
-        can_check_planning="plan" in visible_roles,
+        count=len(matching),
+        mine=sum(x["mine"] for x in matching),
+        late=sum(x["late"] for x in matching),
+        opened=sum(x["active"] for x in matching),
+        soon=sum(x["near"] for x in matching),
     )
     if role == "make":
         released_lines = [
@@ -681,7 +711,7 @@ def desk(req, code=None, role=None):
             ("Units awaiting inspection", sum(line.pending for line in released_lines)),
         )
     if role in ["manager", "finance"]:
-        confirmed = [x["o"] for x in rows if x["o"].accepted and not x["o"].cancelled]
+        confirmed = [x["o"] for x in scoped if x["o"].accepted and not x["o"].cancelled]
         ctx.update(
             value=sum(o.total for o in confirmed),
             balance=sum(o.balance for o in confirmed),
@@ -711,17 +741,6 @@ def desk(req, code=None, role=None):
                     rework=sum(l.failed for x in orders for l in x.lines.all()),
                 )
             )
-    if role == "catalog":
-        ctx["products"] = Product.objects.filter(brand=b)
-    if role == "stock":
-        ctx["stocks"] = Stock.objects.filter(brand=b).order_by("sku")
-    if role == "audit":
-        ctx.update(
-            grants=Grant.objects.filter(brand=b).select_related("user"),
-            audit=Event.objects.filter(brand=b)
-            .select_related("actor", "order")
-            .order_by("-pk")[:100],
-        )
     if role == "sales":
         ctx["accounts"] = (
             qs.values("company", "buyer__email")
