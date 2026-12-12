@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load ui %}{% block content %}
+<main class="studio-main lookbook">
+<a href="/shop/{{ code }}/">← {{ brand_name }}</a>
+<div class="section-lead"><div><p class="ey">{{ brand_name }} / {% tr "Full lookbook" %}</p><h1>{% tr "Product finder" %}</h1></div>
+<button type="button" data-print>{% tr "Print or save PDF" %} ↓</button></div>
+<form class="find-controls">
+<label>{% tr "Use case" %}<select name="use"><option value="">{% tr "All uses" %}</option>{% for c in uses %}<option value="{{ c }}" {% if use == c %}selected{% endif %}>{% tr c %}</option>{% endfor %}</select></label>
+<label>{% tr "Branding finish" %}<select name="finish"><option value="">{% tr "All finishes" %}</option>{% for f in finishes %}<option value="{{ f }}" {% if finish == f %}selected{% endif %}>{% tr f %}</option>{% endfor %}</select></label>
+<label>{% tr "Quantity" %}<input name="qty" type="number" min="1" max="100000" value="{{ qty|default:'' }}"></label>
+<label>{% tr "Max RM each" %}<input name="budget" type="number" min="1" max="9999999" value="{{ budget|default:'' }}"></label>
+<button class="primary">{% tr "Show matches" %} →</button>
+</form>
+<p>{{ matches|length }} {% tr "Products" %} · {% tr "Sample prices exclude branding, delivery and tax." %} <a href="?">{% tr "Clear filters" %}</a></p>
+<div class="book-grid">{% for p,n,unit,total in matches %}
+<article><img src="{{ p.picture }}" alt="{% tr p.name %}"><div><p class="ey">{{ p.sku }} / {% tr p.category %}</p>
+<h2>{% tr p.name %}</h2><p>{% tr p.description %}</p><p>{% tr_list p.finishes %}</p>
+<strong>{{ n }} × {{ unit|rm }} · {{ total|rm }}</strong>
+<a class="btn" href="/product/{{ p.pk }}/?qty={{ n }}{% if finish %}&amp;finish={{ finish|urlencode }}{% endif %}">{% tr "Customise" %} →</a></div></article>
+{% empty %}<p>{% tr "Try a different finish, use case or budget." %}</p>{% endfor %}</div>
+</main>{% endblock %}

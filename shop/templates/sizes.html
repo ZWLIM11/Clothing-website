@@ -1,0 +1,34 @@
+{% extends 'base.html' %}{% load ui %}
+{% block title %}{% tr "Team sizes" %}{% endblock %}
+{% block content %}<main class="studio-main fitting">
+<section class="fit-aside"><img src="{{ p.picture }}" alt="{% tr p.name %}">
+<p class="ey">{{ p.sku }} · {{ c.expires|date:"d M Y" }}</p><h2>{% tr p.name %}</h2>
+{% if p.size_guide %}<p>{{ p.size_guide|linebreaksbr }}</p>{% endif %}</section>
+<section class="fit-main">
+<p class="ey">CY Uniform / {% tr "Team sizes" %}</p>
+{% if manager %}
+<h1>{% tr "Collect team sizes" %}</h1>
+<p>{% tr "Share this link with your team. Keep this page for managing responses." %}</p>
+<label>{% tr "Team link" %}<input readonly id="team-url" value="{{ link }}"></label>
+<div class="row"><button type="button" data-copy="team-url">{% tr "Copy link" %}</button><a href="{{ link }}" target="_blank" rel="noreferrer">{% tr "Preview form" %} ↗</a></div>
+<p class="fit-totals"><strong data-received>{{ received }}</strong> / {{ target }} · {% if closed %}{% tr "Closed" %}{% else %}{% tr "Collecting" %}{% endif %}</p>
+<progress id="responses" data-round="{{ c.pk }}" data-product="{{ p.pk }}" max="{{ target }}" value="{{ received }}"></progress>
+<div class="fit-counts">{% for s,n in counts.items %}<span>{{ s }}<b data-count="{{ s }}">{{ n }}</b></span>{% endfor %}</div>
+{% if obsolete %}<p>Some sizes are no longer offered. Ask those participants to choose again.</p>{% endif %}
+<form method="post" class="row">{% csrf_token %}{% if closed %}
+{% if received %}<a class="btn primary" href="/product/{{ p.pk }}/?team={{ c.pk }}#configure">{% tr "Use these sizes" %} →</a>{% endif %}
+<button name="action" value="reopen">{% tr "Reopen" %}</button>
+{% else %}<button class="primary" name="action" value="close">{% tr "Finish collection" %}</button>{% endif %}</form>
+<details><summary>{% tr "Delete collection" %}</summary><form method="post">{% csrf_token %}<button name="action" value="delete">{% tr "Delete link and responses" %}</button></form></details>
+{% else %}
+<h1>{% tr "Choose your size" %}</h1>
+{% if choice %}<p role="status" class="note">{% tr "Saved size" %} · <b>{{ choice.size }}</b></p>{% endif %}
+{% if c.closed or full %}<p>{% tr "This collection is closed or full." %}</p>{% else %}
+<p>{% tr "One response per browser. Use this same browser to change your size." %}</p>
+<form method="post">{% csrf_token %}<div class="size-pills">
+{% for s in sizes %}<label><input type="radio" name="size" value="{{ s }}" {% if choice.size == s %}checked{% endif %} required><span>{{ s }}</span></label>{% endfor %}</div>
+<button class="primary">{% tr "Save size" %} →</button>
+{% if choice %}<button formnovalidate name="remove" value="1">{% tr "Remove" %}</button>{% endif %}</form>
+{% endif %}{% endif %}
+<small>{% tr "No names or phone numbers. Access expires on" %} {{ c.expires|date:"d M Y, H:i" }} MYT.</small>
+</section></main>{% endblock %}

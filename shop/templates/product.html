@@ -8,8 +8,9 @@
     <a href="/shop/{{ code }}/?category={{ p.category|urlencode }}#collection">{% tr p.category %}</a>
   </nav>
   <div class="two product-layout">
-    <div>
+    <div class="studio-column">
       {% include "try_stage.html" with single=True %}
+      {% if code == "cy" %}{% include "swatch.html" %}{% endif %}
       {% if collections %}<div class="collection-links" aria-label="Use cases">{% for c in collections %}<a class="chip" href="/shop/{{ code }}/?collection={{ c|urlencode }}#collection">{% tr c %}</a>{% endfor %}</div>{% endif %}
     </div>
     <div class="configuration">
@@ -20,6 +21,7 @@
         <p class="detail-price"><strong>{{ p.price|rm }}</strong> <span>{% tr "starting price per unit" %}</span></p>
         {% if p.components %}<p>{% tr "Includes" %} {{ p.components }}</p>{% endif %}
       </div>
+      {{ studio_plan|json_script:"budget-plan" }}
       <form method="post" id="configure" data-price="{{ p.price }}">
         {% csrf_token %}
         {% if p.size_guide or p.lead_time or p.tiers %}
@@ -35,6 +37,14 @@
           <label>{% tr "Branding finish" %}<select name="finish">{% for c in finishes %}<option value="{{ c }}" {% if c == opts.finish %}selected{% endif %}>{% tr c %}</option>{% endfor %}</select></label>
         </div>
         {% include "brand_input.html" %}
+        {% if code == "cy" %}
+        <details class="tailor-options" open>
+          <summary>{% tr "Tailoring options" %} · 360°</summary>
+          <div class="tailor-grid">{% for key,choices in cuts.items %}<label>{% tr key|capfirst %}
+            <select name="{{ key }}">{% for value in choices %}<option value="{{ value }}" {% if opts|get:key == value %}selected{% endif %}>{% tr value %}</option>{% endfor %}</select></label>{% endfor %}</div>
+          <small>{% tr "View changes in 360°. Custom cuts need a separate quote." %}</small>
+        </details>
+        {% endif %}
         <label>{% tr "Quantity · Minimum" %} {{ p.minimum }}<input name="qty" type="number" min="{{ p.minimum }}" max="100000" value="{{ opts.qty|default:p.minimum }}" required></label>
         <div class="quantity-choices" role="group" aria-label="{% tr 'Starting estimate' %}"></div>
         {% if sizes %}
@@ -42,15 +52,28 @@
           <legend>{% tr "Size breakdown" %}</legend>
           <div class="sizes">{% for s,n in sizes %}<label>{{ s }}<input class="size" type="number" min="0" name="size_{{ s }}" value="{{ n }}" required></label>{% endfor %}</div>
           <small id="count" aria-live="polite">{% tr "Size counts must match quantity." %}</small>
+          {% if code == "cy" %}<button type="button" class="size-link" data-dialog="collect-team">{% tr "Collect team sizes" %} ↗</button>
+          {% if team %}<small>{% tr "Sizes imported" %} · {{ totals.received }} / {{ team.target }}</small>{% endif %}{% endif %}
         </fieldset>
         {% endif %}
         <div class="product-estimate">
           <strong id="estimate"></strong>
-          <p>{% tr "Branding, delivery and taxes are confirmed in your quotation." %}</p>
+          {% include "scenario.html" %}
         </div>
+        <label class="sample-check"><input type="checkbox" name="sample_request" value="yes" {% if opts.sample_request %}checked{% endif %}> {% tr "Ask about a physical sample first" %}</label>
         <button class="primary product-action">{% if editing %}{% tr "Save changes" %}{% else %}{% tr "Add to quote list" %}{% endif %} <span aria-hidden="true">→</span></button>
         <a class="quick-chat" data-chat target="_blank" rel="noopener noreferrer" href="https://wa.me/{{ wa_number }}">WhatsApp ↗</a>
       </form>
+      {% if sizes and code == "cy" %}
+      <dialog id="collect-team" class="atelier-dialog">
+        <form method="dialog"><button class="dialog-x" aria-label="Close">×</button></form>
+        <p class="ey">{{ p.name }}</p><h2>{% tr "Collect team sizes" %}</h2>
+        <p>{% tr "Create a private form for your team. Return here on this browser to import the totals within 14 days." %}</p>
+        {% for c in team_rounds %}<a class="round-link" href="/sizes/{{ c.pk }}/manage/">{{ c.votes.count }} / {{ c.target }} · {{ c.expires|date:"d M" }} →</a>{% endfor %}
+        <form action="team/" method="post">{% csrf_token %}<label>{% tr "People" %}<input name="target" type="number" required min="1" max="5000" value="50"></label>
+        <button class="primary">{% tr "Create size link" %} →</button></form>
+      </dialog>
+      {% endif %}
       <form method="post" action="/shortlist/{{ code }}/" class="save-product">
         {% csrf_token %}<input type="hidden" name="product" value="{{ p.pk }}"><input type="hidden" name="return" value="product">
         <button name="action" value="{% if saved %}remove{% else %}save{% endif %}">{% if saved %}{% tr "Remove from shortlist" %}{% else %}{% tr "Save to shortlist" %}{% endif %}</button>

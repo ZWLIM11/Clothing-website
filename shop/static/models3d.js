@@ -44,8 +44,16 @@ export function create(host,code,size=0) {
   const ctx=face.getContext('2d'), texture=new T.CanvasTexture(face);
   texture.colorSpace=T.SRGBColorSpace;
   const print=new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false});
-  const mark=(parent,x,y,z,w)=>mesh(parent,new T.PlaneGeometry(w,w*210/768),print,x,y,z);
+  const marks=[];
+  function mark(parent,x,y,z,w){
+    const tag=mesh(parent,new T.PlaneGeometry(w,w*210/768),print,x,y,z);
+    marks.push({tag,x,y,z,w});
+    return tag;
+  }
   let hinge,needle,stitched=[],sleeves=[],inserts=[];
+  const trimBase=code==='item3'?0xe87028:cream;
+  const trim=material(trimBase), collars=[];
+  let neck;
   function shirt(){
     const jacket=code==='item3',polo=code==='item1',long=jacket||code==='item2';
     // Shaped cross-sections create a tapered waist, curved shoulders and neck.
@@ -63,24 +71,26 @@ export function create(host,code,size=0) {
     const geo=new T.BufferGeometry();
     geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setIndex(tri);geo.computeVertexNormals();
     mesh(root,geo,body,0,0,0);
-    const trim=jacket?0xe87028:cream;
     for(const side of [-1,1]){
       const arm=group(root,side*.95,1.08);
-      sleeves.push({arm,side});arm.rotation.z=side*(long?.22:.46);
+      arm.rotation.z=side*(long?.22:.46);
       const len=long?2.62:1.18;
       const sleeve=mesh(arm,new T.CylinderGeometry(.43,.315,len,48),body,0,-len/2+.10,0);
       sleeve.scale.z=.77;
-      mesh(arm,new T.CylinderGeometry(.32,.32,.09,48),trim,0,-len+.16,0).scale.z=.79;
+      const cuff=mesh(arm,new T.CylinderGeometry(.32,.32,.09,48),trim,0,-len+.16,0);
+      cuff.scale.z=.79;
+      sleeves.push({arm,side,sleeve,cuff,len});
       if(jacket)box(arm,trim,0,0,0,.85,.43,.61,.18);
       const collar=box(root,body,side*.34,1.34,.30,.34,.63,.17,.055);
       collar.rotation.z=side*.52;
-      tube(root,trim,.017,[side*.12,1.65,.37],[side*.23,1.34,.4],[side*.36,1,.4],[side*.58,1.28,.4]);
+      const edge=tube(root,trim,.017,[side*.12,1.65,.37],[side*.23,1.34,.4],[side*.36,1,.4],[side*.58,1.28,.4]);
+      collars.push({collar,edge});
       if(!polo && (side===1||jacket)){
         box(root,body,side*.55,.22,.37,.68,.55,.075);
         box(root,trim,side*.55,.46,.418,.67,.028,.012);
       }
     }
-    mesh(root,new T.CylinderGeometry(.46,.48,.18,48),body,0,1.53,0).scale.z=.67;
+    neck=mesh(root,new T.CylinderGeometry(.46,.48,.18,48),body,0,1.53,0);neck.scale.z=.67;
     tube(root,body,.064,[0,1.41,.28],[0,.7,.37],[0,.11,.34],[0,-.8,.29],[0,-1.6,.34]).visible=!polo;
     for(let i=0;i<(polo?2:7);i++)
       mesh(root,new T.CylinderGeometry(.04,.04,.032,24),metal,0,1.03-i*.407,i<3?.437:.39).rotation.x=Math.PI/2;
@@ -95,7 +105,8 @@ export function create(host,code,size=0) {
       mesh(p,new T.CylinderGeometry(r,b,h,80),col,0,y,0);
     }
     box(p,ink,0,1.5,.27,.46,.07,.68);
-    mesh(p,new T.CylinderGeometry(.65,.65,.31,64,1,true,-.82,1.64),print,0,.21,0);
+    const tag=mesh(p,new T.CylinderGeometry(.659,.647,.31,64,1,true,-.82,1.64),print,0,.21,0);
+    marks.push({tag,x:0,y:.21,z:0,w:1.14,cup:true});
   }
   function book(p,c){
     box(p,cream,-.16,0,0,2.12,2.98,.34,.07);
@@ -146,8 +157,38 @@ export function create(host,code,size=0) {
     map:new T.CanvasTexture(shade),transparent:true,depthWrite:false}),0,hinge?-.72:-1.83,0);
   floor.rotation.x=-Math.PI/2;
 
-  function decorate(art,colour){
+  function decorate(art,colour,config={}){
     if(swatches[colour])body.color.set(swatches[colour]);
+    const {dx=0,dy=0,scale=100,angle=0}=config;
+    trim.color.set(({Ivory:cream,Copper:0xc16736,Black:0x10131d})[config.piping]??trimBase);
+    for(const {arm,side,sleeve,cuff,len} of sleeves){
+      const length=({Long:2.62,Short:1.18})[config.sleeve]||len;
+      arm.rotation.z=side*(length>2?.22:.46);
+      sleeve.position.y=-length/2+.10;sleeve.scale.y=length/len;
+      cuff.position.y=-length+.16;
+    }
+    for(const {collar,edge} of collars){
+      collar.visible=edge.visible=config.collar!=='Band collar';
+      collar.material=config.collar==='Contrast collar'?trim:body;
+      neck.scale.y=collar.visible?1:1.55;
+    }
+    for(const {tag,x,y,z,w,cup} of marks){
+      const offset=dy*w/175;
+      if(cup){
+        tag.rotation.y=dx/110;
+        tag.position.y=y-offset;
+        tag.scale.x=tag.scale.z=1-offset*.058;
+        tag.scale.y=scale/100;
+      }else{
+        const lid=tag.parent===hinge;
+        tag.position.set(x+dx*w/210,lid?y:y-offset,lid?z+offset:z);
+        tag.scale.setScalar(scale/100);
+        tag.rotation.z=-angle*Math.PI/180;
+      }
+    }
+    texture.center.set(.5,.5);
+    texture.rotation=code==='item4'?angle*Math.PI/180:0;
+    texture.repeat.x=code==='item4'?100/scale:1;
     ctx.clearRect(0,0,768,210);
     if(typeof art==='string'){
       ctx.fillStyle=body.color.getHSL({}).l>.5?'#18364a':'#ffe2ab';
@@ -160,11 +201,15 @@ export function create(host,code,size=0) {
     texture.needsUpdate=true;
     renderer.render(scene,cam);
   }
-  function pose(deg,open=0,progress=1){
+  function pose(deg,open=0,progress=1,lifted=0){
     root.rotation.y=deg*Math.PI/180;
     if(hinge){
       hinge.rotation.x=-1.76*open;
-      inserts.forEach((g,i)=>g.position.y=(i?.046:-.035)+.55*Math.sin(progress*Math.PI)*open);
+      inserts.forEach((g,i)=>{
+        g.position.y=(i?.046:-.035)+(.55*Math.sin(progress*Math.PI)+lifted*1.7)*open;
+        g.position.x=(i?.62:-1.03)+(i?1:-1)*lifted*.59;
+        g.rotation.x=-Math.PI/2+lifted*1.17;
+      });
       cam.position.set(0,5.3+2.2*open,6.7+2.9*open);cam.lookAt(0,1.28*open,0);
     }else{
       cam.position.set(0,.7,7.75);
@@ -188,6 +233,7 @@ export function create(host,code,size=0) {
   function dispose(){
     scene.traverse(m=>{m.geometry?.dispose();m.material?.map?.dispose();m.material?.dispose();});
     renderer.dispose();renderer.forceContextLoss();host.replaceChildren();
+    trim.dispose();body.dispose();metal.dispose();
   }
   return {pose,decorate,dispose};
 }

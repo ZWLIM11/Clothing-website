@@ -4,6 +4,7 @@
 {% if not filtered and studio %}{% include "try_home.html" %}{% endif %}
 <main id="main-content" class="studio-main">
   {% if not filtered %}
+    {% include "finder_banner.html" %}
     {% include "feature_links.html" %}
     {% if recommended %}<section class="curated"><h2>{% tr "Based on your recent picks" %}</h2><div class="product-grid">{% for product in recommended %}{% include 'product_tile.html' with tile=product lang=lang only %}{% endfor %}</div></section>{% endif %}
   {% endif %}

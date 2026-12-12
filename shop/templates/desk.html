@@ -3,6 +3,7 @@
 {% block content %}
 <main class="operations-desk desk-{{ role }}" data-work="{{ work_revision }}">
 {% include "department_board.html" %}
+{% if role != "catalog" and role != "audit" %}{% include "bench.html" %}{% endif %}
 {% if board.selected %}
 <div class="scope-banner">Showing {{ board.selected.label }}{% if role == "audit" %} · {{ board.focus }}{% endif %}
   <a href="{% querystring focus=None page=None show=None %}#worklist">Clear chart filter ×</a>

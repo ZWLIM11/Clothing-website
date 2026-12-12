@@ -24,7 +24,9 @@
   <link rel="stylesheet" href="/static/interface.css?v=studio">
   <link rel="stylesheet" href="/static/finish.css">
   <link rel="stylesheet" href="/static/showroom.css">
-  {% if not nav %}<script defer src="/static/showroom.js"></script>{% endif %}
+  <link rel="stylesheet" href="/static/atelier.css">
+  {% if not nav %}<script defer src="/static/showroom.js?v=atelier"></script>{% endif %}
+  <script defer src="/static/atelier.js"></script>
   <script defer src="/static/app.js?v=studio"></script>
   {% if nav %}
   <link rel="stylesheet" href="/static/departments.css?v=push">
@@ -37,7 +39,7 @@
   <script defer src="/static/push.js"></script>
   {% endif %}
   {% if board %}<script defer src="/static/departments.js?v=live"></script>{% endif %}
-  {% if nav %}<script defer src="/static/live.js"></script>{% endif %}
+  {% if nav %}<script defer src="/static/live.js?v=atelier"></script>{% endif %}
   {% if not nav %}<script defer src="/static/brief.js?v=studio"></script>{% endif %}
 </head>
 <body class="{{ code }} {% if nav %}internal{% endif %}" {% if shop_page %}data-shop="{{ code }}" data-whatsapp="{{ wa_number }}" data-greeting="{{ wa_greeting }}"{% endif %}>
@@ -109,6 +111,7 @@
           <option value="zh" {% if lang == "zh" %}selected{% endif %}>中文</option>
         </select><noscript><button>OK</button></noscript>
       </form>
+      <button type="button" id="theme-switch" aria-label="{% tr 'Dark mode' %}" aria-pressed="false">☾</button>
       <a class="btn primary quote-link" href="/list/{{ code }}/">
         <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 6h16l1 15H3zM8 10V6a4 4 0 0 1 8 0v4"/></svg>
         <span class="quote-caption">{% tr "Quote list" %}</span> <span class="nav-count">{{ cart_count }}</span>
@@ -116,6 +119,8 @@
       {% endif %}
     </header>
     {% if nav %}<div class="live-toast" role="status" hidden></div>{% endif %}
+    {% if not nav and cart_count and shop_page %}<aside class="resume-quote" hidden><a href="/list/{{ code }}/">{% tr "Continue your quote" %} · {{ cart_count }} →</a><button type="button" aria-label="Dismiss">×</button></aside>{% endif %}
+    {% if request.path|slice:":6" == "/list/" and items %}<div class="resume-setting"><label><input data-reminder="{{ code }}" type="checkbox"> {% tr "Remind me on my next visit in this browser" %}</label></div>{% endif %}
     {% for m in messages %}<div class="notice {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
     {% block content %}{% endblock %}
     {% if ga %}<section class="measure" data-ga="{{ ga }}" hidden><p>{% tr "Allow anonymous shopping statistics to help improve this catalogue?" %}</p><button id="ga-yes">{% tr "Allow" %}</button><button id="ga-no">{% tr "Decline" %}</button></section>

@@ -10,12 +10,30 @@ from django.utils.html import format_html, format_html_join
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from .models import BRANDS, Product
+from .models import BRANDS, Product, Referral
 from .workflow import split
 
 # Copy is editorial. Prices, availability, sizes and recommendations use live products.
 LANDINGS = {
     "cy": {
+        "restaurant-uniforms": (
+            "Restaurant uniforms",
+            "Compare service polos and shirts for dining rooms, cafés and event crews.",
+            "Team uniforms",
+            "item1.jpg",
+        ),
+        "office-uniforms": (
+            "Office uniforms",
+            "Try a button-down shirt for the office. Coordinate sizes and chest branding before ordering.",
+            "Office teams",
+            "item2.jpg",
+        ),
+        "factory-uniforms": (
+            "Factory uniforms",
+            "Plan a durable workshop layer for factory teams and ask Sales about sizing samples.",
+            "Industrial teams",
+            "item3.jpg",
+        ),
         "custom-uniforms-malaysia": (
             "Custom uniforms in Malaysia",
             "Choose a uniform for your team, compare logo finishes and plan sizes for each department.",
@@ -196,7 +214,14 @@ def studio_products(products):
 def public_context(req, code, staff):
     path = req.path
     public = path == "/" or path.startswith(
-        ("/shop/", "/product/", "/brief/", "/portfolio/", "/build-a-gift/")
+        (
+            "/shop/",
+            "/product/",
+            "/brief/",
+            "/portfolio/",
+            "/build-a-gift/",
+            "/lookbook/",
+        )
     )
     req.store_public = public
     lang = req.COOKIES.get("store_language", "en")
@@ -218,6 +243,11 @@ def public_context(req, code, staff):
     if slug in LANDINGS.get(code, {}):
         title, desc, _, photo = LANDINGS[code][slug]
         picture = "/static/" + photo
+    elif path.startswith("/lookbook/"):
+        title, desc = (
+            "Product finder",
+            "Compare products by occasion, budget, quantity and finish.",
+        )
     elif hasattr(req, "seo_product"):
         product = req.seo_product
         title, desc, picture = product.name, product.description, product.picture
@@ -262,7 +292,14 @@ def public_context(req, code, staff):
 def sitemap(req):
     paths = ["/build-a-gift/"]
     for code, _ in BRANDS:
-        paths.extend([f"/shop/{code}/", f"/portfolio/{code}/", f"/brief/{code}/"])
+        paths.extend(
+            [
+                f"/shop/{code}/",
+                f"/portfolio/{code}/",
+                f"/brief/{code}/",
+                f"/lookbook/{code}/",
+            ]
+        )
         paths.extend(f"/shop/{code}/collections/{slug}/" for slug in LANDINGS[code])
     paths.extend(
         f"/product/{pk}/"
@@ -286,4 +323,80 @@ def robots(req):
         + settings.STOREFRONT_URL
         + "/sitemap.xml\n",
         content_type="text/plain",
+    )
+
+
+@require_POST
+def referral(req):
+    if not req.user.is_authenticated:
+        raise Http404
+    Referral.objects.get_or_create(buyer=req.user)
+    return redirect("/projects/")
+
+
+def invite(req, code, token):
+    if code not in LANDINGS:
+        raise Http404
+    ref = Referral.objects.filter(pk=token, buyer__is_active=True).first()
+    if ref and ref.buyer_id != req.user.pk:
+        req.session["invite_" + code] = str(token)
+    response = redirect(f"/shop/{code}/")
+    response["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+def apply_referral(req, order):
+    token = req.session.get("invite_" + order.brand_id)
+    if token and not order.owner_id:
+        order.referral = (
+            Referral.objects.filter(pk=token, buyer__is_active=True)
+            .exclude(buyer=order.buyer)
+            .first()
+        )
+
+
+def lookbook(req, code):
+    from .views import brand_for
+    from .catalogue import quantity_or_none
+
+    b = brand_for(req, code)
+    active = list(Product.objects.filter(brand=b, active=True).order_by("pk"))
+    uses = sorted({s for p in active for s in split(p.collections)})
+    finishes = sorted({s for p in active for s in split(p.finishes)})
+    qty = quantity_or_none(req.GET.get("qty"), 100000)
+    budget = quantity_or_none(req.GET.get("budget"), 9999999)
+    use = req.GET.get("use", "")
+    finish = req.GET.get("finish", "")
+    matches = []
+    for p in active:
+        if (
+            qty
+            and qty < p.minimum
+            or use
+            and use not in split(p.collections)
+            or finish
+            and finish not in split(p.finishes)
+        ):
+            continue
+        count = qty or p.minimum
+        tier = max([int(n) for n in p.tiers if int(n) <= count], default=0)
+        unit = p.tiers.get(str(tier), p.price)
+        if budget and unit > budget * 100:
+            continue
+        matches.append((p, count, unit, count * unit))
+    if req.GET:
+        matches.sort(key=lambda row: row[2])
+    return render(
+        req,
+        "lookbook.html",
+        dict(
+            b=b,
+            uses=uses,
+            finishes=finishes,
+            qty=qty,
+            budget=budget,
+            use=use,
+            finish=finish,
+            matches=matches,
+        ),
     )

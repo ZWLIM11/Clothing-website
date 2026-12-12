@@ -13,6 +13,7 @@ from django.db import transaction
 from .models import *
 from .notifications import deliver_notice
 from .push import enqueue
+from . import atelier
 
 
 def require(ok, message="This action is unavailable at the current stage."):
@@ -150,6 +151,9 @@ def configure(p, d):
     if lettering:
         require(finish != "Plain", "Select a branding finish for your lettering.")
         spec += " · " + lettering
+    extras, labels = atelier.specification(p, d, finish)
+    if labels:
+        spec += " · " + " · ".join(labels)
     return dict(
         product_id=p.pk,
         name=p.name,
@@ -162,6 +166,7 @@ def configure(p, d):
             finish=finish,
             qty=q,
             **({"lettering": lettering} if lettering else {}),
+            **extras,
             **{"size_" + s: n for s, n in sizes.items()},
         ),
     )
@@ -323,7 +328,12 @@ def checkout(user, brand, cart, d, files, buyer=None):
         )
         require(
             not instant
-            or (not staff and p.instant and item["options"]["finish"] == "Plain"),
+            or (
+                not staff
+                and p.instant
+                and item["options"]["finish"] == "Plain"
+                and not atelier.custom(item["options"])
+            ),
             "Direct orders require eligible plain items.",
         )
         Line.objects.create(order=o, **current)
@@ -470,6 +480,9 @@ def transition(pk, u, d, files):
         )
         p.status = "approved" if a == "approve" else "changes requested"
         p.feedback = text(d, "feedback", 600, a == "approve")
+        if d.get("pin_x") or d.get("pin_y"):
+            p.pin_x = number(d.get("pin_x"), 0, 100)
+            p.pin_y = number(d.get("pin_y"), 0, 100)
         p.decided_by = u
         p.decided_at = timezone.now()
         p.save()
@@ -616,6 +629,11 @@ def transition(pk, u, d, files):
         detail = f"{l.name} · {n-f} passed, {f} returned. " + (l.defect if f else "")
     elif a == "ship":
         n = number(d.get("qty"), 1, l.packable)
+        if "packed" in d:
+            require(
+                number(d.get("packed")) == n,
+                "Pack count must match the dispatch quantity.",
+            )
         tracking = text(d, "tracking")
         require(
             not l.shipments.filter(tracking=tracking).exists(),
@@ -641,6 +659,8 @@ def transition(pk, u, d, files):
     elif a in ["case", "report"]:
         require(not o.issue)
         o.issue = text(d, "issue", 800)
+        if d.get("resolution_type") in ("Replacement", "Repair", "Missing items"):
+            o.issue = d["resolution_type"] + " requested · " + o.issue
         label = "Service case opened"
         targets.update({team: label for team in ("sales", "care", "qc")})
         detail = o.issue

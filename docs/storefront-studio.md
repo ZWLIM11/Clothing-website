@@ -27,3 +27,26 @@ The storefront has English, Bahasa Malaysia and Simplified Chinese shopping text
 ## Assets
 
 shop/static/three-store.js is an on-demand ESM subset of Three.js 0.187.0, bundled with esbuild 0.28.2. See three-LICENSE.txt. To regenerate, use a module re-exporting the Three.js classes referenced by models3d.js and RoundedBoxGeometry from three/addons/geometries/RoundedBoxGeometry.js, then bundle as minified ESM. The two six-second silent clips are illustrative renders of the same shirt and box models, with 144 frames each. No remote assets, analytics IDs or third-party playback account are needed.
+
+## Trying the design and team tools
+
+1. Open /lookbook/cy/ or /lookbook/mg/. Filter the current catalogue by collection, branding, quantity or maximum product price per person. Print the results or use the browser’s Save as PDF option. Prices follow the product quantity tiers and exclude extra services.
+2. Open a product. Use Position logo to move, rotate and resize your mark. Save mockup exports a local PNG. 3D models, positions and magnified weaves are illustrations. Attach the original artwork at enquiry time. Select a sample request if the team needs a physical check. Sales must confirm special cuts, samples and delivery.
+3. On a sized CY item, select Collect team sizes and create a link. Only share the participant link. To test, open it in a separate browser profile and save a size. Return to the organiser page, select Finish collection and Use these sizes. The same tab restores the text and controls. Files stay local and need to be selected again. Resolve any shortfall against the product minimum before saving.
+4. Open /build-a-gift/ to preview gift sleeves and include one in a saved brief. Use /projects/ for order progress, artwork comparison, feedback pins and Studio rewards.
+
+### Assumptions and limits
+
+- The product page shows a planning scenario per line. See shop/atelier.py for the rates. Example per-unit charges are RM5 embroidery, RM3 screen printing, RM2.50 logo printing, RM1.50 wrapping or RM4 sleeves. Local and interstate couriers add RM18 and RM35 respectively. Sales enters the actual quotation. No charge or reservation is created by a preview.
+- Arrival estimates use the current released backlog, 100 uniforms or 200 gift units per weekday, two days of preparation for plain goods or five for branding, plus three for courier deliveries. They assume approval now and available stock. They exclude public holidays, special cuts and sample review. Planning sets a promised date separately.
+- Collections accept up to 5,000 responses each and expire after 14 days. Participants provide a size only. A random browser cookie supplies a per-collection digest so respondents can revise or remove a choice while open. Different browsers can submit separately. Signed-in organisers use their account. Guests need the original browser cookie. Organisers can delete the link and responses early. Starting another collection clears expired records.
+- Quote reminders are opt-in on the same browser while the cart exists. No marketing messages are sent. Referral links are generated on request. A completed eligible order earns 10 pilot points and a completed referral earns 5. Demo training orders and cancellations are excluded. No money, redeemable credit or automatic discounts are involved.
+- Analytics and site verification remain unconfigured on the pilot.
+
+### Department checks
+
+Sales can move a lead to Contacted, Waiting on client or Priority by dragging or using Move. The lane is independent of quote acceptance. Planning shows 14 promised dates and missing promises. Finance and Management use accepted orders, excluding tax from estimated gross profit and skipping quotes with no cost. The four-week balance view uses promised delivery dates. Purchasing compares the latest recorded unit costs per supplier and variant.
+
+The warehouse highlights five or fewer available units. Search by SKU there. Production, QC and Dispatch can search the current tickets by reference or scan printed QR labels. A camera button appears where native barcode detection and camera access are available. Typing or a USB scanner works without camera access. Scanning only filters results.
+
+Production photos require explicit sharing for the current buyer. QC photos remain internal. Withdrawing a shared photo removes portal access, though a previously saved copy cannot be recalled. Visible buyer pages poll progress every 20 seconds and prompt for a fresh page before acting on changed orders. The inspection form requires item, finish and packing checks. Dispatch requires the packed count to match the shipment quantity.

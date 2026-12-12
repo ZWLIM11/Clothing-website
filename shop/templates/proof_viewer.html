@@ -1,0 +1,13 @@
+<div class="proof-viewer">
+<div class="proof-pair">
+<figure class="proof-current"><img class="proof" src="/file/{{ o.pk }}/proof/{{ p.pk }}/" alt="Proof {{ p.revision }}">
+{% if p.pin_x != None %}<i data-pin-x="{{ p.pin_x }}" data-pin-y="{{ p.pin_y }}"></i>{% endif %}</figure>
+{% if role == 'buyer' or role == 'art' or role == 'plan' %}<img class="compare-proof" hidden alt="Earlier revision">{% endif %}
+</div>
+<a href="/file/{{ o.pk }}/proof/{{ p.pk }}/">Full artwork ↗</a>
+{% if role == 'buyer' and p.status == "review" and active %}
+<button type="button" class="pin-mode" aria-pressed="false">Pin feedback on artwork</button><small class="pin-status" role="status"></small>{% endif %}
+{% if role == 'buyer' or role == 'art' or role == 'plan' %}
+{% if p.revision > 1 %}<label>Compare with<select class="choose-proof"><option value="">Current only</option>
+{% for old in l.proofs.all %}{% if old.pk != p.pk %}<option value="/file/{{ o.pk }}/proof/{{ old.pk }}/">v{{ old.revision }} · {{ old.status }}</option>{% endif %}{% endfor %}
+</select></label>{% endif %}{% endif %}</div>

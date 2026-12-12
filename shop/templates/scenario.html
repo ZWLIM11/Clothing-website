@@ -1,0 +1,12 @@
+{% load ui %}
+<div class="extras-form">
+<label>{% tr "Packaging" %}<select name="pack">{% for option in studio_plan.pack %}<option value="{{ option }}" {% if opts.pack == option %}selected{% endif %}>{% tr option %}</option>{% endfor %}</select></label>
+<label>{% tr "Delivery" %}<select name="ship">{% for option in studio_plan.ship %}<option value="{{ option }}" {% if opts.ship == option %}selected{% endif %}>{% tr option %}</option>{% endfor %}</select></label>
+</div>
+<div class="scenario" aria-live="polite">
+<div><span>{% tr "Branding" %}</span><b data-sub="branding"></b></div>
+<div><span>{% tr "Packaging" %}</span><b data-sub="packing"></b></div>
+<div><span>{% tr "Delivery" %}</span><b data-sub="delivery"></b></div>
+<div><span>{% tr "Sample budget" %}</span><b data-sub="budget"></b></div>
+<div><span>{% tr "Estimated arrival" %}</span><b data-sub="eta"></b></div>
+</div><small>{% tr "Illustrative rates per line. Dates assume approval today and available stock. Excludes tax, samples and custom cuts." %} {% tr "Branding, delivery and taxes are confirmed in your quotation." %}</small>

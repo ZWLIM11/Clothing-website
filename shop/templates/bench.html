@@ -1,0 +1,50 @@
+{% load ui %}
+<details class="bench" id="bench" {% if role == 'sales' %}open{% endif %}>
+<summary>{% if role == "sales" %}Lead board · {{ due_calls }} follow-ups due
+{% elif role == "stock" %}Stock scanner · {{ low|length }} low variants
+{% elif role == "plan" %}14-day dispatch plan · {{ unscheduled|length }} awaiting a promise date
+{% elif role == "buy" %}Supplier cost comparison
+{% elif role == "manager" or role == "finance" %}Margin &amp; expected collections
+{% elif role == "make" %}Workshop tickets &amp; operator activity
+{% elif role == "qc" %}Inspection queue &amp; defect photos
+{% elif role == "art" %}Artwork jobs &amp; revisions
+{% elif role == "ship" %}Packing queue &amp; job scanner
+{% else %}Delivery checks &amp; service cases{% endif %}</summary>
+{% if role == "sales" %}
+<p>Drag a lead or choose its next contact stage. These lanes keep the quotation and approval status intact.</p>
+<div class="lanes">{% for lane,label,leads in pipeline %}<section data-lane="{{ lane }}">
+<h3>{{ label }} <small>{{ leads|length }}</small></h3>
+{% for job in leads %}<article draggable="true" id="lead-{{ job.pk }}">
+<a href="/order/{{ job.pk }}/?role=sales#followup">{{ job.company }}</a>
+<small>{{ job.status }} · {{ job.owner|default:"Unassigned" }}</small>
+{% if job.due_call %}<b class="late">Due · {{ job.next_followup }}</b>{% elif job.next_followup %}<small>{{ job.next_followup }}</small>{% endif %}
+<form method="post" action="/order/{{ job.pk }}/lead/">{% csrf_token %}<input type="hidden" name="version" value="{{ job.version }}">
+<select aria-label="Lane for {{ job.company }}" name="lane">{% for key,title in lanes.items %}<option value="{{ key }}" {% if lane == key %}selected{% endif %}>{{ title }}</option>{% endfor %}</select><button>Move</button></form></article>{% empty %}<small>No leads</small>{% endfor %}</section>{% endfor %}</div>
+{% elif role == "plan" %}
+<p>Remaining units by promised date. The pilot baseline is {{ capacity }} units per day. Open a job to change its slot or date.</p>
+<div class="schedule">{% for day,jobs,load,over in calendar %}<article {% if over %}class="busy"{% endif %}>
+<b>{{ day|date:"D j M" }}</b><progress value="{{ load }}" max="{{ capacity }}"></progress>
+<small>{{ load }} units {% if over %}· Over baseline{% endif %}</small>
+{% for job in jobs %}<a href="/order/{{ job.pk }}/?role=plan#schedule">{{ job.slot|default:job.ref }} · {{ job.company }}</a>{% endfor %}</article>{% endfor %}</div>
+{% for job in unscheduled %}<a class="chip" href="/order/{{ job.pk }}/?role=plan#schedule">{{ job.company }} ↗</a>{% endfor %}
+{% elif role == "buy" %}
+<p>Latest non-cancelled purchase per supplier and variant. Confirm current cost and availability before buying.</p>
+{% for sku,purchases in vendors %}<h3>{{ sku }}</h3><div class="tickets">{% for po in purchases %}<a href="/order/{{ po.order_id }}/?role=buy#materials">{{ po.supplier }} <b>{{ po.unit_cost|rm }} each</b><small>PO-{{ po.pk }} · {{ po.qty }} units · {{ po.cost|rm }} total · ETA {{ po.eta }}</small></a>{% endfor %}</div>{% empty %}No purchase history yet.{% endfor %}
+{% elif role == "manager" or role == "finance" %}
+<div class="tickets"><article>Net receipts<b>{{ payments|rm }}</b></article>
+<article>Estimated gross profit<b>{{ profit|rm }}</b><small>{{ costed }} costed orders · {% if margin != None %}{{ margin }}% margin{% else %}No margin available{% endif %}</small></article></div>
+<p>Outstanding balances grouped by promised delivery date. Actual payment timing can differ.</p>
+<div class="tickets">{% for start,end,amount in weeks %}<article>{{ start|date:"j M" }} – {{ end|date:"j M" }}<b>{{ amount|rm }}</b></article>{% endfor %}</div>
+<h3>Partial payments &amp; unpaid deliveries</h3>
+{% for job in reconcile %}<a class="chip" href="/order/{{ job.pk }}/?role={{ role }}{% if role == 'finance' %}#ledger{% endif %}">{{ job.ref }} · {{ job.balance|rm }} ↗</a>{% empty %}<p>No balances in this group.</p>{% endfor %}
+{% else %}
+{% if role == "stock" or role == "ship" or role == "make" or role == "qc" %}
+<div class="scanner"><label>{% if role == "stock" %}Scan or type a SKU{% else %}Scan a job QR code or type a job reference{% endif %}<input type="search" autocomplete="off" data-scan></label>
+<button type="button" data-camera hidden>Use camera</button><video muted playsinline hidden></video><small role="status"></small></div>
+{% endif %}
+{% if role == "stock" %}<p>Low stock means five or fewer units available. Scan a SKU to find all matching variants.</p>
+<div class="tickets">{% for s in stocks %}<article data-ticket="{{ s.sku }}" {% if s.available > 5 %}hidden{% endif %} data-initial="{{ s.available|yesno:'yes,no' }}" data-low="{% if s.available <= 5 %}1{% endif %}">{{ s.sku }}<b>{{ s.available }} available</b><small>{{ s.location }} · {{ s.reserved }} reserved</small></article>{% endfor %}</div>
+{% else %}<div class="tickets">{% for job,line,n in job_cards %}<a href="/order/{{ job.pk }}/?role={{ role }}#line-{{ line.pk }}" data-ticket="{{ job.ref }}/{{ line.pk }} {{ job.company }} {{ line.name }}">
+<small>{{ job.ref }}/{{ line.pk }} · {{ job.promised|default:job.deadline }}</small><b>{{ n }} × {{ line.name }}</b>{{ job.company }}{% if job.hold %} · On hold{% endif %}</a>{% empty %}<p>No open tickets.</p>{% endfor %}</div>
+{% if operators %}<h3>Recent operator activity</h3>{% for e in operators %}<p>{{ e.created|date:"d M H:i" }} · {{ e.actor }} · {{ e.order.ref }} · {{ e.detail }}</p>{% endfor %}{% endif %}
+{% endif %}{% endif %}</details>

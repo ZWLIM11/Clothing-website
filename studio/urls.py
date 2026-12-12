@@ -2,13 +2,16 @@ from django.urls import path
 from django.contrib import admin
 from django.contrib.auth import views as auth
 from shop import views as v, security, live, push_views
-from shop import discovery as d, marketing
+from shop import discovery as d, marketing, sizing, operations
 
 urlpatterns = [
     path("", v.home),
     path("shop/<str:code>/", v.home),
     path("shop/<str:code>/collections/<slug:slug>/", marketing.collection),
     path("portfolio/<str:code>/", d.portfolio),
+    path("lookbook/<str:code>/", marketing.lookbook),
+    path("invite/<str:code>/<uuid:token>/", marketing.invite),
+    path("referral/", marketing.referral),
     path("story/<int:pk>/photo/", d.story_photo),
     path("build-a-gift/", d.kit),
     path("guest/<str:code>/", d.guest),
@@ -19,6 +22,9 @@ urlpatterns = [
     path("sitemap.xml", marketing.sitemap),
     path("robots.txt", marketing.robots),
     path("product/<int:pk>/", v.product),
+    path("product/<int:pk>/team/", sizing.start),
+    path("sizes/<uuid:pk>/", sizing.respond),
+    path("sizes/<uuid:pk>/manage/", sizing.manage),
     path("photo/<int:pk>/", v.photo),
     path("list/<str:code>/", v.cart),
     path("brief/<str:code>/", v.project_brief),
@@ -58,6 +64,10 @@ urlpatterns = [
     path("projects/", v.projects),
     path("order/<uuid:pk>/", v.order),
     path("order/<uuid:pk>/update/", v.update),
+    path("order/<uuid:pk>/lead/", operations.move_lead),
+    path("order/<uuid:pk>/photos/", operations.photo),
+    path("order/<uuid:pk>/photos/<int:id>/", operations.image),
+    path("order/<uuid:pk>/code/<int:line>/", operations.code_image),
     path("file/<uuid:pk>/<str:kind>/<int:item>/", v.asset),
     path("document/<uuid:pk>/<str:kind>/<int:item>/", v.document),
     path("staff/", v.desk),

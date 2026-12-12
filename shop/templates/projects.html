@@ -6,6 +6,11 @@
     <div><p class="ey">Buyer portal</p><h1>My projects</h1><p>Review quotes and artwork, and follow each order to delivery.</p></div>
     <a class="btn" href="/brief/{{ code }}/">Plan a project <span aria-hidden="true">→</span></a>
   </header>
+  <details class="club"><summary>Studio rewards · {{ points }} pilot points</summary>
+    <p>{{ completed }} completed orders · {{ referred }} completed referrals. Earn 10 points per completed order and 5 per completed referral. Pilot points have no cash or discount value.</p>
+    {% for label,url in links %}<label>{{ label }}<input readonly id="invite-{{ forloop.counter }}" value="{{ url }}"></label><button type="button" data-copy="invite-{{ forloop.counter }}">Copy link</button>{% empty %}
+    <form action="/referral/" method="post">{% csrf_token %}<button>Generate my referral links</button></form>{% endfor %}
+  </details>
   {% if orders %}
   <div class="project-grid">
     {% for o in orders %}

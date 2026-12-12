@@ -10,7 +10,7 @@
   const isBoard = !!document.querySelector('main.operations-desk');
   let content = bell.querySelector('.inbox-content');
   let stream, timer, toastTimer, busy = false, pending = false, stopped = false;
-  let heartbeat = 0;
+  let heartbeat = 0, request, paused = false;
   const url = isBoard ? desk + location.search : desk;
 
   function status(label, message) {
@@ -62,7 +62,14 @@
       if (changed.get(row.dataset.job) !== row.dataset.version) row.classList.add('updated-job');
     }
     // Retain draft filters and warehouse entries, including selection and caret.
-    const fields = 'input:not([type=hidden]),select,textarea';
+    // Moving a lead reorders the cards. Never copy one project's lane into another.
+    const fields = 'input:not([type=hidden]),select:not([name=lane]),textarea';
+    const lead = active.closest('.lanes article');
+    const sameLead = lead && next.querySelector('#'+lead.id);
+    if (sameLead && active.name === 'lane' &&
+        lead.querySelector('[name=version]').value === sameLead.querySelector('[name=version]').value) {
+      sameLead.querySelector('[name=lane]').value = active.value;
+    }
     const previous = [...old.querySelectorAll(fields)];
     const updated = [...next.querySelectorAll(fields)];
     previous.forEach((el, i) => {
@@ -87,7 +94,8 @@
     });
     if (pos && next.querySelector('.scroll')) next.querySelector('.scroll').scrollLeft = pos;
     if (focused) {
-      const match = updated[previous.indexOf(active)] ||
+      const match = (sameLead && active.name === 'lane' && sameLead.querySelector('[name=lane]')) ||
+        updated[previous.indexOf(active)] ||
         (link && [...next.querySelectorAll('a')].find(el => el.getAttribute('href') === link)) ||
         (active.tagName === 'SUMMARY' && next.querySelector('summary'));
       if (match) {
@@ -98,8 +106,13 @@
   }
 
   function stop() {
+    paused = true;
     clearTimeout(timer);
-    stream?.close();
+    request?.abort();
+    if (stream) {
+      stream.onmessage = stream.onerror = null;
+      stream.close();
+    }
     stream = null;
     heartbeat = 0;
   }
@@ -113,10 +126,11 @@
   }
 
   async function sync() {
-    if (document.hidden || stopped) return;
+    if (document.hidden || stopped || paused) return;
     if (busy) { pending = true; return; }
     busy = true;
     const controller = new AbortController();
+    request = controller;
     const timeout = setTimeout(() => controller.abort(), 18000);
     try {
       const headers = {'X-Desk-Revision': content.dataset.revision};
@@ -141,12 +155,13 @@
       const live = Date.now() - heartbeat < 26000;
       status(live ? 'Live' : 'Auto', live ? 'Connected to team updates' : 'Checking every 5 seconds');
     } catch {
-      status('Retrying', 'Connection interrupted. Retrying automatically.');
+      if (!paused) status('Retrying', 'Connection interrupted. Retrying automatically.');
     } finally {
+      request = null;
       clearTimeout(timeout);
       busy = false;
       clearTimeout(timer);
-      if (!document.hidden && !stopped) {
+      if (!document.hidden && !stopped && !paused) {
         timer = setTimeout(sync, pending ? 50 : state.textContent === 'Live' ? 30000 : 5000);
       }
       pending = false;
@@ -155,6 +170,7 @@
 
   function start() {
     if (document.hidden || stopped || stream) return;
+    paused = false;
     clearTimeout(timer);
     if ('EventSource' in window) {
       stream = new EventSource(desk + 'stream/');
@@ -162,7 +178,12 @@
         heartbeat = Date.now();
         if (event.data !== 'heartbeat') sync();
       };
-      stream.onerror = () => { heartbeat = 0; sync(); };
+      stream.onerror = () => {
+        heartbeat = 0;
+        // A navigation can interrupt the stream just before pagehide.
+        clearTimeout(timer);
+        timer = setTimeout(sync, 250);
+      };
     }
     timer = setTimeout(sync, stream ? 1800 : 0);
   }

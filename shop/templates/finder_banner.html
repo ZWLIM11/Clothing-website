@@ -1,0 +1,10 @@
+{% load ui %}
+<section class="find-strip">
+  <div><p class="ey">{% tr "Product finder" %}</p>
+  <h2>{% if code == "mg" %}{% tr "Find a gift by budget" %}{% else %}{% tr "What does your team need?" %}{% endif %}</h2></div>
+  <nav>{% if code == "mg" %}
+    <a href="/lookbook/mg/?budget=20">≤ RM 20</a><a href="/lookbook/mg/?budget=50">≤ RM 50</a><a href="/lookbook/mg/?budget=100">≤ RM 100</a>
+  {% else %}<a href="/lookbook/cy/?use=Front%20of%20house">{% tr "Front of house" %}</a>
+    <a href="/lookbook/cy/?use=Industrial%20teams">{% tr "Industrial teams" %}</a>{% endif %}
+  <a href="/lookbook/{{ code }}/">{% tr "Full lookbook" %} ↗</a></nav>
+</section>

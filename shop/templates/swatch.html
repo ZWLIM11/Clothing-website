@@ -1,0 +1,8 @@
+{% load ui %}<details class="swatch">
+<summary>{% tr "Fabric close-up" %}</summary>
+<canvas width="660" height="290" aria-label="{% tr 'Illustrative sample' %}"></canvas>
+<div class="swatch-nav">
+{% for pattern in cuts.weave %}{% if not forloop.first %}<button type="button" data-weave="{{ pattern }}">{{ pattern }}</button>{% endif %}{% endfor %}</div>
+<label>{% tr "Zoom" %}<input type="range" min="6" max="26" value="13" id="thread-size"></label>
+<small>{% tr "Illustrative weave. Request a physical sample to check the texture and colour." %}</small>
+</details>

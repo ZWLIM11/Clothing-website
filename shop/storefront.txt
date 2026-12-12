@@ -343,3 +343,83 @@ Call|Telefon|拨打
 Products|Produk|款产品
 unit|unit|件
 Mon – Fri · 9 am – 6 pm|Isnin – Jumaat · 9 pagi – 6 petang|周一至周五 · 上午 9 点至下午 6 点
+Team sizes|Saiz pasukan|团队尺码
+Collect team sizes|Kumpul saiz pasukan|收集团队尺码
+Share this link with your team. Keep this page for managing responses.|Kongsikan pautan ini dengan pasukan. Simpan halaman ini untuk mengurus jawapan.|将此链接分享给同事，保留本页以管理回复。
+Team link|Pautan pasukan|团队链接
+Copy link|Salin pautan|复制链接
+Preview form|Pratonton borang|预览表单
+Closed|Ditutup|已关闭
+Collecting|Sedang mengumpul|收集中
+Use these sizes|Gunakan saiz ini|使用这些尺码
+Reopen|Buka semula|重新开启
+Finish collection|Tamatkan pengumpulan|结束收集
+Delete collection|Padam koleksi|删除收集表
+Delete link and responses|Padam pautan dan jawapan|删除链接及回复
+Choose your size|Pilih saiz anda|选择尺码
+Saved size|Saiz disimpan|已保存尺码
+This collection is closed or full.|Pengumpulan sudah ditutup atau penuh.|已结束或名额已满。
+One response per browser. Use this same browser to change your size.|Satu jawapan bagi setiap pelayar. Gunakan pelayar ini untuk mengubah saiz.|每个浏览器提交一份，请用原浏览器修改。
+Save size|Simpan saiz|保存尺码
+No names or phone numbers. Access expires on|Tanpa nama atau nombor telefon. Akses tamat pada|无需姓名或电话。有效期至
+Sizes imported|Saiz diimport|已导入尺码
+Create a private form for your team. Return here on this browser to import the totals within 14 days.|Cipta borang pasukan. Kembali ke sini dalam pelayar ini untuk mengimport jumlah dalam 14 hari.|为团队创建专属表单。请在 14 天内使用此浏览器返回本页导入统计结果。
+People|Bilangan ahli|人数
+Create size link|Cipta pautan saiz|生成尺码链接
+Copied|Disalin|已复制
+Select and copy|Pilih dan salin|选择并复制
+Position logo|Alih logo|移动标志
+Save mockup|Simpan contoh|保存效果图
+Lift contents|Angkat hadiah|取出礼品
+Pack contents|Masukkan semula|放回礼品
+Drag on the photo or use these controls. Placement is approximate.|Seret pada gambar atau gunakan kawalan ini. Kedudukan ialah anggaran.|可直接拖动或使用滑块，位置仅供参考。
+Across|Melintang|水平
+Down|Menegak|垂直
+Scale|Skala|大小
+Angle|Sudut|角度
+Reset placement|Tetap semula|重置位置
+Preview unavailable. Try again.|Pratonton tidak tersedia. Cuba lagi.|暂时无法预览，请重试。
+Tailoring options|Pilihan jahitan|剪裁选项
+Collar|Kolar|衣领
+Band collar|Kolar tegak|立领
+Contrast collar|Kolar kontras|撞色领
+Sleeve|Lengan|衣袖
+Long|Panjang|长袖
+Short|Pendek|短袖
+Piping|Jalur tepi|滚边
+Ivory|Gading|象牙色
+Copper|Tembaga|铜色
+View changes in 360°. Custom cuts need a separate quote.|Lihat perubahan dalam 360°. Potongan khas perlu sebut harga berasingan.|在 360° 视图查看效果，定制版型另行报价。
+Ask about a physical sample first|Tanya tentang sampel fizikal dahulu|先向销售咨询实物样品
+Packaging|Pembungkusan|包装
+Delivery|Penghantaran|配送
+Standard|Biasa|标准
+Individual wrap|Bungkus berasingan|独立包装
+Presentation sleeve|Sarung hadiah|礼品封套
+Collect|Ambil sendiri|自取
+Local courier|Kurier tempatan|本地快递
+Interstate|Antara negeri|跨州配送
+Sample budget|Anggaran contoh|示例预算
+Estimated arrival|Anggaran tiba|预计送达
+Illustrative rates per line. Dates assume approval today and available stock. Excludes tax, samples and custom cuts.|Kadar contoh setiap baris. Tarikh berdasarkan kelulusan hari ini dan stok tersedia. Cukai, sampel dan potongan khas dikecualikan.|每项费用仅供参考，假设今天确认且有库存。不含税、样品及特殊剪裁费用。
+Product finder|Pencari produk|产品推荐
+Find a gift by budget|Cari hadiah mengikut bajet|按预算选礼物
+What does your team need?|Apa keperluan pasukan anda?|团队需要什么？
+Full lookbook|Katalog penuh|完整图册
+Print or save PDF|Cetak atau simpan PDF|打印或保存 PDF
+Show matches|Lihat pilihan|查看结果
+Customise|Sesuaikan|定制
+Dark mode|Mod gelap|深色模式
+Continue your quote|Teruskan sebut harga|继续询价
+Remind me on my next visit in this browser|Ingatkan saya apabila kembali dalam pelayar ini|下次使用此浏览器访问时提醒我
+Restaurant uniforms|Uniform restoran|餐饮制服
+Compare service polos and shirts for dining rooms, cafés and event crews.|Bandingkan polo dan kemeja untuk restoran, kafe dan kru acara.|比较适用于餐厅、咖啡馆及活动服务团队的衬衫与 Polo 衫。
+Office uniforms|Uniform pejabat|办公室制服
+Try a button-down shirt for the office. Coordinate sizes and chest branding before ordering.|Cuba kemeja pejabat. Selaraskan saiz dan logo dada sebelum memesan.|试试适合办公室的纽扣领衬衫。下单前统一尺码和胸前标志。
+Factory uniforms|Uniform kilang|工厂制服
+Plan a durable workshop layer for factory teams and ask Sales about sizing samples.|Pilih jaket kerja tahan lasak untuk kilang dan tanya tentang sampel saiz.|为工厂团队挑选耐穿的工作外套，向销售咨询尺码样衣。
+Compare products by occasion, budget, quantity and finish.|Bandingkan produk mengikut acara, bajet, kuantiti dan kemasan.|按场合、预算、数量及工艺比较产品。
+Gift sleeve|Sarung hadiah|礼品封套
+Weave|Tenunan|织法
+Fabric close-up|Tekstur fabrik|面料细节
+Illustrative weave. Request a physical sample to check the texture and colour.|Contoh tenunan. Minta sampel fizikal untuk memeriksa tekstur dan warna.|织法仅供示意。请索取实物样品确认质感和颜色。

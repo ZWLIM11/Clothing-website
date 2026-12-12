@@ -14,4 +14,17 @@
 <div class="try-compare"><span>{% tr "Original" %}</span><input type="range" min="0" max="100" value="100" aria-label="{% tr 'Compare branding' %}"><span>{% tr "Branded" %}</span></div>
 <div class="model-tools" hidden><button type="button" class="turn-model">↻ {% tr "Rotate" %}</button><button type="button" class="open-lid">{% tr "Open box" %}</button><input type="range" aria-label="{% tr 'Rotate' %}" min="-180" max="180" value="0"></div>
 <small class="art-note" aria-live="polite">{% tr "Illustrative preview. Final placement follows artwork approval." %}</small>
+<div class="mock-tools">
+<button type="button" class="move-mark" aria-pressed="false">✥ {% tr "Position logo" %}</button>
+<button type="button" class="save-mock">{% tr "Save mockup" %} ↓</button>
+<button type="button" class="inspect-kit" hidden>{% tr "Lift contents" %}</button>
+</div>
+<div class="placement" hidden>
+<small>{% tr "Drag on the photo or use these controls. Placement is approximate." %}</small>
+<label>{% tr "Across" %}<input type="range" form="configure" name="dx" min="-90" max="90" value="{{ opts.dx|default:0 }}"></label>
+<label>{% tr "Down" %}<input type="range" form="configure" name="dy" min="-90" max="90" value="{{ opts.dy|default:0 }}"></label>
+<label>{% tr "Scale" %}<input type="range" form="configure" name="scale" min="50" max="160" value="{{ opts.scale|default:100 }}"></label>
+<label>{% tr "Angle" %}<input type="range" form="configure" name="angle" min="-45" max="45" value="{{ opts.angle|default:0 }}"></label>
+<button class="reset-mark" type="button">{% tr "Reset placement" %}</button>
+</div>
 </div>

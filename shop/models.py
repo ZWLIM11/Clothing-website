@@ -133,6 +133,8 @@ class OrderQuerySet(m.QuerySet):
 
 
 class Order(m.Model):
+    followup_lane = m.CharField(max_length=20, default="inbox", db_default="inbox")
+    referral = m.ForeignKey("Referral", null=True, on_delete=m.SET_NULL)
     objects = OrderQuerySet.as_manager()
     project = m.UUIDField(default=uuid.uuid4, db_index=True)
     next_followup = m.DateField(null=True)
@@ -372,6 +374,8 @@ class Quote(m.Model):
 
 
 class Proof(m.Model):
+    pin_x = m.PositiveSmallIntegerField(null=True)
+    pin_y = m.PositiveSmallIntegerField(null=True)
     line = m.ForeignKey(Line, related_name="proofs", on_delete=m.CASCADE)
     revision = m.PositiveIntegerField()
     image = m.ImageField(upload_to=private_path)
@@ -456,6 +460,40 @@ class Event(m.Model):
     detail = m.TextField(blank=True)
     public = m.BooleanField(default=False)
     created = m.DateTimeField(auto_now_add=True)
+
+
+class SizeRound(m.Model):
+    id = m.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    owner = m.ForeignKey(User, null=True, on_delete=m.CASCADE)
+    browser = m.CharField(max_length=64, db_index=True)
+    product = m.ForeignKey(Product, on_delete=m.CASCADE)
+    target = m.PositiveIntegerField()
+    expires = m.DateTimeField(db_index=True)
+    closed = m.BooleanField(default=False)
+
+
+class SizeVote(m.Model):
+    campaign = m.ForeignKey(SizeRound, related_name="votes", on_delete=m.CASCADE)
+    participant = m.CharField(max_length=64)
+    size = m.CharField(max_length=160)
+
+    class Meta:
+        unique_together = ("campaign", "participant")
+
+
+class WorkshopPhoto(m.Model):
+    order = m.ForeignKey(Order, related_name="photos", on_delete=m.CASCADE)
+    author = m.ForeignKey(User, on_delete=m.PROTECT)
+    role = m.CharField(max_length=16)
+    caption = m.CharField(max_length=240)
+    image = m.ImageField(upload_to=private_path)
+    shared = m.BooleanField(default=False)
+    created = m.DateTimeField(auto_now_add=True)
+
+
+class Referral(m.Model):
+    code = m.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    buyer = m.OneToOneField(User, on_delete=m.CASCADE)
 
 
 class Handoff(m.Model):

@@ -13,7 +13,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.db.models import Q
 from django.core.paginator import Paginator
-from django.http import FileResponse, Http404, HttpResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render, redirect
 from django.views.decorators.http import require_POST
 from .workflow import *
@@ -270,6 +270,8 @@ def photo(req, pk):
 
 
 def product(req, pk):
+    from . import atelier, sizing
+
     p = get_object_or_404(Product, pk=pk, active=True)
     b = brand_for(req, p.brand_id)
     key = "cart_" + b.pk
@@ -281,10 +283,30 @@ def product(req, pk):
         and items[int(idx)]["product_id"] == p.pk
     )
     opts = items[int(idx)]["options"] if editing else {}
+    team_rounds = (
+        sizing.product_rounds(req, p) if p.sizes and p.brand_id == "cy" else []
+    )
+    studio_plan = atelier.scenario(p)
+    cuts = atelier.CUTS
     if not editing:
         qty = quantity_or_none(req.GET.get("qty"), 100000)
         if qty:
             opts = {"qty": max(p.minimum, qty)}
+        if req.GET.get("finish") in split(p.finishes):
+            opts["finish"] = req.GET["finish"]
+        if req.method == "GET" and req.GET.get("team"):
+            try:
+                team_id = uuid.UUID(req.GET["team"])
+            except ValueError:
+                raise Http404
+            team = get_object_or_404(
+                sizing.owned(req), pk=team_id, product=p, closed=True
+            )
+            totals = sizing.tally(team)
+            opts = {
+                "qty": max(p.minimum, totals["received"]),
+                **{"size_" + s: n for s, n in totals["counts"].items()},
+            }
     if req.method == "POST":
         try:
             item = configure(p, req.POST)
@@ -353,6 +375,7 @@ def shortlist(req, code):
 
 
 def cart(req, code):
+    from .atelier import custom
     b = brand_for(req, code)
     key = "cart_" + code
     items = req.session.get(key, [])
@@ -373,6 +396,7 @@ def cart(req, code):
     estimate = sum(x["qty"] * x["estimate"] for x in items)
     instant = bool(items) and all(
         x["options"]["finish"] == "Plain"
+        and not custom(x["options"])
         and Product.objects.filter(
             pk=x["product_id"], instant=True, active=True
         ).exists()
@@ -414,7 +438,10 @@ def submit(req, code):
                 req.user, b, req.session.get(key, []), req.POST, req.FILES, buyer
             )
             o.submission = token
-            o.save(update_fields=["submission"])
+            from .marketing import apply_referral
+
+            apply_referral(req, o)
+            o.save(update_fields=["submission", "referral"])
         req.session.pop(key, None)
         req.session.pop("submit_" + code, None)
         req.session.pop("brief_" + code, None)
@@ -455,8 +482,42 @@ def reorder(req, pk):
 
 @login_required
 def projects(req):
+    from .models import Referral
+
     orders = Order.objects.filter(buyer=req.user).with_workflow().order_by("-created")
-    return render(req, "projects.html", dict(orders=orders))
+    referral = Referral.objects.filter(buyer=req.user).first()
+    completed = (
+        orders.filter(closed=True, cancelled=False)
+        .exclude(source="Demo training")
+        .count()
+    )
+    referred = (
+        Order.objects.filter(referral=referral, closed=True, cancelled=False)
+        .exclude(buyer=req.user)
+        .exclude(source="Demo training")
+        .count()
+        if referral
+        else 0
+    )
+    links = (
+        [
+            (label, settings.STOREFRONT_URL + f"/invite/{key}/{referral.pk}/")
+            for key, label in BRANDS
+        ]
+        if referral
+        else []
+    )
+    return render(
+        req,
+        "projects.html",
+        dict(
+            orders=orders,
+            completed=completed,
+            referred=referred,
+            links=links,
+            points=(completed * 10 + referred * 5),
+        ),
+    )
 
 
 def scope(req, pk):
@@ -486,7 +547,24 @@ def navigation(req, b, role, revision=None):
 
 @login_required
 def order(req, pk):
+    from .operations import checkpoints, PHOTO_TEAMS, LABEL_TEAMS
+
     o, rs, buyer = scope(req, pk)
+    if req.headers.get("X-Progress-Version"):
+        if not buyer or not o.accepted:
+            raise Http404
+        if str(o.version) == req.headers["X-Progress-Version"]:
+            return HttpResponse(status=204)
+        current = Order.objects.with_workflow().get(pk=pk)
+        return JsonResponse(
+            dict(
+                version=current.version,
+                status=current.status,
+                deadline=str(current.promised or current.deadline),
+                promised=bool(current.promised),
+                checkpoints=checkpoints(current.lines.all()),
+            )
+        )
     role = req.GET.get(
         "role", "buyer" if buyer else next((k for k in ROLES if k in rs), "")
     )
@@ -500,10 +578,22 @@ def order(req, pk):
     lines = list(
         o.lines.select_related("product").prefetch_related("shipments").order_by("pk")
     )
+    photos = (
+        o.photos.order_by("-pk")
+        if role in PHOTO_TEAMS
+        else (
+            o.photos.filter(role="make", shared=True).order_by("-pk")
+            if role == "buyer"
+            else []
+        )
+    )
     milestones = (
         ("Quotation", o.accepted),
         ("Approvals & planning", o.released),
-        ("Production & QC", o.released and all(line.shipped == line.qty for line in lines)),
+        (
+            "Production & QC",
+            o.released and all(line.shipped == line.qty for line in lines),
+        ),
         ("Dispatch & delivery", o.closed),
     )
     current = next((index for index, (_, done) in enumerate(milestones) if not done), len(milestones))
@@ -533,6 +623,9 @@ def order(req, pk):
             ctx,
             o=o,
             lines=lines,
+            photos=photos,
+            show_labels=role in LABEL_TEAMS,
+            checkpoints=checkpoints(lines),
             events=events[:80],
             workflow_steps=workflow_steps,
             reps=reps,
@@ -561,6 +654,14 @@ def update(req, pk):
     if role != ACTIONS.get(req.POST.get("action")):
         raise PermissionDenied
     try:
+        if req.POST.get("action") == "inspect":
+            checks = ("check_item", "check_finish", "check_packing")
+            require(
+                all(req.POST.get(key) == "yes" for key in checks),
+                "Complete all three inspection checks.",
+            )
+        if req.POST.get("action") == "ship":
+            require(req.POST.get("packed"), "Confirm the packed count.")
         transition(pk, req.user, req.POST, req.FILES)
         messages.success(req, "Saved. Related department queues are updated.")
     except (ValueError, IntegrityError) as e:
@@ -719,6 +820,9 @@ def desk(req, code=None, role=None):
         and (not source or x["o"].source == source)
     ]
     board = dashboard.order_board(role, scoped, today, ctx.get("stocks")).finish(focus)
+    from .operations import workbench
+
+    ctx.update(workbench(b, role, ctx["stocks"] if role == "stock" else scoped, today))
     matching = [x for x in scoped if board.matches(x["o"])]
     shown = [
         x for x in matching if (

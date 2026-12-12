@@ -109,7 +109,10 @@ def guest(req, code):
                 )
                 o.submission = token
                 o.source = "Guest website"
-                o.save(update_fields=["submission", "source"])
+                from .marketing import apply_referral
+
+                apply_referral(req, o)
+                o.save(update_fields=["submission", "source", "referral"])
                 GuestContact.objects.create(
                     order=o, name=data["name"], phone=data["phone"], email=data["email"]
                 )
@@ -189,6 +192,16 @@ def link_buyer(req, pk):
 
 def kit(req):
     b = views.brand_for(req, "mg")
+    sleeve_styles = {
+        "standard": "Standard",
+        "chinese-new-year": "Chinese New Year gifts",
+        "hari-raya": "Hari Raya gifts",
+        "christmas": "Christmas gift sets",
+        "events": "Event giveaways",
+    }
+    sleeve = (req.POST if req.method == "POST" else req.GET).get("sleeve", "standard")
+    if sleeve not in sleeve_styles:
+        sleeve = "standard"
     choices = [
         p
         for p in Product.objects.filter(
@@ -232,13 +245,19 @@ def kit(req):
                 i["name"] for i in items
             )
             brief += ". Quote box and packing separately. " + note
+            if sleeve != "standard":
+                brief += " · Requested sleeve · " + sleeve_styles[sleeve]
             require(len(brief) <= 2000, "Shorten your saved brief first.")
             req.session["brief_mg"] = brief.strip()
             req.session["cart_mg"] = cart + items
             return redirect("/list/mg/")
         except ValueError as exc:
             messages.error(req, str(exc))
-    return render(req, "kit.html", dict(b=b, options=options))
+    return render(
+        req,
+        "kit.html",
+        dict(b=b, options=options, sleeve=sleeve, sleeve_styles=sleeve_styles),
+    )
 
 
 def published(code):

@@ -1,0 +1,25 @@
+{% load ui %}
+{% if o.accepted and not o.cancelled %}
+<section class="project-tracking" {% if role == "buyer" and not o.closed %}data-watch="{{ o.version }}"{% endif %}>
+<div class="spread"><h2>{{ o.status }}</h2><span>{% if o.promised %}Promised {{ o.promised }}{% else %}Requested {{ o.deadline }}{% endif %}</span></div>
+<div class="tracking-steps">{% for name,n,total,pct in checkpoints %}<div><span>{{ name }}</span><strong>{{ pct }}%</strong><progress max="{{ total }}" value="{{ n }}" aria-label="{{ name }}"></progress><small>{{ n }} / {{ total }} units</small></div>{% endfor %}</div>
+{% if role == "buyer" and not o.closed %}<small role="status">Progress checks every 20 seconds</small><a hidden href="{{ request.get_full_path }}" data-reload>Review the updated order before making changes ↻</a>{% endif %}
+</section>
+{% if photos or role == "qc" or role == "make" %}
+<details class="bench" id="photos" {% if photos %}open{% endif %}>
+<summary>{% if role == "buyer" %}Production photos{% else %}Workshop &amp; QC photos{% endif %} · {{ photos|length }}</summary>
+<div class="tickets">{% for entry in photos %}<article>
+<a href="/order/{{ o.pk }}/photos/{{ entry.pk }}/"><img loading="lazy" alt="{{ entry.caption }}" src="/order/{{ o.pk }}/photos/{{ entry.pk }}/"></a>
+<p>{{ entry.caption }}</p><small>{{ entry.created|date:"d M H:i" }} · {% if entry.shared %}Shared with buyer{% else %}Internal only{% endif %}</small>
+{% if entry.shared and role == "make" %}<form method="post" action="photos/">{% include 'token.html' %}<button name="hide" value="{{ entry.pk }}">Stop sharing</button></form>{% endif %}</article>{% endfor %}</div>
+{% if active and o.released %}
+{% if role == "make" or role == "qc" %}<form method="post" action="photos/" enctype="multipart/form-data">
+{% include 'token.html' %}<label>{% if role == "qc" %}Defect or inspection photo · internal only{% else %}Progress photo{% endif %}<input name="photo" required type="file" accept="image/png,image/jpeg"></label>
+<label>Item, batch and observation<input name="caption" maxlength="240" required></label>
+{% if role == "make" %}<label><input type="checkbox" name="share" value="yes"> Share this photo and caption with this order’s buyer. I checked for private information.</label>{% endif %}
+<button>Save photo</button></form>{% endif %}
+{% endif %}</details>{% endif %}
+{% if show_labels %}<details class="bench"><summary>Job tickets &amp; QR labels</summary><div class="tickets labels">
+{% for line in lines %}<article><img loading="lazy" alt="Job QR" src="/order/{{ o.pk }}/code/{{ line.pk }}/">
+<strong>{{ o.ref }}/{{ line.pk }}</strong><p>{{ line.qty }} × {{ line.name }}</p><small>{{ line.spec }}</small></article>{% endfor %}</div><button type="button" data-print>Print labels</button></details>{% endif %}
+{% endif %}

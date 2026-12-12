@@ -15,6 +15,11 @@
 </div>
 <div class="kit-check">
 <div class="kit-box" aria-live="polite"></div>
+<label>{% tr "Gift sleeve" %}<select name="sleeve" id="sleeve-style">
+{% for key,title in sleeve_styles.items %}<option value="{{ key }}" {% if key == sleeve %}selected{% endif %}>{% tr title %}</option>{% endfor %}
+</select></label>
+<div class="sleeve-sample" data-sleeve="{{ sleeve }}"><div><span></span><strong aria-live="polite"></strong></div></div>
+<small>{% tr "Illustrative sample" %} · {% tr "Packaging" %}</small>
 <div class="kit-select"><label>{% tr "Recipients" %}<input name="qty" type="number" min="1" max="100000" required value="{{ request.POST.qty|default:50 }}"></label>
 <label>{% tr "RM per gift" %}<input name="budget" type="number" min="1" max="999999" required value="{{ request.POST.budget|default:60 }}"></label></div>
 <label>{% tr "Gift card message" %}<input name="message" maxlength="240" value="{{ request.POST.message }}"></label>
